@@ -9,6 +9,8 @@
 // =============================================================================
 
 import 'package:flutter/material.dart';
+import '../../../../core/business/flujo_acceso_estados.dart';
+import '../../../../core/catalog/edificios_catalog.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../data/access_model.dart';
@@ -73,13 +75,34 @@ class VisitListItemWidget extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    visita.motivoVisita,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.steelBlue,
+                  if (visita.motivoVisita.isNotEmpty)
+                    Text(
+                      visita.motivoVisita,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.steelBlue,
+                      ),
                     ),
-                  ),
+                  if (visita.lugarEncuentro.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      EdificiosCatalog.etiquetaUi(visita.lugarEncuentro),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.headingDark,
+                      ),
+                    ),
+                  ],
+                  if (visita.departamentoSolicitante.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      visita.departamentoSolicitante,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.neutralGrey,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     _formatearHora(visita.horaVisita),
@@ -99,15 +122,16 @@ class VisitListItemWidget extends StatelessWidget {
                 vertical: AppSpacing.xs,
               ),
               decoration: BoxDecoration(
-                color: _colorEstado(visita.estado).withOpacity(0.15),
+                color: _colorEstado(visita.idEstadoSolicitud)
+                    .withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
               ),
               child: Text(
-                visita.estado,
+                visita.estadoEtiqueta,
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
-                  color: _colorEstado(visita.estado),
+                  color: _colorEstado(visita.idEstadoSolicitud),
                 ),
               ),
             ),
@@ -117,12 +141,18 @@ class VisitListItemWidget extends StatelessWidget {
     );
   }
 
-  Color _colorEstado(String estado) {
-    switch (estado.toLowerCase()) {
-      case 'autorizada':
+  Color _colorEstado(int idEstado) {
+    switch (idEstado) {
+      case FlujoAccesoEstados.autorizada:
         return AppColors.successGreen;
-      case 'pendiente':
+      case FlujoAccesoEstados.enInstitucion:
+        return AppColors.steelBlue;
+      case FlujoAccesoEstados.enEncuentro:
         return AppColors.primaryCoral;
+      case FlujoAccesoEstados.enTransitoSalida:
+        return AppColors.headingDark;
+      case FlujoAccesoEstados.finalizada:
+        return AppColors.neutralGrey;
       default:
         return AppColors.headingDark;
     }

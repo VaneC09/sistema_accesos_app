@@ -19,6 +19,9 @@ enum TipoNotificacion {
   qrExpiradoTolerancia,
   solicitudExtension,
   nuevaSolicitudPendiente,
+  registroOmitidoSolicitante,
+  noRegistroLlegada,
+  cierreInstitucionSinSalida,
 }
 
 class NotificationModel {
@@ -86,11 +89,22 @@ class NotificationModel {
       case 'solicitud_cancelada':
         return TipoNotificacion.solicitudCancelada;
 
+      case 'entrada':
       case 'visitante_ingreso':
         return TipoNotificacion.visitanteIngreso;
 
+      case 'salida':
       case 'visitante_salida':
         return TipoNotificacion.visitanteSalida;
+
+      case 'pendiente':
+        return TipoNotificacion.nuevaSolicitudPendiente;
+
+      case 'encuentro':
+        return TipoNotificacion.registroOmitidoSolicitante;
+
+      case 'tolerancia_vencida':
+        return TipoNotificacion.qrExpiradoTolerancia;
 
       case 'visitante_llegada_tarde':
         return TipoNotificacion.visitanteLlegadaTarde;
@@ -106,6 +120,18 @@ class NotificationModel {
 
       case 'solicitud_extension':
         return TipoNotificacion.solicitudExtension;
+
+      case 'registro_omitido_solicitante':
+      case 'registro_omitido':
+        return TipoNotificacion.registroOmitidoSolicitante;
+
+      case 'no_registro_llegada':
+      case 'visita_sin_registro':
+        return TipoNotificacion.noRegistroLlegada;
+
+      case 'cierre_institucion':
+      case 'cierre_institucion_sin_salida':
+        return TipoNotificacion.cierreInstitucionSinSalida;
 
       default:
         return TipoNotificacion.nuevaSolicitudPendiente;
@@ -128,11 +154,19 @@ class NotificationModel {
       case 'solicitud_cancelada':
         return 'Solicitud cancelada';
 
+      case 'entrada':
       case 'visitante_ingreso':
-        return 'Visitante en camino';
+        return 'Visitante en institución';
 
+      case 'salida':
       case 'visitante_salida':
-        return 'Visitante salió del campus';
+        return 'Visitante salió de la institución';
+
+      case 'pendiente':
+        return 'Nueva solicitud pendiente';
+
+      case 'encuentro':
+        return 'Registro de encuentro';
 
       case 'visitante_llegada_tarde':
         return 'Llegada fuera de horario';
@@ -143,11 +177,24 @@ class NotificationModel {
       case 'qr_extendido':
         return 'Tiempo de acceso extendido';
 
+      case 'tolerancia_vencida':
       case 'qr_expirado_tolerancia':
-        return 'Visitante llegó fuera de horario';
+        return 'Tolerancia de visita vencida';
 
       case 'solicitud_extension':
         return 'Solicitud de tiempo extra';
+
+      case 'registro_omitido_solicitante':
+      case 'registro_omitido':
+        return 'Registro pendiente de confirmar';
+
+      case 'no_registro_llegada':
+      case 'visita_sin_registro':
+        return 'Visita sin registro de llegada';
+
+      case 'cierre_institucion':
+      case 'cierre_institucion_sin_salida':
+        return 'Cierre de institución';
 
       default:
         return 'Nueva notificación';
@@ -181,14 +228,38 @@ class NotificationModel {
         return 'timer';
       case TipoNotificacion.nuevaSolicitudPendiente:
         return 'notifications';
+      case TipoNotificacion.registroOmitidoSolicitante:
+        return 'assignment_late';
+      case TipoNotificacion.noRegistroLlegada:
+        return 'error_outline';
+      case TipoNotificacion.cierreInstitucionSinSalida:
+        return 'nightlight_round';
     }
   }
 
-  /// Indica si requiere acción del usuario (navegar a detalle de solicitud)
-  bool get requiereAccion {
-    return tipo == TipoNotificacion.qrExpiradoTolerancia ||
-        tipo == TipoNotificacion.solicitudExtension   ||
-        tipo == TipoNotificacion.solicitudAutorizada;
+  /// Indica si tiene enlace a solicitud o pantalla de visita (como en Laravel web).
+  bool get requiereAccion => idSolicitud != null;
+
+  /// Etiqueta del enlace según tipo (alineado con notificaciones/index.blade.php).
+  String get etiquetaAccion {
+    switch (tipo) {
+      case TipoNotificacion.nuevaSolicitudPendiente:
+        return 'Ver solicitudes pendientes';
+      case TipoNotificacion.solicitudAutorizada:
+        return 'Ver mi solicitud autorizada';
+      case TipoNotificacion.solicitudRechazada:
+        return 'Ver mi solicitud rechazada';
+      case TipoNotificacion.visitanteIngreso:
+      case TipoNotificacion.visitanteSalida:
+      case TipoNotificacion.registroOmitidoSolicitante:
+        return 'Ver detalle de la visita';
+      case TipoNotificacion.qrExpiradoTolerancia:
+        return 'Ver solicitud vencida';
+      case TipoNotificacion.cierreInstitucionSinSalida:
+        return 'Ver solicitud';
+      default:
+        return 'Ver solicitud';
+    }
   }
 
   static bool _toBool(dynamic value) {

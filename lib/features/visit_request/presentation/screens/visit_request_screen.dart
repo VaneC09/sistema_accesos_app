@@ -10,9 +10,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/catalog/edificios_catalog.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/widgets/edificio_autocomplete_field.dart';
 import '../../../../core/widgets/loading_widget.dart';
 import '../../../../core/widgets/primary_button_widget.dart';
 import '../../bloc/visit_request_bloc.dart';
@@ -29,8 +31,8 @@ class VisitRequestScreen extends StatefulWidget {
 class _VisitRequestScreenState extends State<VisitRequestScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  final _lugarController = TextEditingController();
   final _motivoController = TextEditingController();
+  String _lugarSeleccionado = '';
 
   bool _esGrupal = false;
   DateTime? _fechaVisita;
@@ -54,7 +56,6 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
 
   @override
   void dispose() {
-    _lugarController.dispose();
     _motivoController.dispose();
 
     _nombreController.dispose();
@@ -115,6 +116,16 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
 
   void _onEnviarSolicitud() {
     if (!_formKey.currentState!.validate()) return;
+
+    if (!EdificiosCatalog.esValorValido(_lugarSeleccionado)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Seleccione un lugar de encuentro de la lista'),
+          backgroundColor: AppColors.actionRed,
+        ),
+      );
+      return;
+    }
 
     if (_fechaVisita == null || _horaVisita == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -194,7 +205,7 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
       tipoVisita: _tipoVisita,
       esGrupal: _esGrupal,
       visitantes: visitantes,
-      lugarDestino: _lugarController.text.trim(),
+      lugarDestino: _lugarSeleccionado,
       fechaVisita: fechaCompleta,
       motivoVisita: _motivoController.text.trim(),
       toleranciaAntesMinutos: _toleranciaAntes,
@@ -364,17 +375,10 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
 
                     const SizedBox(height: AppSpacing.md),
 
-                    TextFormField(
-                      controller: _lugarController,
-                      decoration: const InputDecoration(
-                        labelText: AppStrings.labelLugarDestino,
-                        prefixIcon: Icon(Icons.location_on_outlined),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Ingrese el lugar destino';
-                        }
-                        return null;
+                    EdificioAutocompleteField(
+                      valorSeleccionado: _lugarSeleccionado,
+                      onSeleccionado: (valor) {
+                        setState(() => _lugarSeleccionado = valor);
                       },
                     ),
 

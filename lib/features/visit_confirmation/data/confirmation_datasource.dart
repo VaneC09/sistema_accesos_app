@@ -10,6 +10,7 @@
 
 import '../../../core/connection/api_client.dart';
 import '../../../core/errors/app_logger.dart';
+import '../../../core/utils/api_response_helper.dart';
 import 'confirmation_model.dart';
 
 class ConfirmationDatasource {
@@ -28,7 +29,7 @@ class ConfirmationDatasource {
     );
 
     return ConfirmationModel.fromJson(
-      respuesta.data as Map<String, dynamic>,
+      ApiResponseHelper.extraerMapa(respuesta.data),
     );
   }
 
@@ -41,7 +42,7 @@ class ConfirmationDatasource {
     );
 
     return ConfirmationModel.fromJson(
-      respuesta.data as Map<String, dynamic>,
+      ApiResponseHelper.extraerMapa(respuesta.data),
     );
   }
 
@@ -51,7 +52,8 @@ class ConfirmationDatasource {
 
     final respuesta = await _apiClient.get('/visitas/activas');
 
-    final lista = respuesta.data as List<dynamic>? ?? [];
+    final lista = ApiResponseHelper.extraerLista(respuesta.data);
+
     return lista
         .map((v) => ConfirmationModel.fromJson(v as Map<String, dynamic>))
         .toList();

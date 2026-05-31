@@ -12,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../business/qr_generation_validator.dart';
 import '../data/qr_generation_model.dart';
+import '../../visit_request/business/qr_envio_tracker.dart';
 import '../data/qr_generation_repository.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
@@ -114,6 +115,12 @@ class QrGenerationBloc extends Bloc<QrGenerationEvent, QrGenerationState> {
     emit(QrGenerationLoading());
     try {
       final qrList = await _repository.obtenerQrSolicitud(event.idSolicitud);
+      if (qrList.isNotEmpty) {
+        await QrEnvioTracker.sincronizarDesdeApi(
+          event.idSolicitud,
+          qrList.first.reenvios,
+        );
+      }
       emit(QrLoaded(qrList: qrList));
     } on AppException catch (e) {
       emit(QrGenerationError(mensaje: e.mensaje));
@@ -132,6 +139,7 @@ class QrGenerationBloc extends Bloc<QrGenerationEvent, QrGenerationState> {
     emit(QrGenerationLoading());
     try {
       await _repository.enviarQr(event.idSolicitud);
+      await QrEnvioTracker.registrarEnvio(event.idSolicitud);
       AppLogger.info(_modulo, 'QR enviado: ${event.idSolicitud}');
       emit(const QrActionSuccess(
         mensaje: 'Se envió el pase QR con instrucciones de acceso.',
@@ -154,6 +162,7 @@ class QrGenerationBloc extends Bloc<QrGenerationEvent, QrGenerationState> {
     try {
       QrGenerationValidator.validarReenvio(event.qr);
       await _repository.reenviarQr(event.idSolicitud);
+      await QrEnvioTracker.registrarEnvio(event.idSolicitud);
       AppLogger.info(_modulo, 'QR reenviado: ${event.idSolicitud}');
       emit(const QrActionSuccess(
         mensaje: 'Se envió el pase QR con instrucciones de acceso.',

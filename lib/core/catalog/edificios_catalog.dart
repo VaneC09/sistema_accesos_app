@@ -1,0 +1,69 @@
+// =============================================================================
+// Catálogo fijo de edificios — lugar de encuentro en solicitudes
+// Valor guardado/enviado al backend: cadena completa.
+// UI: sin la palabra "Edificio" (ver etiquetaUi).
+// =============================================================================
+
+class EdificiosCatalog {
+  EdificiosCatalog._();
+
+  /// Valores exactos para `lugar_encuentro` en el API.
+  static const List<String> valores = [
+    'Edificio A — Edificio Administrativo',
+    'Edificio B — Centro de Información',
+    'Edificio B-1 — Centro de Cómputo',
+    'Edificio B-2 — Ingeniería Industrial',
+    'Edificio B-3 — Posgrados e Investigación',
+    'Edificio B-4 — Ingeniería Logística y Subdirección Académica',
+    'Edificio B-5 — Laboratorio de Ingeniería Ambiental',
+    'Edificio C-1 — Unidad de Apoyo Tutorial',
+    'Edificio C-2 — Desarrollo Académico',
+    'Edificio C-3 — Lenguas Extranjeras y Sala de Titulación',
+    'Edificio D — Cubículos de Ingeniería Química',
+    'Edificio D-1 — Laboratorio de Ingeniería Electrónica',
+    'Edificio D-3 — Ingeniería Mecatrónica',
+    'Edificio F',
+    'Edificio G — Sindicato',
+    'Edificio G — Laboratorio de Análisis',
+    'Edificio H — Cafetería',
+    'Edificio I — Ciencias Básicas',
+    'Edificio J — Laboratorio de Química',
+    'Edificio K — Gestión Tecnológica y Vinculación',
+    'Edificio K — Sala Audiovisual y Laboratorio',
+    'Edificio M — Ingeniería Electromecánica',
+    'Edificio N — Laboratorio de Análisis',
+    'Edificio O — Actividades Extraescolares',
+    'Edificio P — Ingeniería Química',
+    'Edificio Q — Ingeniería Electrónica',
+    'Edificio R — Almacén General y Departamento de Mantenimiento',
+    'Edificio S — LIEM',
+    'Edificio T — Ingeniería TICs y Sistemas',
+    'Edificio U — Cubículos de Profesores',
+    'Edificio X — Servicios Escolares',
+    'Edificio Y — Ingeniería en GE',
+    'Edificio Z — Ingeniería en GE',
+  ];
+
+  /// Texto visible en listas y combo (sin "Edificio").
+  static String etiquetaUi(String valorBackend) {
+    return valorBackend
+        .replaceAll(RegExp(r'Edificio\s+', caseSensitive: false), '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
+
+  static List<String> filtrar(String consulta) {
+    final q = consulta.trim().toLowerCase();
+    if (q.isEmpty) return List<String>.from(valores);
+
+    return valores.where((valor) {
+      final ui = etiquetaUi(valor).toLowerCase();
+      return ui.contains(q) || valor.toLowerCase().contains(q);
+    }).toList();
+  }
+
+  static bool esValorValido(String? valor) {
+    if (valor == null || valor.trim().isEmpty) return false;
+    return valores.contains(valor.trim());
+  }
+}

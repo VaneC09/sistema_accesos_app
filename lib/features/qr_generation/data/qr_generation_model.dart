@@ -45,27 +45,40 @@ class QrGenerationModel {
   bool get estaVigente => DateTime.now().isBefore(vigenciaFin);
 
   factory QrGenerationModel.fromJson(Map<String, dynamic> json) {
+    final codigoNumerico = json['codigo_numerico']?.toString() ??
+        json['codigo_qr']?.toString() ??
+        '00000000';
+
     return QrGenerationModel(
-      idSolicitud: json['id_solicitud'] as int? ?? 0,
-      folio: json['folio'] as String? ?? '',
-      codigoQr: json['codigo_qr'] as String? ?? '',
-      codigoNumerico: json['codigo_numerico'] as String? ?? '00000000',
+      idSolicitud: _toInt(json['id_solicitud']),
+      folio: json['folio']?.toString() ?? '',
+      codigoQr: json['codigo_qr']?.toString() ?? codigoNumerico,
+      codigoNumerico: codigoNumerico,
       nombreVisitante: json['nombre_visitante'] as String? ?? '',
       correoVisitante: json['correo_visitante'] as String? ?? '',
       nombreAnfitrion: json['nombre_anfitrion'] as String? ?? '',
       lugarDestino: json['lugar_destino'] as String? ?? '',
-      fechaVisita: DateTime.parse(
-        json['fecha_visita'] as String? ?? DateTime.now().toIso8601String(),
+      fechaVisita: _parseFecha(
+        json['fecha_visita'] ?? json['vigencia_inicio'],
       ),
-      vigenciaInicio: DateTime.parse(
-        json['vigencia_inicio'] as String? ?? DateTime.now().toIso8601String(),
-      ),
-      vigenciaFin: DateTime.parse(
-        json['vigencia_fin'] as String? ?? DateTime.now().toIso8601String(),
+      vigenciaInicio: _parseFecha(json['vigencia_inicio']),
+      vigenciaFin: _parseFecha(
+        json['vigencia_final'] ?? json['vigencia_fin'],
       ),
       estado: json['estado'] as String? ?? '',
-      reenvios: json['reenvios'] as int? ?? 0,
-      maxReenvios: json['max_reenvios'] as int? ?? 3,
+      reenvios: _toInt(json['reenvios'] ?? json['reenvios_qr'] ?? json['envios_qr']),
+      maxReenvios: _toInt(json['max_reenvios'], defaultValue: 3),
     );
+  }
+
+  static int _toInt(dynamic value, {int defaultValue = 0}) {
+    if (value == null) return defaultValue;
+    if (value is int) return value;
+    return int.tryParse(value.toString()) ?? defaultValue;
+  }
+
+  static DateTime _parseFecha(dynamic value) {
+    if (value == null) return DateTime.now();
+    return DateTime.tryParse(value.toString()) ?? DateTime.now();
   }
 }

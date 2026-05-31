@@ -1,3 +1,5 @@
+import '../../../core/utils/api_response_helper.dart';
+
 // =============================================================================
 // Proyecto  : Sistema de Gestión de Accesos y Visitas
 // Archivo   : authorization_model.dart
@@ -21,6 +23,7 @@ class AuthorizationModel {
   final int toleranciaDespues;
   final List<VisitanteAuthModel> visitantes;
   final String estado;
+  final int? idSolicitante;
   final DateTime fechaCreacion;
 
   const AuthorizationModel({
@@ -36,6 +39,7 @@ class AuthorizationModel {
     required this.toleranciaDespues,
     required this.visitantes,
     required this.estado,
+    this.idSolicitante,
     required this.fechaCreacion,
   });
 
@@ -96,14 +100,18 @@ class AuthorizationModel {
         defaultValue: 15,
       ),
 
-      visitantes: (json['visitantes'] as List<dynamic>? ?? [])
-          .map((v) => VisitanteAuthModel.fromJson(v as Map<String, dynamic>))
+      visitantes: ApiResponseHelper.parseMapList(json['visitantes'])
+          .map(VisitanteAuthModel.fromJson)
           .toList(),
 
       estado: _obtenerEstado(
         json: json,
         estadoJson: estadoJson,
       ),
+
+      idSolicitante: _toInt(json['id_solicitante']) > 0
+          ? _toInt(json['id_solicitante'])
+          : null,
 
       fechaCreacion: DateTime.tryParse(
         json['fecha_creacion']?.toString() ?? '',

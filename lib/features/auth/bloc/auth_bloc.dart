@@ -20,6 +20,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../business/auth_validator.dart';
 import '../business/auth_session_service.dart';
 import '../business/sesion_estado.dart';
+import '../business/vigilante_session_context.dart';
 import '../data/auth_repository.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
@@ -317,12 +318,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const AuthUnauthenticated());
   }
 
-  void _onSessionExpired(
+  Future<void> _onSessionExpired(
       SessionExpired event,
       Emitter<AuthState> emit,
-      ) {
+      ) async {
     _detenerTimer();
-    _sessionService.limpiarSesion();
+    _intentosFallidos = 0;
+
+    await _repository.limpiarSesionLocal();
+    await _sessionService.limpiarSesion();
     emit(const AuthUnauthenticated());
   }
 
@@ -346,6 +350,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           await _sessionService.limpiarSesion();
           emit(AuthUnauthenticated(motivo: estado));
           return;
+        }
+
+        if (modelo.telefono.trim().length == 10 && modelo.area.trim().isNotEmpty) {
+          await VigilanteSessionContext.sincronizarAlmacenamiento(
+            telefono: modelo.telefono.trim(),
+            area: modelo.area.trim(),
+          );
         }
 
         _arrancarTimer();

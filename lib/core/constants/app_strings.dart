@@ -65,6 +65,19 @@ class AppStrings {
   static const String labelNombreVisitante = 'Nombre del visitante';
   static const String labelCorreoVisitante = 'Correo del visitante';
   static const String labelLugarDestino = 'Lugar destino';
+  static const String labelLugarEncuentroEdificio =
+      'Lugar de encuentro (edificio)';
+  static const String menuVisitaActual = 'Visita actual';
+  static const String tituloVisitaActual = 'Visita actual';
+  static const String mensajeSinVisitaActivaHoy =
+      'No hay visita activa hoy.';
+  static const String visitanteEnCamino =
+      'Visitante en camino — en espera de ingreso al campus.';
+  static const String esperandoRegistroLlegada =
+      'El visitante está en institución. Confirma cuando llegue contigo al encuentro.';
+  static const String botonLlegoConSolicitante = 'Llegó con el solicitante';
+  static const String botonSeDirigeSalida = 'Se dirige a la salida';
+  static const String enviosQrContador = 'Envíos de QR';
   static const String labelFecha = 'Fecha';
   static const String labelHora = 'Hora';
   static const String labelMotivo = 'Motivo de visita';
@@ -104,6 +117,10 @@ class AppStrings {
   // ── Autorización ──────────────────────────────────────────────────────────
   static const String tituloAutorizaciones = 'Autorizar visitas';
   static const String botonAutorizar = 'Autorizar';
+  static const String noAutorizarSolicitudPropia =
+      'No puede autorizar ni rechazar sus propias solicitudes.';
+  static const String solicitudYaProcesadaAutorizador =
+      'Esta solicitud ya fue procesada o no está en su ámbito.';
   static const String botonRechazar = 'Rechazar';
   static const String solicitudYaAutorizada = 'La solicitud ya fue autorizada';
   static const String exitoAutorizacion =
@@ -130,6 +147,8 @@ class AppStrings {
   static const String tituloVisitasHoy = 'Visitas de hoy';
   static const String accesoPermitido = 'Acceso permitido';
   static const String accesoDenegado = 'Acceso denegado';
+  static const String errorRegistroAccesoRecuperacion =
+      'No se pudo registrar el acceso. Intente nuevamente o contacte soporte.';
   static const String accesoFueraHorario = 'Acceso fuera del horario permitido.';
   static const String qrVencidoHora = 'Código vencido por hora';
   static const String qrVencidoFecha = 'Código vencido por fecha';
@@ -140,6 +159,8 @@ class AppStrings {
       'No fue posible validar exclusión. Acceso denegado por precaución';
   static const String exitoEntrada = 'Entrada registrada correctamente';
   static const String exitoSalida = 'Salida registrada correctamente';
+  static const String flujoEstadosAutocompletados =
+      'Se completaron pasos pendientes del recorrido antes de registrar la salida.';
   static const String errorRegistroSalida =
       'No fue posible registrar salida';
 

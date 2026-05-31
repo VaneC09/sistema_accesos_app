@@ -83,6 +83,15 @@ class MarcarNotificacionLeida extends NotificationEvent {
 /// Marca todas las notificaciones como leídas en backend y estado local.
 class MarcarTodasLeidas extends NotificationEvent {}
 
+class EliminarNotificacion extends NotificationEvent {
+  final String idNotificacion;
+  const EliminarNotificacion({required this.idNotificacion});
+  @override
+  List<Object?> get props => [idNotificacion];
+}
+
+class EliminarTodasNotificaciones extends NotificationEvent {}
+
 /// El anfitrión autoriza la extensión del QR de la solicitud [idSolicitud].
 class AutorizarExtensionQr extends NotificationEvent {
   final int idSolicitud;
@@ -193,6 +202,8 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     on<_TickPolling>(_onTick);
     on<MarcarNotificacionLeida>(_onMarcarNotificacionLeida);
     on<MarcarTodasLeidas>(_onMarcarTodasLeidas);
+    on<EliminarNotificacion>(_onEliminarNotificacion);
+    on<EliminarTodasNotificaciones>(_onEliminarTodas);
     on<AutorizarExtensionQr>(_onAutorizarExtension);
   }
 
@@ -207,7 +218,7 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     emit(NotificationLoading());
 
     try {
-      final notificaciones = await _repository.obtenerNotificaciones();
+      final notificaciones = await _repository.obtenerTodas();
 
       _notificaciones
         ..clear()
@@ -359,6 +370,36 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     }
   }
 
+  Future<void> _onEliminarNotificacion(
+      EliminarNotificacion event,
+      Emitter<NotificationState> emit,
+      ) async {
+    _notificaciones.removeWhere((n) => n.id == event.idNotificacion);
+    _idsVistos.remove(event.idNotificacion);
+    _emitirListaActual(emit);
+
+    try {
+      await _repository.eliminar(event.idNotificacion);
+    } catch (e) {
+      AppLogger.error(_modulo, 'Error al eliminar notificación: $e');
+    }
+  }
+
+  Future<void> _onEliminarTodas(
+      EliminarTodasNotificaciones event,
+      Emitter<NotificationState> emit,
+      ) async {
+    _notificaciones.clear();
+    _idsVistos.clear();
+    _emitirListaActual(emit);
+
+    try {
+      await _repository.eliminarTodas();
+    } catch (e) {
+      AppLogger.error(_modulo, 'Error al eliminar todas: $e');
+    }
+  }
+
   Future<void> _onAutorizarExtension(
       AutorizarExtensionQr event,
       Emitter<NotificationState> emit,
@@ -390,14 +431,17 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
   /// Nunca emite [NotificationLoading] para no interrumpir la UI.
   Future<void> _fetchYClasificar(Emitter<NotificationState> emit) async {
     try {
-      final lista = await _repository.obtenerNotificaciones();
+      final lista = await _repository.obtenerTodas();
 
       final nuevasAccionables = lista.where((n) {
         final esNueva = !_idsVistos.contains(n.id);
-        final esAccionable =
-            n.tipo == TipoNotificacion.visitanteIngreso ||
+        final esAccionable = !n.leida &&
+            (n.tipo == TipoNotificacion.visitanteIngreso ||
+                n.tipo == TipoNotificacion.visitanteSalida ||
                 n.tipo == TipoNotificacion.solicitudExtension ||
-                n.tipo == TipoNotificacion.qrExpiradoTolerancia;
+                n.tipo == TipoNotificacion.qrExpiradoTolerancia ||
+                n.tipo == TipoNotificacion.solicitudAutorizada ||
+                n.tipo == TipoNotificacion.nuevaSolicitudPendiente);
         return esNueva && esAccionable;
       }).toList();
 

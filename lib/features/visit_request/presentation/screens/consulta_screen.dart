@@ -12,10 +12,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/catalog/edificios_catalog.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/widgets/edificio_autocomplete_field.dart';
 import '../../../../core/widgets/loading_widget.dart';
 import '../../../../core/widgets/primary_button_widget.dart';
+import '../../../auth/bloc/auth_bloc.dart';
+import '../../../auth/presentation/mixins/vigilante_session_mixin.dart';
 import '../../bloc/consulta_bloc.dart';
 import '../../data/consulta_model.dart';
 import '../../data/consulta_repository.dart';
@@ -41,7 +45,7 @@ class _ConsultaView extends StatefulWidget {
   State<_ConsultaView> createState() => _ConsultaViewState();
 }
 
-class _ConsultaViewState extends State<_ConsultaView> {
+class _ConsultaViewState extends State<_ConsultaView> with VigilanteSessionMixin {
   final _formKey = GlobalKey<FormState>();
   final _nombreController = TextEditingController();
   final _apellidosController = TextEditingController();
@@ -49,10 +53,13 @@ class _ConsultaViewState extends State<_ConsultaView> {
 
   String _lugarSeleccionado = '';
 
-  final List<String> _lugares = [
-    'División de Comunicación y Difusión',
-    'Desarrollo Académico',
-  ];
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      registrarActividad(context);
+    });
+  }
 
   @override
   void dispose() {
@@ -63,12 +70,13 @@ class _ConsultaViewState extends State<_ConsultaView> {
   }
 
   void _onEnviar() {
+    registrarActividad(context);
     if (!_formKey.currentState!.validate()) return;
 
-    if (_lugarSeleccionado.isEmpty) {
+    if (!EdificiosCatalog.esValorValido(_lugarSeleccionado)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Seleccione el lugar destino'),
+          content: Text('Seleccione un lugar de encuentro de la lista'),
           backgroundColor: AppColors.actionRed,
         ),
       );
@@ -96,7 +104,13 @@ class _ConsultaViewState extends State<_ConsultaView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<ConsultaBloc, ConsultaState>(
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is AuthUnauthenticated) {
+          escucharSesion(context, state);
+        }
+      },
+      child: BlocListener<ConsultaBloc, ConsultaState>(
       listener: (context, state) {
         if (state is ConsultaSuccess) {
           final resultado = state.resultado;
@@ -139,8 +153,8 @@ class _ConsultaViewState extends State<_ConsultaView> {
                     valor: resultado.nombreCompleto,
                   ),
                   _InfoResultado(
-                    etiqueta: 'Destino',
-                    valor: resultado.lugarDestino,
+                    etiqueta: 'Lugar de encuentro',
+                    valor: EdificiosCatalog.etiquetaUi(resultado.lugarDestino),
                   ),
                   _InfoResultado(
                     etiqueta: 'Folio',
@@ -315,35 +329,10 @@ class _ConsultaViewState extends State<_ConsultaView> {
                     ),
                     const SizedBox(height: AppSpacing.md),
 
-                    DropdownButtonFormField<String>(
-                      value: _lugarSeleccionado.isEmpty
-                          ? null
-                          : _lugarSeleccionado,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Lugar destino',
-                        prefixIcon: Icon(Icons.location_on_outlined),
-                      ),
-                      hint: const Text('Seleccione el destino'),
-                      items: _lugares
-                          .map(
-                            (lugar) => DropdownMenuItem(
-                          value: lugar,
-                          child: Text(
-                            lugar,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      )
-                          .toList(),
-                      onChanged: (value) {
-                        setState(() => _lugarSeleccionado = value ?? '');
-                      },
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Seleccione el lugar destino';
-                        }
-                        return null;
+                    EdificioAutocompleteField(
+                      valorSeleccionado: _lugarSeleccionado,
+                      onSeleccionado: (valor) {
+                        setState(() => _lugarSeleccionado = valor);
                       },
                     ),
                     const SizedBox(height: AppSpacing.xl),
@@ -359,6 +348,7 @@ class _ConsultaViewState extends State<_ConsultaView> {
             );
           },
         ),
+      ),
       ),
     );
   }

@@ -17,6 +17,8 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/error_widget.dart';
 import '../../../../core/widgets/loading_widget.dart';
+import '../../../auth/bloc/auth_bloc.dart';
+import '../../../auth/presentation/mixins/vigilante_session_mixin.dart';
 import '../../bloc/access_control_bloc.dart';
 import '../../data/access_repository.dart';
 import '../widgets/visit_list_item_widget.dart';
@@ -29,7 +31,7 @@ class VisitasHoyScreen extends StatelessWidget {
     return BlocProvider(
       create: (_) => AccessControlBloc(
         repository: AccessRepository(),
-      )..add(const CargarVisitasHoy(telefono: '')), // Se sobreescribe con el teléfono real en el initState del View
+      ),
       child: const _VisitasHoyView(),
     );
   }
@@ -42,7 +44,8 @@ class _VisitasHoyView extends StatefulWidget {
   State<_VisitasHoyView> createState() => _VisitasHoyViewState();
 }
 
-class _VisitasHoyViewState extends State<_VisitasHoyView> {
+class _VisitasHoyViewState extends State<_VisitasHoyView>
+    with VigilanteSessionMixin {
   final _storage = const FlutterSecureStorage();
   String _telefono = '';
 
@@ -59,18 +62,28 @@ class _VisitasHoyViewState extends State<_VisitasHoyView> {
       setState(() {
         _telefono = tel;
       });
+      if (tel.isNotEmpty) {
+        registrarActividad(context);
+      }
       context.read<AccessControlBloc>().add(CargarVisitasHoy(telefono: tel));
     }
   }
 
   /// Invoca la recarga de información utilizando el teléfono en memoria
   void _recargar() {
+    registrarActividad(context);
     context.read<AccessControlBloc>().add(CargarVisitasHoy(telefono: _telefono));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is AuthUnauthenticated) {
+          escucharSesion(context, state);
+        }
+      },
+      child: Scaffold(
       backgroundColor: AppColors.baseSurface,
       appBar: AppBar(
         backgroundColor: AppColors.primaryCoral,
@@ -148,6 +161,7 @@ class _VisitasHoyViewState extends State<_VisitasHoyView> {
 
           return const SizedBox.shrink();
         },
+      ),
       ),
     );
   }

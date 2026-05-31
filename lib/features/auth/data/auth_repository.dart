@@ -58,6 +58,11 @@ class AuthRepository {
     }
   }
 
+  /// Solo borra almacenamiento local (p. ej. tras 401 ya limpiado por ApiClient).
+  Future<void> limpiarSesionLocal() async {
+    await _limpiarSesion();
+  }
+
   Future<void> logout() async {
     try {
       final rol = await _storage.read(key: AppConfig.claveRol);

@@ -15,6 +15,8 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/loading_widget.dart';
 import '../../../../core/widgets/primary_button_widget.dart';
+import '../../../auth/bloc/auth_bloc.dart';
+import '../../business/authorization_rules.dart';
 import '../../bloc/visit_authorization_bloc.dart';
 import '../../data/authorization_model.dart';
 import '../dialogs/confirm_authorization_dialog.dart';
@@ -127,60 +129,7 @@ class AuthorizationDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.xl),
 
-                  // Botones de acción
-                  PrimaryButtonWidget(
-                    texto: AppStrings.botonAutorizar,
-                    icono: Icons.check_circle_outline_rounded,
-                    onPressed: () async {
-                      final resultado =
-                      await ConfirmAuthorizationDialog.mostrar(
-                        context,
-                        AccionAutorizacion.autorizar,
-                      );
-                      if (resultado != null && context.mounted) {
-                        context.read<VisitAuthorizationBloc>().add(
-                          AutorizarSolicitud(
-                            idSolicitud: solicitud.idSolicitud,
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-
-                  // Botón rechazar
-                  SizedBox(
-                    height: AppSpacing.alturaBoton,
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () async {
-                        final motivo =
-                        await ConfirmAuthorizationDialog.mostrar(
-                          context,
-                          AccionAutorizacion.rechazar,
-                        );
-                        if (motivo != null && context.mounted) {
-                          context.read<VisitAuthorizationBloc>().add(
-                            RechazarSolicitud(
-                              idSolicitud: solicitud.idSolicitud,
-                              motivo: motivo,
-                            ),
-                          );
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.actionRed,
-                        foregroundColor: AppColors.baseSurface,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            AppSpacing.radiusMedium,
-                          ),
-                        ),
-                      ),
-                      icon: const Icon(Icons.cancel_outlined),
-                      label: const Text(AppStrings.botonRechazar),
-                    ),
-                  ),
+                  ..._accionesAutorizacion(context, solicitud),
                 ],
               ),
             );
@@ -190,8 +139,141 @@ class AuthorizationDetailScreen extends StatelessWidget {
     );
   }
 
+  List<Widget> _accionesAutorizacion(
+    BuildContext context,
+    AuthorizationModel solicitud,
+  ) {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is! AuthAuthenticated) {
+      return const [];
+    }
+
+    final usuarioAutorizador = AuthorizationRules.normalizarUsuario(
+      authState.correoPersonal,
+    );
+    final usuarioSolicitante = AuthorizationRules.normalizarUsuario(
+      solicitud.correoAnfitrion,
+    );
+
+    final puedeGestionar = AuthorizationRules.puedeAutorizar(
+      idEmpleadoAutorizador: authState.idEmpleado,
+      idSolicitante: solicitud.idSolicitante,
+      estado: solicitud.estado,
+      usuarioAutorizadorSam: usuarioAutorizador,
+      usuarioSolicitanteSam: usuarioSolicitante,
+    );
+
+    if (!puedeGestionar) {
+      final esPropia = AuthorizationRules.esSolicitudPropia(
+        idEmpleadoAutorizador: authState.idEmpleado,
+        idSolicitante: solicitud.idSolicitante,
+      );
+      return [
+        _AvisoAutorizacion(
+          icono: Icons.info_outline_rounded,
+          mensaje: esPropia
+              ? AppStrings.noAutorizarSolicitudPropia
+              : AppStrings.solicitudYaProcesadaAutorizador,
+          color: AppColors.warningOrange,
+        ),
+      ];
+    }
+
+    return [
+      PrimaryButtonWidget(
+        texto: AppStrings.botonAutorizar,
+        icono: Icons.check_circle_outline_rounded,
+        onPressed: () async {
+          final resultado = await ConfirmAuthorizationDialog.mostrar(
+            context,
+            AccionAutorizacion.autorizar,
+          );
+          if (resultado != null && context.mounted) {
+            context.read<VisitAuthorizationBloc>().add(
+              AutorizarSolicitud(
+                idSolicitud: solicitud.idSolicitud,
+              ),
+            );
+          }
+        },
+      ),
+      const SizedBox(height: AppSpacing.md),
+      SizedBox(
+        height: AppSpacing.alturaBoton,
+        width: double.infinity,
+        child: ElevatedButton.icon(
+          onPressed: () async {
+            final motivo = await ConfirmAuthorizationDialog.mostrar(
+              context,
+              AccionAutorizacion.rechazar,
+            );
+            if (motivo != null && context.mounted) {
+              context.read<VisitAuthorizationBloc>().add(
+                RechazarSolicitud(
+                  idSolicitud: solicitud.idSolicitud,
+                  motivo: motivo,
+                ),
+              );
+            }
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.actionRed,
+            foregroundColor: AppColors.baseSurface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(
+                AppSpacing.radiusMedium,
+              ),
+            ),
+          ),
+          icon: const Icon(Icons.cancel_outlined),
+          label: const Text(AppStrings.botonRechazar),
+        ),
+      ),
+    ];
+  }
+
   String _formatearFecha(DateTime fecha) {
     return '${fecha.day}/${fecha.month}/${fecha.year} ${fecha.hour}:${fecha.minute.toString().padLeft(2, '0')}';
+  }
+}
+
+class _AvisoAutorizacion extends StatelessWidget {
+  final IconData icono;
+  final String mensaje;
+  final Color color;
+
+  const _AvisoAutorizacion({
+    required this.icono,
+    required this.mensaje,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icono, color: color),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              mensaje,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.headingDark,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

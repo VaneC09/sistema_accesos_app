@@ -4,8 +4,10 @@
 // Módulo    : features/access_control/data
 // Autor     : Omega Company
 // Fecha     : 2026-05-29
-// Versión   : 1.1.0
+// Versión   : 1.2.0
 // =============================================================================
+
+import '../../../core/business/flujo_acceso_estados.dart';
 
 class QrScanResultModel {
   final int idQr;
@@ -22,6 +24,9 @@ class QrScanResultModel {
   final String? motivoRechazo;
   final String nombreSolicitante;
   final String departamentoSolicitante;
+  final int idEstadoSolicitud;
+  final String estadoSolicitud;
+  final List<String> estadosAutocompletados;
 
   const QrScanResultModel({
     required this.idQr,
@@ -37,11 +42,48 @@ class QrScanResultModel {
     required this.accesoConcedido,
     required this.nombreSolicitante,
     required this.departamentoSolicitante,
+    this.idEstadoSolicitud = 0,
+    this.estadoSolicitud = '',
+    this.estadosAutocompletados = const [],
     this.motivoRechazo,
   });
 
   String get tipoAcceso => accionDisponible;
   bool get llegaTarde => false;
+
+  bool get tieneEntradaInstitucional =>
+      accionDisponible == 'salida' || idEstadoSolicitud >= 5;
+
+  QrScanResultModel copyWith({
+    bool? accesoConcedido,
+    String? motivoRechazo,
+    bool clearMotivoRechazo = false,
+    List<String>? estadosAutocompletados,
+    int? idEstadoSolicitud,
+    String? estadoSolicitud,
+  }) {
+    return QrScanResultModel(
+      idQr: idQr,
+      nombreVisitante: nombreVisitante,
+      correoVisitante: correoVisitante,
+      motivoVisita: motivoVisita,
+      lugarEncuentro: lugarEncuentro,
+      toleranciaAntes: toleranciaAntes,
+      toleranciaDespues: toleranciaDespues,
+      vigenciaInicio: vigenciaInicio,
+      vigenciaFin: vigenciaFin,
+      accionDisponible: accionDisponible,
+      accesoConcedido: accesoConcedido ?? this.accesoConcedido,
+      motivoRechazo:
+          clearMotivoRechazo ? null : (motivoRechazo ?? this.motivoRechazo),
+      nombreSolicitante: nombreSolicitante,
+      departamentoSolicitante: departamentoSolicitante,
+      idEstadoSolicitud: idEstadoSolicitud ?? this.idEstadoSolicitud,
+      estadoSolicitud: estadoSolicitud ?? this.estadoSolicitud,
+      estadosAutocompletados:
+          estadosAutocompletados ?? this.estadosAutocompletados,
+    );
+  }
 
   factory QrScanResultModel.fromJson(Map<String, dynamic> json) {
     final visitante   = json['visitante']   as Map<String, dynamic>? ?? {};
@@ -63,6 +105,12 @@ class QrScanResultModel {
       motivoRechazo:          json['motivo_rechazo']        as String?,
       nombreSolicitante:      solicitante['nombre']         as String? ?? '',
       departamentoSolicitante:solicitante['departamento']   as String? ?? '',
+      idEstadoSolicitud:      (json['id_estado_solicitud'] as num?)?.toInt() ?? 0,
+      estadoSolicitud:        json['estado_solicitud']      as String? ?? '',
+      estadosAutocompletados: (json['estados_autocompletados'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          const [],
     );
   }
 }
@@ -72,9 +120,12 @@ class VisitaHoyModel {
   final String folio;
   final String nombreVisitante;
   final String motivoVisita;
+  final String lugarEncuentro;
+  final String departamentoSolicitante;
   final String tipoVisita;
   final DateTime horaVisita;
   final String estado;
+  final int idEstadoSolicitud;
   final bool entradaRegistrada;
   final bool salidaRegistrada;
 
@@ -82,12 +133,20 @@ class VisitaHoyModel {
     required this.folio,
     required this.nombreVisitante,
     required this.motivoVisita,
+    required this.lugarEncuentro,
+    required this.departamentoSolicitante,
     required this.tipoVisita,
     required this.horaVisita,
     required this.estado,
+    this.idEstadoSolicitud = FlujoAccesoEstados.autorizada,
     required this.entradaRegistrada,
     required this.salidaRegistrada,
   });
+
+  String get estadoEtiqueta => FlujoAccesoEstados.etiquetaVisitaHoy(
+        idEstadoSolicitud: idEstadoSolicitud,
+        estadoNombre: estado,
+      );
 
   factory VisitaHoyModel.fromJson(Map<String, dynamic> json) {
     final visitantes      = json['visitantes'] as List<dynamic>? ?? [];
@@ -99,18 +158,72 @@ class VisitaHoyModel {
         ? '${primerVisitante['nombre']} ${primerVisitante['apellidos']}'.trim()
         : 'Sin nombre';
 
-    final estado = json['estado'] as String? ?? 'autorizada';
+    final idEstado = (json['id_estado_solicitud'] as num?)?.toInt() ??
+        FlujoAccesoEstados.resolverIdEstado(
+          estadoNombre: json['estado_nombre']?.toString() ??
+              json['estado']?.toString(),
+        ) ??
+        FlujoAccesoEstados.autorizada;
+
+    final estadoNombre = (json['estado_nombre'] ?? json['estado'])?.toString() ??
+        '';
+
+    final entradaApi = json['entrada_registrada'] as bool?;
+    final salidaApi = json['salida_registrada'] as bool?;
+
+    var entradaRegistrada = entradaApi ??
+        idEstado >= FlujoAccesoEstados.enInstitucion;
+
+    var salidaRegistrada = salidaApi ??
+        idEstado == FlujoAccesoEstados.finalizada;
+
+    var idEstadoMostrar = idEstado;
+    var estadoMostrar = estadoNombre;
+
+    if (salidaRegistrada) {
+      idEstadoMostrar = FlujoAccesoEstados.finalizada;
+      estadoMostrar = FlujoAccesoEstados.nombreFinalizada;
+    } else if (entradaRegistrada &&
+        idEstadoMostrar < FlujoAccesoEstados.enInstitucion) {
+      idEstadoMostrar = FlujoAccesoEstados.enInstitucion;
+      estadoMostrar = FlujoAccesoEstados.nombreEnInstitucion;
+    }
+
+    final solicitante = json['solicitante'] as Map<String, dynamic>? ?? {};
 
     return VisitaHoyModel(
       folio:             json['folio']           as String? ?? '',
       nombreVisitante:   nombre,
-      motivoVisita:      json['lugar_encuentro'] as String? ?? '',
-      tipoVisita:        'Visita',
-      horaVisita:        DateTime.tryParse(json['hora_inicio'] as String? ?? '') ?? DateTime.now(),
-      estado:            estado,
-      entradaRegistrada: estado == 'dentro' || estado == 'salio',
-      salidaRegistrada:  estado == 'salio',
+      motivoVisita:      json['motivo_visita'] as String? ?? '',
+      lugarEncuentro:    json['lugar_encuentro'] as String? ?? '',
+      departamentoSolicitante:
+          solicitante['departamento'] as String? ??
+              json['departamento_solicitante'] as String? ??
+              '',
+      tipoVisita:        json['tipo_visita'] as String? ?? 'Visita',
+      horaVisita:        _parseHoraVisita(json),
+      estado:            estadoMostrar,
+      idEstadoSolicitud: idEstadoMostrar,
+      entradaRegistrada: entradaRegistrada,
+      salidaRegistrada:  salidaRegistrada,
     );
+  }
+
+  static DateTime _parseHoraVisita(Map<String, dynamic> json) {
+    final candidatos = [
+      json['hora_inicio'],
+      json['fecha_inicio'],
+      json['hora_visita'],
+      json['vigencia_inicio'],
+    ];
+
+    for (final valor in candidatos) {
+      if (valor == null) continue;
+      final fecha = DateTime.tryParse(valor.toString());
+      if (fecha != null) return fecha;
+    }
+
+    return DateTime.now();
   }
 }
 

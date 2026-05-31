@@ -23,6 +23,7 @@ import 'package:sistema_accesos_app/core/widgets/error_widget.dart';
 import '../../../../core/widgets/loading_widget.dart';
 import '../../../../core/widgets/primary_button_widget.dart';
 import '../../bloc/visit_confirmation_bloc.dart';
+import '../../business/visit_confirmation_rules.dart';
 import '../../data/confirmation_model.dart';
 import '../../data/confirmation_repository.dart';
 import '../../../notifications/bloc/notification_bloc.dart';
@@ -440,28 +441,32 @@ class _VisitaActivaCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
 
           // Botones de acción
-          if (visita.horaLlegadaArea == null) ...[
+          if (VisitConfirmationRules.puedeConfirmarLlegada(visita)) ...[
             PrimaryButtonWidget(
               texto: 'Confirmar llegada al área',
               icono: Icons.check_circle_outline_rounded,
               onPressed: () {
                 context.read<VisitConfirmationBloc>().add(
                   ConfirmarLlegadaArea(
-                      idSolicitud: visita.idSolicitud),
+                    idSolicitud: visita.idSolicitud,
+                    visita: visita,
+                  ),
                 );
                 onAccionCompletada?.call();
               },
             ),
-          ] else if (visita.horaSalidaArea == null) ...[
+          ] else if (VisitConfirmationRules.puedeConfirmarSalida(visita)) ...[
             SizedBox(
               height: AppSpacing.alturaBoton,
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () {
                   context.read<VisitConfirmationBloc>().add(
-                    ConfirmarSalidaArea(
-                        idSolicitud: visita.idSolicitud),
-                  );
+                  ConfirmarSalidaArea(
+                    idSolicitud: visita.idSolicitud,
+                    visita: visita,
+                  ),
+                );
                   onAccionCompletada?.call();
                 },
                 style: ElevatedButton.styleFrom(

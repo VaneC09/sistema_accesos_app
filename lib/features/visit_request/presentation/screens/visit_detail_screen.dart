@@ -11,10 +11,19 @@
 // =============================================================================
 
 import 'package:flutter/material.dart';
+import '../../../../core/catalog/edificios_catalog.dart';
+import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/constants/app_strings.dart';
+import '../../../../core/errors/app_exceptions.dart';
 import '../../../../core/widgets/error_widget.dart';
 import '../../../../core/widgets/loading_widget.dart';
+import '../../../qr_generation/business/qr_generation_validator.dart';
+import '../../../qr_generation/data/qr_generation_model.dart';
+import '../../../qr_generation/data/qr_generation_repository.dart';
+import '../../business/qr_envio_tracker.dart';
+import '../../business/qr_envio_visita_rules.dart';
 import '../../data/visit_request_model.dart';
 import '../../data/visit_request_repository.dart';
 
@@ -30,27 +39,82 @@ class VisitDetailScreen extends StatefulWidget {
   State<VisitDetailScreen> createState() => _VisitDetailScreenState();
 }
 
+class _DetalleSolicitudData {
+  final VisitRequestModel solicitud;
+  final QrGenerationModel? qr;
+  final int contadorEnvios;
+
+  const _DetalleSolicitudData({
+    required this.solicitud,
+    this.qr,
+    required this.contadorEnvios,
+  });
+
+  /// Total de envíos permitidos (1 inicial + reenvíos).
+  int get maxEnviosQr =>
+      (qr?.maxReenvios ?? AppConfig.maxReenviosQr) + 1;
+
+  bool get puedeMostrarEnvioQr => QrEnvioVisitaRules.puedeMostrarEnvioQr(
+        idEstadoSolicitud: solicitud.idEstadoSolicitud,
+        estado: solicitud.estado,
+        fechaVisita: solicitud.fechaVisita,
+      );
+
+  bool get puedeEnviarEmail =>
+      puedeMostrarEnvioQr && QrEnvioTracker.puedeEnviar(contadorEnvios);
+}
+
 class _VisitDetailScreenState extends State<VisitDetailScreen> {
   final VisitRequestRepository _repository = VisitRequestRepository();
+  final QrGenerationRepository _qrRepository = QrGenerationRepository();
 
-  late Future<VisitRequestModel> _futureSolicitud;
+  late Future<_DetalleSolicitudData> _futureDetalle;
 
   bool _enviandoQr = false;
 
   @override
   void initState() {
     super.initState();
-    _futureSolicitud = _repository.obtenerDetalle(widget.idSolicitud);
+    _futureDetalle = _cargarDetalle();
+  }
+
+  Future<_DetalleSolicitudData> _cargarDetalle() async {
+    final solicitud = await _repository.obtenerDetalle(widget.idSolicitud);
+    QrGenerationModel? qr;
+
+    if (QrEnvioVisitaRules.puedeMostrarEnvioQr(
+      idEstadoSolicitud: solicitud.idEstadoSolicitud,
+      estado: solicitud.estado,
+      fechaVisita: solicitud.fechaVisita,
+    )) {
+      try {
+        final lista = await _qrRepository.obtenerQrSolicitud(widget.idSolicitud);
+        if (lista.isNotEmpty) qr = lista.first;
+      } catch (_) {}
+    }
+
+    final reenviosApi = qr?.reenvios ?? solicitud.reenviosQr;
+    await QrEnvioTracker.sincronizarDesdeApi(widget.idSolicitud, reenviosApi);
+    final contador = await QrEnvioTracker.contadorEfectivo(
+      idSolicitud: widget.idSolicitud,
+      reenviosApi: reenviosApi,
+    );
+
+    return _DetalleSolicitudData(
+      solicitud: solicitud,
+      qr: qr,
+      contadorEnvios: contador,
+    );
   }
 
   Future<void> _recargar() async {
     setState(() {
-      _futureSolicitud = _repository.obtenerDetalle(widget.idSolicitud);
+      _futureDetalle = _cargarDetalle();
     });
   }
 
-  Future<void> _enviarQrAlVisitante(VisitRequestModel solicitud) async {
-    final idSolicitud = solicitud.idSolicitud;
+  Future<void> _enviarQrAlVisitante(_DetalleSolicitudData detalle) async {
+    final idSolicitud = detalle.solicitud.idSolicitud;
 
     if (idSolicitud == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -62,12 +126,49 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       return;
     }
 
-    setState(() {
-      _enviandoQr = true;
-    });
+    if (!detalle.puedeEnviarEmail) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(AppStrings.limiteReenvios),
+          backgroundColor: AppColors.actionRed,
+        ),
+      );
+      return;
+    }
+
+    final esPrimerEnvio = detalle.contadorEnvios == 0;
 
     try {
-      final mensaje = await _repository.enviarQr(idSolicitud);
+      QrGenerationValidator.validarEnvioQrSolicitud(
+        idEstadoSolicitud: detalle.solicitud.idEstadoSolicitud,
+        estadoNombre: detalle.solicitud.estado,
+        fechaVisita: detalle.solicitud.fechaVisita,
+      );
+      if (!esPrimerEnvio && detalle.qr != null) {
+        QrGenerationValidator.validarReenvio(detalle.qr!);
+      }
+    } on ValidationException catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.mensaje),
+          backgroundColor: AppColors.actionRed,
+        ),
+      );
+      return;
+    }
+
+    setState(() => _enviandoQr = true);
+
+    try {
+      final String mensaje;
+
+      if (esPrimerEnvio) {
+        mensaje = await _repository.enviarQr(idSolicitud);
+      } else {
+        mensaje = await _repository.reenviarQr(idSolicitud);
+      }
+
+      await QrEnvioTracker.registrarEnvio(idSolicitud);
 
       if (!mounted) return;
 
@@ -77,21 +178,33 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           backgroundColor: AppColors.successGreen,
         ),
       );
-    } catch (e) {
+      await _recargar();
+    } on ValidationException catch (e) {
       if (!mounted) return;
-
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.mensaje),
+          backgroundColor: AppColors.actionRed,
+        ),
+      );
+    } on AppException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.mensaje),
+          backgroundColor: AppColors.actionRed,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('No fue posible enviar el QR al visitante.'),
+          content: Text(AppStrings.errorEnvioQr),
           backgroundColor: AppColors.actionRed,
         ),
       );
     } finally {
-      if (mounted) {
-        setState(() {
-          _enviandoQr = false;
-        });
-      }
+      if (mounted) setState(() => _enviandoQr = false);
     }
   }
 
@@ -113,8 +226,8 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: FutureBuilder<VisitRequestModel>(
-        future: _futureSolicitud,
+      body: FutureBuilder<_DetalleSolicitudData>(
+        future: _futureDetalle,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const LoadingWidget(
@@ -129,17 +242,17 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
             );
           }
 
-          final solicitud = snapshot.data;
+          final detalle = snapshot.data;
 
-          if (solicitud == null) {
+          if (detalle == null) {
             return ErrorMessageWidget(
               mensaje: 'No se encontró la solicitud.',
               onReintentar: _recargar,
             );
           }
 
-          final estaAutorizada =
-              solicitud.estado.toLowerCase().trim() == 'autorizada';
+          final solicitud = detalle.solicitud;
+          final mostrarEnvioQr = detalle.puedeMostrarEnvioQr;
 
           return RefreshIndicator(
             onRefresh: _recargar,
@@ -170,7 +283,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                       _FilaDetalle(
                         icono: Icons.location_on_outlined,
                         titulo: 'Lugar de encuentro',
-                        valor: solicitud.lugarDestino,
+                        valor: EdificiosCatalog.etiquetaUi(solicitud.lugarDestino),
                       ),
                       _FilaDetalle(
                         icono: Icons.calendar_today_outlined,
@@ -220,13 +333,49 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
 
                   const SizedBox(height: AppSpacing.md),
 
-                  if (estaAutorizada) ...[
+                  if (mostrarEnvioQr) ...[
                     _AvisoQrAutorizado(),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      '${AppStrings.enviosQrContador}: ${detalle.contadorEnvios}/${detalle.maxEnviosQr}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.neutralGrey,
+                      ),
+                    ),
+                    if (detalle.qr != null && !detalle.qr!.estaVigente)
+                      const Padding(
+                        padding: EdgeInsets.only(top: AppSpacing.xs),
+                        child: Text(
+                          'El QR no está vigente en este momento',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.warningOrange,
+                          ),
+                        ),
+                      ),
                     const SizedBox(height: AppSpacing.md),
                     _BotonEnviarQr(
                       enviando: _enviandoQr,
-                      onPressed: () => _enviarQrAlVisitante(solicitud),
+                      habilitado: detalle.puedeEnviarEmail,
+                      textoBoton: detalle.contadorEnvios == 0
+                          ? 'Enviar QR al visitante'
+                          : 'Reenviar QR al visitante',
+                      onPressed: detalle.puedeEnviarEmail
+                          ? () => _enviarQrAlVisitante(detalle)
+                          : null,
                     ),
+                    if (!QrEnvioTracker.puedeEnviar(detalle.contadorEnvios))
+                      const Padding(
+                        padding: EdgeInsets.only(top: AppSpacing.sm),
+                        child: Text(
+                          AppStrings.limiteReenvios,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.actionRed,
+                          ),
+                        ),
+                      ),
                   ],
 
                   if (solicitud.estado.toLowerCase() == 'pendiente')
@@ -546,10 +695,14 @@ class _VisitanteItem extends StatelessWidget {
 
 class _BotonEnviarQr extends StatelessWidget {
   final bool enviando;
-  final VoidCallback onPressed;
+  final bool habilitado;
+  final String textoBoton;
+  final VoidCallback? onPressed;
 
   const _BotonEnviarQr({
     required this.enviando,
+    required this.habilitado,
+    required this.textoBoton,
     required this.onPressed,
   });
 
@@ -558,7 +711,7 @@ class _BotonEnviarQr extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton.icon(
-        onPressed: enviando ? null : onPressed,
+        onPressed: enviando || !habilitado ? null : onPressed,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryCoral,
           foregroundColor: AppColors.baseSurface,
@@ -580,7 +733,7 @@ class _BotonEnviarQr extends StatelessWidget {
         )
             : const Icon(Icons.send_rounded),
         label: Text(
-          enviando ? 'Enviando QR...' : 'Enviar QR al visitante',
+          enviando ? 'Enviando QR...' : textoBoton,
           style: const TextStyle(
             fontWeight: FontWeight.bold,
           ),

@@ -20,10 +20,10 @@ import 'features/auth/bloc/auth_bloc.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/presentation/screens/home_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
+import 'features/auth/presentation/screens/vigilante_login_screen.dart';
 import 'features/notifications/bloc/notification_bloc.dart';
 import 'features/notifications/data/notification_model.dart';
 import 'features/notifications/data/notification_service.dart';
-import 'features/visit_confirmation/presentation/screens/visit_confirmation_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -72,6 +72,19 @@ class _AppListenerState extends State<_AppListener> {
     super.initState();
     NotificationService.instancia.onNotificacionTocada =
         _manejarToqueNotificacion;
+
+    ApiClient.instancia.onSesionExpirada = () {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        context.read<AuthBloc>().add(SessionExpired());
+      });
+    };
+  }
+
+  @override
+  void dispose() {
+    ApiClient.instancia.onSesionExpirada = null;
+    super.dispose();
   }
 
   /// Solo solicitante y autorizador tienen token Sanctum válido.
@@ -79,17 +92,25 @@ class _AppListenerState extends State<_AppListener> {
   /// requiere auth:sanctum y devuelve 401 con ese token.
   bool _rolUsaNotificaciones(String rol) => rol != 'vigilante';
 
+  void _navegarAHome() {
+    final nav = _navigatorKey.currentState;
+    if (nav == null) return;
+    nav.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      (route) => false,
+    );
+  }
+
   void _manejarCambioAuth(BuildContext context, AuthState authState) {
     if (authState is AuthAuthenticated) {
+      _navegarAHome();
       if (_rolUsaNotificaciones(authState.rol)) {
-        // Solicitante o autorizador → arrancar polling
         context.read<NotificationBloc>().add(
           const IniciarPollingNotificaciones(
             intervalo: Duration(seconds: 15),
           ),
         );
       } else {
-        // Vigilante → asegurarse de que el polling esté detenido
         context.read<NotificationBloc>().add(DetenerPollingNotificaciones());
       }
     } else if (authState is AuthUnauthenticated) {
@@ -97,22 +118,49 @@ class _AppListenerState extends State<_AppListener> {
       context.read<NotificationBloc>()
         ..add(DetenerPollingNotificaciones())
         ..add(LimpiarNotificaciones());
+      _navegarTrasCierreSesion(authState);
     }
   }
 
-  void _manejarToqueNotificacion(NotificationModel notificacion) {
+  void _navegarTrasCierreSesion(AuthUnauthenticated state) {
     final nav = _navigatorKey.currentState;
     if (nav == null) return;
 
-    if (notificacion.tipo == TipoNotificacion.visitanteIngreso ||
-        notificacion.tipo == TipoNotificacion.solicitudExtension ||
-        notificacion.tipo == TipoNotificacion.qrExpiradoTolerancia) {
-      nav.push(MaterialPageRoute(
-        builder: (_) => BlocProvider.value(
-          value: context.read<NotificationBloc>(),
-          child: const VisitConfirmationScreen(),
-        ),
-      ));
+    final destino = state.motivo != null
+        ? const VigilanteLoginScreen()
+        : const LoginScreen();
+
+    nav.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => destino),
+      (route) => false,
+    );
+  }
+
+  void _manejarToqueNotificacion(NotificationModel notificacion) {
+    if (!notificacion.leida) {
+      context.read<NotificationBloc>().add(
+        MarcarNotificacionLeida(idNotificacion: notificacion.id),
+      );
+    }
+
+    if (!_esNotificacionRegistroVisita(notificacion.tipo)) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _navegarAHome();
+    });
+  }
+
+  bool _esNotificacionRegistroVisita(TipoNotificacion tipo) {
+    switch (tipo) {
+      case TipoNotificacion.visitanteIngreso:
+      case TipoNotificacion.visitanteSalida:
+      case TipoNotificacion.registroOmitidoSolicitante:
+      case TipoNotificacion.noRegistroLlegada:
+      case TipoNotificacion.permanenciaExcedida:
+      case TipoNotificacion.cierreInstitucionSinSalida:
+        return true;
+      default:
+        return false;
     }
   }
 
@@ -144,43 +192,11 @@ class _SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<_SplashScreen> {
   @override
-  void initState() {
-    super.initState();
-    _verificar();
-  }
-
-  Future<void> _verificar() async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    if (!mounted) return;
-    final state = context.read<AuthBloc>().state;
-    if (state is AuthAuthenticated) _irAHome();
-    if (state is AuthUnauthenticated) _irALogin();
-  }
-
-  void _irAHome() => Navigator.pushAndRemoveUntil(
-    context,
-    MaterialPageRoute(builder: (_) => HomeScreen()),
-        (route) => false,
-  );
-
-  void _irALogin() => Navigator.pushAndRemoveUntil(
-    context,
-    MaterialPageRoute(builder: (_) => const LoginScreen()),
-        (route) => false,
-  );
-
-  @override
   Widget build(BuildContext context) {
-    return BlocListener<AuthBloc, AuthState>(
-      listener: (context, state) {
-        if (state is AuthAuthenticated) _irAHome();
-        if (state is AuthUnauthenticated) _irALogin();
-      },
-      child: const Scaffold(
-        backgroundColor: AppColors.baseSurface,
-        body: Center(
-          child: CircularProgressIndicator(color: AppColors.primaryCoral),
-        ),
+    return const Scaffold(
+      backgroundColor: AppColors.baseSurface,
+      body: Center(
+        child: CircularProgressIndicator(color: AppColors.primaryCoral),
       ),
     );
   }

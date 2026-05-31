@@ -25,6 +25,11 @@ class ApiClient {
 
   static const String _modulo = 'API_CLIENT';
 
+  /// Se invoca cuando un 401 (fuera de /login) invalida la sesión local.
+  void Function()? onSesionExpirada;
+
+  bool _notificandoSesionExpirada = false;
+
   void inicializar() {
     _dio = Dio(
       BaseOptions(
@@ -68,10 +73,16 @@ class ApiClient {
           );
 
           if (error.response?.statusCode == 401) {
-            final esEndpointLogin = error.requestOptions.path.contains('/login');
-            if (!esEndpointLogin) {
+            final path = error.requestOptions.path;
+            final ignorar = path.contains('/login')
+                || path.contains('/logout')
+                || path.contains('/notificaciones');
+            if (!ignorar && !_notificandoSesionExpirada) {
+              _notificandoSesionExpirada = true;
               AppLogger.warning(_modulo, 'Token expirado — cerrando sesión');
               await _limpiarSesion();
+              onSesionExpirada?.call();
+              _notificandoSesionExpirada = false;
             }
           }
 
@@ -204,6 +215,10 @@ class ApiClient {
     await _storage.delete(key: AppConfig.claveToken);
     await _storage.delete(key: AppConfig.claveUsuario);
     await _storage.delete(key: AppConfig.claveRol);
+    await _storage.delete(key: AppConfig.claveTelefonoVigilante);
+    await _storage.delete(key: AppConfig.claveAreaVigilante);
+    await _storage.delete(key: AppConfig.claveInicioJornada);
+    await _storage.delete(key: AppConfig.claveUltimaActividadVigilante);
     AppLogger.info(_modulo, 'Sesión eliminada del almacenamiento seguro');
   }
 

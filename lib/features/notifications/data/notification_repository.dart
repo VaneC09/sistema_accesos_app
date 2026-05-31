@@ -1,78 +1,123 @@
-// =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : notification_repository.dart
-// Módulo    : features/notifications/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-29
-// Versión   : 1.0.0
-// Descripción: Repositorio de notificaciones — RF-023
-// =============================================================================
-
-import '../../../core/connection/api_client.dart';
-import '../../../core/errors/app_logger.dart';
-import 'notification_model.dart';
-
-class NotificationRepository {
-  static const String _modulo = 'NOTIFICATION_REPOSITORY';
-  final ApiClient _apiClient;
-
-  NotificationRepository({ApiClient? apiClient})
-      : _apiClient = apiClient ?? ApiClient.instancia;
-
-  // ── Obtener todas las notificaciones del usuario autenticado ──────────────
-
-  Future<List<NotificationModel>> obtenerNotificaciones() async {
-    try {
-      final respuesta = await _apiClient.get('/notificaciones');
-      final data = respuesta.data as Map<String, dynamic>;
-      final lista = data['data'] as List<dynamic>? ?? [];
-
-      return lista
-          .map((n) =>
-          NotificationModel.fromJson(n as Map<String, dynamic>))
-          .toList();
-    } catch (e) {
-      AppLogger.error(_modulo, 'Error al obtener notificaciones: $e');
-      rethrow;
-    }
-  }
-
-  // ── Marcar notificación individual como leída ─────────────────────────────
-
-  Future<void> marcarLeida(String idNotificacion) async {
-    try {
-      await _apiClient.patch('/notificaciones/$idNotificacion/leer');
-      AppLogger.info(_modulo, 'Notificación $idNotificacion marcada como leída');
-    } catch (e) {
-      AppLogger.error(_modulo, 'Error al marcar notificación: $e');
-      rethrow;
-    }
-  }
-
-  // ── Marcar todas como leídas ──────────────────────────────────────────────
-
-  Future<void> marcarTodasLeidas() async {
-    try {
-      await _apiClient.patch('/notificaciones/leer-todas');
-      AppLogger.info(_modulo, 'Todas las notificaciones marcadas como leídas');
-    } catch (e) {
-      AppLogger.error(_modulo, 'Error al marcar todas: $e');
-      rethrow;
-    }
-  }
-
-  // ── Extender QR desde el lado del anfitrión ───────────────────────────────
-  // Llama a POST /api/solicitudes/{id}/extender-qr
-  // Este endpoint actualiza vigencia_final en la BD para permitir el acceso.
-
-  Future<void> extenderQr(int idSolicitud) async {
-    try {
-      await _apiClient.post('/solicitudes/$idSolicitud/extender-qr');
-      AppLogger.info(
-          _modulo, 'QR extendido para solicitud $idSolicitud');
-    } catch (e) {
-      AppLogger.error(_modulo, 'Error al extender QR: $e');
-      rethrow;
-    }
-  }
-}
+// =============================================================================
+// Proyecto  : Sistema de Gestión de Accesos y Visitas
+// Archivo   : notification_repository.dart
+// Módulo    : features/notifications/data
+// Descripción: Repositorio alineado con NotificacionApiController (Laravel)
+// =============================================================================
+
+import '../../../core/connection/api_client.dart';
+import '../../../core/errors/app_logger.dart';
+import '../../../core/utils/api_response_helper.dart';
+import 'notificaciones_pagina.dart';
+import 'notification_model.dart';
+
+class NotificationRepository {
+  static const String _modulo = 'NOTIFICATION_REPOSITORY';
+  final ApiClient _apiClient;
+
+  NotificationRepository({ApiClient? apiClient})
+      : _apiClient = apiClient ?? ApiClient.instancia;
+
+  Future<NotificacionesPagina> obtenerPagina({
+    int pagina = 1,
+    int porPagina = 20,
+  }) async {
+    try {
+      final respuesta = await _apiClient.get(
+        '/notificaciones',
+        parametros: {
+          'page': pagina,
+          'per_page': porPagina,
+        },
+      );
+
+      final lista = ApiResponseHelper.parseMapList(respuesta.data)
+          .map(NotificationModel.fromJson)
+          .toList();
+
+      final paginacion =
+          ApiResponseHelper.extraerPaginacion(respuesta.data);
+
+      return NotificacionesPagina(
+        notificaciones: lista,
+        paginacion: paginacion,
+      );
+    } catch (e) {
+      AppLogger.error(_modulo, 'Error al obtener notificaciones: $e');
+      rethrow;
+    }
+  }
+
+  /// Carga todas las páginas (útil para polling y badge).
+  Future<List<NotificationModel>> obtenerTodas({
+    int porPagina = 20,
+  }) async {
+    final acumulado = <NotificationModel>[];
+    var pagina = 1;
+    var hayMas = true;
+
+    while (hayMas) {
+      final resultado = await obtenerPagina(
+        pagina: pagina,
+        porPagina: porPagina,
+      );
+      acumulado.addAll(resultado.notificaciones);
+      hayMas = resultado.paginacion.hayMasPaginas;
+      pagina++;
+      if (pagina > 20) break;
+    }
+
+    return acumulado;
+  }
+
+  Future<void> marcarLeida(String idNotificacion) async {
+    try {
+      await _apiClient.post('/notificaciones/$idNotificacion/leida');
+      AppLogger.info(_modulo, 'Notificación $idNotificacion marcada como leída');
+    } catch (e) {
+      AppLogger.error(_modulo, 'Error al marcar notificación: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> marcarTodasLeidas() async {
+    try {
+      await _apiClient.post('/notificaciones/todas-leidas');
+      AppLogger.info(_modulo, 'Todas las notificaciones marcadas como leídas');
+    } catch (e) {
+      AppLogger.error(_modulo, 'Error al marcar todas: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> eliminar(String idNotificacion) async {
+    try {
+      await _apiClient.delete('/notificaciones/$idNotificacion');
+      AppLogger.info(_modulo, 'Notificación $idNotificacion eliminada');
+    } catch (e) {
+      AppLogger.error(_modulo, 'Error al eliminar notificación: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> eliminarTodas() async {
+    try {
+      await _apiClient.delete('/notificaciones');
+      AppLogger.info(_modulo, 'Todas las notificaciones eliminadas');
+    } catch (e) {
+      AppLogger.error(_modulo, 'Error al eliminar todas: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> extenderQr(int idSolicitud) async {
+    try {
+      await _apiClient.post('/solicitudes/$idSolicitud/extender-qr');
+      AppLogger.info(_modulo, 'QR extendido para solicitud $idSolicitud');
+    } catch (e) {
+      AppLogger.error(_modulo, 'Error al extender QR: $e');
+      rethrow;
+    }
+  }
+}
+

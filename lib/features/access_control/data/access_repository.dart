@@ -4,12 +4,15 @@
 // Módulo    : features/access_control/data
 // Autor     : Omega Company
 // Fecha     : 2026-05-27
-// Versión   : 1.2.1
-// Descripción: Repositorio de control de acceso funcional y limpio — RF-022, RF-025
+// Versión   : 1.3.0
+// Descripción: Repositorio de control de acceso — RF-022, RF-025
 // =============================================================================
 
+import '../../../core/constants/app_strings.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
+import '../../../core/business/flujo_acceso_estados.dart';
+import '../business/access_registration_handler.dart';
 import 'access_datasource.dart';
 import 'access_model.dart';
 
@@ -20,17 +23,19 @@ class AccessRepository {
   AccessRepository({AccessDatasource? datasource})
       : _datasource = datasource ?? AccessDatasource();
 
-  // ── Métodos de Inspección Inicial ─────────────────────────────────────────
-
-  /// Escanear QR para consultar datos del visitante
   Future<QrScanResultModel> escanearQr({
     required String codigoQr,
     required String telefono,
     required String area,
   }) async {
     try {
-      return await _datasource.escanearQr(
+      final resultado = await _datasource.escanearQr(
         codigoQr: codigoQr,
+        telefono: telefono,
+        area: area,
+      );
+      return _completarRegistroSiAplica(
+        resultado,
         telefono: telefono,
         area: area,
       );
@@ -44,15 +49,19 @@ class AccessRepository {
     }
   }
 
-  /// Registro manual usando código numérico
   Future<QrScanResultModel> registroManual({
     required String codigoNumerico,
     required String telefono,
     required String area,
   }) async {
     try {
-      return await _datasource.registroManual(
+      final resultado = await _datasource.registroManual(
         codigoNumerico: codigoNumerico,
+        telefono: telefono,
+        area: area,
+      );
+      return _completarRegistroSiAplica(
+        resultado,
         telefono: telefono,
         area: area,
       );
@@ -66,7 +75,68 @@ class AccessRepository {
     }
   }
 
-  /// Obtener visitas del día para el Home del vigilante
+  /// Si /escanear validó QR y visitante pero falló al persistir, registra
+  /// por la ruta dedicada (/entrada o /salida) sin repetir validaciones.
+  Future<QrScanResultModel> _completarRegistroSiAplica(
+    QrScanResultModel resultado, {
+    required String telefono,
+    required String area,
+  }) async {
+    if (!AccessRegistrationHandler.puedeRecuperarRegistro(resultado)) {
+      return resultado;
+    }
+
+    AccessRegistrationHandler.logFalloEscanear(resultado);
+    final accion = resultado.accionDisponible.toLowerCase();
+
+    try {
+      Map<String, dynamic>? respuestaExtra;
+      if (accion == 'salida') {
+        respuestaExtra = await _datasource.registrarSalida(
+          idQr: resultado.idQr,
+          telefono: telefono,
+          area: area,
+        );
+      } else {
+        respuestaExtra = await _datasource.registrarEntrada(
+          idQr: resultado.idQr,
+          telefono: telefono,
+          area: area,
+        );
+      }
+
+      AccessRegistrationHandler.logRecuperacionExitosa(accion, resultado.idQr);
+
+      final autocompletados =
+          (respuestaExtra?['estados_autocompletados'] as List<dynamic>?)
+                  ?.map((e) => e.toString())
+                  .toList() ??
+              resultado.estadosAutocompletados;
+
+      return resultado.copyWith(
+        accesoConcedido: true,
+        clearMotivoRechazo: true,
+        estadosAutocompletados: autocompletados,
+        idEstadoSolicitud: accion == 'salida'
+            ? FlujoAccesoEstados.finalizada
+            : FlujoAccesoEstados.enInstitucion,
+        estadoSolicitud: accion == 'salida'
+            ? FlujoAccesoEstados.nombreFinalizada
+            : FlujoAccesoEstados.nombreEnInstitucion,
+      );
+    } on AppException catch (e) {
+      AccessRegistrationHandler.logRecuperacionFallida(e);
+      return resultado.copyWith(
+        motivoRechazo: AppStrings.errorRegistroAccesoRecuperacion,
+      );
+    } catch (e) {
+      AccessRegistrationHandler.logRecuperacionFallida(e);
+      return resultado.copyWith(
+        motivoRechazo: AppStrings.errorRegistroAccesoRecuperacion,
+      );
+    }
+  }
+
   Future<List<VisitaHoyModel>> obtenerVisitasHoy({
     required String telefono,
   }) async {
@@ -82,9 +152,6 @@ class AccessRepository {
     }
   }
 
-  // ── Métodos de Confirmación de Flujo (Entrada / Salida) ────────────────────
-
-  /// Registra la Entrada definitiva usando los parámetros del vigilante activo
   Future<void> registrarEntrada({
     required int idQr,
     required String telefono,
@@ -106,7 +173,6 @@ class AccessRepository {
     }
   }
 
-  /// Registra la Salida definitiva usando los parámetros del vigilante activo
   Future<void> registrarSalida({
     required int idQr,
     required String telefono,

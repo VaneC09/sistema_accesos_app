@@ -27,20 +27,28 @@ class CargarVisitasActivas extends VisitConfirmationEvent {}
 
 class ConfirmarLlegadaArea extends VisitConfirmationEvent {
   final int idSolicitud;
+  final ConfirmationModel? visita;
 
-  const ConfirmarLlegadaArea({required this.idSolicitud});
+  const ConfirmarLlegadaArea({
+    required this.idSolicitud,
+    this.visita,
+  });
 
   @override
-  List<Object?> get props => [idSolicitud];
+  List<Object?> get props => [idSolicitud, visita];
 }
 
 class ConfirmarSalidaArea extends VisitConfirmationEvent {
   final int idSolicitud;
+  final ConfirmationModel? visita;
 
-  const ConfirmarSalidaArea({required this.idSolicitud});
+  const ConfirmarSalidaArea({
+    required this.idSolicitud,
+    this.visita,
+  });
 
   @override
-  List<Object?> get props => [idSolicitud];
+  List<Object?> get props => [idSolicitud, visita];
 }
 
 // ── Estados ──────────────────────────────────────────────────────────────────
@@ -125,7 +133,10 @@ class VisitConfirmationBloc
     emit(VisitConfirmationLoading());
     try {
       final confirmacion =
-      await _repository.confirmarLlegadaArea(event.idSolicitud);
+      await _repository.confirmarLlegadaArea(
+        event.idSolicitud,
+        visitaActual: event.visita,
+      );
       AppLogger.info(_modulo, 'Llegada confirmada: ${event.idSolicitud}');
       emit(ConfirmationSuccess(
         mensaje: 'Visita confirmada en oficina',
@@ -148,7 +159,10 @@ class VisitConfirmationBloc
     emit(VisitConfirmationLoading());
     try {
       final confirmacion =
-      await _repository.confirmarSalidaArea(event.idSolicitud);
+      await _repository.confirmarSalidaArea(
+        event.idSolicitud,
+        visitaActual: event.visita,
+      );
       AppLogger.info(_modulo, 'Salida confirmada: ${event.idSolicitud}');
       emit(ConfirmationSuccess(
         mensaje: 'Salida del visitante registrada correctamente',

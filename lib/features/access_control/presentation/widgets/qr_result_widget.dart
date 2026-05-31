@@ -11,8 +11,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../data/access_datasource.dart';
+import '../../../../core/catalog/edificios_catalog.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/business/flujo_acceso_estados.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/config/app_config.dart';
 
@@ -163,6 +165,30 @@ class QrResultWidget extends StatelessWidget {
           ),
 
           // ── Accion registrada (entrada / salida) ─────────────────────────
+          if (concedido && resultado.estadosAutocompletados.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              FlujoAccesoEstados.mensajeAutocompletado(
+                resultado.estadosAutocompletados,
+              ),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.steelBlue,
+              ),
+            ),
+          ],
+          if (concedido && resultado.estadoSolicitud.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Estado solicitud: ${resultado.estadoSolicitud}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.neutralGrey,
+              ),
+            ),
+          ],
           if (concedido) ...[
             const SizedBox(height: AppSpacing.xs),
             Center(
@@ -213,8 +239,8 @@ class QrResultWidget extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             _seccion(
               icono: Icons.location_on_rounded,
-              titulo: 'Area de destino',
-              contenido: resultado.lugarEncuentro,
+              titulo: 'Lugar de encuentro',
+              contenido: EdificiosCatalog.etiquetaUi(resultado.lugarEncuentro),
             ),
           ],
 

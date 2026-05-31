@@ -10,6 +10,7 @@
 
 import '../../../core/connection/api_client.dart';
 import '../../../core/errors/app_logger.dart';
+import '../../../core/utils/api_response_helper.dart';
 import 'qr_generation_model.dart';
 
 class QrGenerationDatasource {
@@ -29,7 +30,7 @@ class QrGenerationDatasource {
       '/solicitudes/$idSolicitud/qr',
     );
 
-    final lista = respuesta.data as List<dynamic>? ?? [];
+    final lista = ApiResponseHelper.extraerLista(respuesta.data);
     return lista
         .map((q) => QrGenerationModel.fromJson(q as Map<String, dynamic>))
         .toList();

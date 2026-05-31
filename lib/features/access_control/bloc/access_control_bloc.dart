@@ -11,6 +11,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../business/qr_validator.dart';
+import '../business/visitas_hoy_rules.dart';
 import '../data/access_model.dart';
 import '../data/access_repository.dart';
 import '../../../core/errors/app_exceptions.dart';
@@ -235,8 +236,9 @@ class AccessControlBloc extends Bloc<AccessControlEvent, AccessControlState> {
         telefono: event.telefono,
       );
 
-      AppLogger.info(_modulo, 'Visitas del día cargadas: ${visitas.length}');
-      emit(VisitasHoyLoaded(visitas: visitas));
+      final visibles = VisitasHoyRules.filtrarYOrdenar(visitas);
+      AppLogger.info(_modulo, 'Visitas del día visibles: ${visibles.length}');
+      emit(VisitasHoyLoaded(visitas: visibles));
     } on AppException catch (e) {
       emit(AccessControlError(mensaje: e.mensaje));
     } catch (e) {

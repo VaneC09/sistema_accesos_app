@@ -19,8 +19,6 @@ import 'sesion_estado.dart';
 
 class AuthSessionService {
   static const String _modulo = 'AUTH_SESSION_SERVICE';
-  static const String _claveUltimaActividad = 'vigilante_ultima_actividad_ts';
-
   final FlutterSecureStorage _storage;
 
   AuthSessionService({FlutterSecureStorage? storage})
@@ -31,7 +29,7 @@ class AuthSessionService {
   Future<void> iniciarJornada() async {
     final ahora = DateTime.now().millisecondsSinceEpoch.toString();
     await _storage.write(key: AppConfig.claveInicioJornada, value: ahora);
-    await _storage.write(key: _claveUltimaActividad, value: ahora);
+    await _storage.write(key: AppConfig.claveUltimaActividadVigilante, value: ahora);
     AppLogger.info(_modulo, 'Jornada iniciada: $ahora');
   }
 
@@ -39,7 +37,7 @@ class AuthSessionService {
   /// Reinicia el contador de INACTIVIDAD (no afecta el límite de jornada).
   Future<void> registrarActividad() async {
     final ahora = DateTime.now().millisecondsSinceEpoch.toString();
-    await _storage.write(key: _claveUltimaActividad, value: ahora);
+    await _storage.write(key: AppConfig.claveUltimaActividadVigilante, value: ahora);
   }
 
   // ── Verificar sesión ──────────────────────────────────────────────────────
@@ -47,7 +45,8 @@ class AuthSessionService {
   Future<SesionEstado> esSesionValida() async {
     try {
       // 1. Sin datos → inválida
-      final rawActividad = await _storage.read(key: _claveUltimaActividad);
+      final rawActividad =
+          await _storage.read(key: AppConfig.claveUltimaActividadVigilante);
       if (rawActividad == null) return SesionEstado.invalida;
 
       // 2. Inactividad
@@ -94,7 +93,7 @@ class AuthSessionService {
 
   // ── Limpiar ───────────────────────────────────────────────────────────────
   Future<void> limpiarSesion() async {
-    await _storage.delete(key: _claveUltimaActividad);
+    await _storage.delete(key: AppConfig.claveUltimaActividadVigilante);
     await _storage.delete(key: AppConfig.claveInicioJornada);
     AppLogger.info(_modulo, 'Sesión vigilante limpiada');
   }

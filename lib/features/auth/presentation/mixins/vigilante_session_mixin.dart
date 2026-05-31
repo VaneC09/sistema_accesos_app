@@ -12,28 +12,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../auth/bloc/auth_bloc.dart';
-import '../screens/vigilante_login_screen.dart';
-
 mixin VigilanteSessionMixin<T extends StatefulWidget> on State<T> {
   void registrarActividad(BuildContext context) {
     context.read<AuthBloc>().registrarActividadVigilante();
   }
 
+  /// Muestra el motivo de cierre; la navegación la hace [main.dart] de forma global.
   void escucharSesion(BuildContext context, AuthState state) {
-    if (state is AuthUnauthenticated) {
-      final mensaje = state.motivo?.mensajeUsuario ??
-          'Tu sesión ha sido cerrada. Vuelve a identificarte.';
+    if (state is AuthUnauthenticated && state.motivo != null) {
+      final mensaje = state.motivo!.mensajeUsuario;
 
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(mensaje),
         backgroundColor: Colors.red.shade700,
         duration: const Duration(seconds: 5),
       ));
-
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const VigilanteLoginScreen()),
-            (route) => false,
-      );
     }
   }
 }

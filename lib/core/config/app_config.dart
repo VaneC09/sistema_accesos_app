@@ -58,6 +58,7 @@ class AppConfig {
   static const String claveUsuario            = 'usuario_data';
   static const String claveRol                = 'usuario_rol';
   static const String claveInicioJornada      = 'vigilante_inicio_jornada';
+  static const String claveUltimaActividadVigilante = 'vigilante_ultima_actividad_ts';
 
   // Claves exclusivas del vigilante (teléfono y área para incluir en peticiones)
   static const String claveTelefonoVigilante  = 'vigilante_telefono';

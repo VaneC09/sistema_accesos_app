@@ -4,12 +4,15 @@
 // Módulo    : features/access_control/data
 // Autor     : Omega Company
 // Fecha     : 2026-05-27
-// Versión   : 1.1.0
+// Versión   : 1.2.0
 // Descripción: Fuente de datos de control de acceso con persistencia de flujos — RF-022, RF-025
 // =============================================================================
 
 import '../../../core/connection/api_client.dart';
+import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
+import '../../../core/utils/api_response_helper.dart';
+import '../business/access_registration_handler.dart';
 import 'access_model.dart';
 
 class AccessDatasource {
@@ -19,23 +22,70 @@ class AccessDatasource {
   AccessDatasource({ApiClient? apiClient})
       : _apiClient = apiClient ?? ApiClient.instancia;
 
+  Map<String, dynamic> _payloadVigilante({
+    required String telefono,
+    required String area,
+  }) {
+    final tel = telefono.trim();
+    final caseta = area.trim();
+    if (tel.length != 10) {
+      throw const ValidationException(
+        mensaje: 'El teléfono del vigilante debe tener 10 dígitos',
+      );
+    }
+    if (caseta.isEmpty) {
+      throw const ValidationException(
+        mensaje: 'El área del vigilante es requerida',
+      );
+    }
+    return {
+      'telefono': tel,
+      'area': caseta,
+      // Mapeo explícito a columnas NOT NULL del backend
+      'telefono_vigilante_entrada': tel,
+      'caseta_entrada': caseta,
+    };
+  }
+
+  Map<String, dynamic> _payloadEscanear({
+    required String codigoQr,
+    required String telefono,
+    required String area,
+  }) {
+    return {
+      'codigo_qr': codigoQr,
+      'codigo_numerico':
+          AccessRegistrationHandler.extraerCodigoNumerico(codigoQr),
+      ..._payloadVigilante(telefono: telefono, area: area),
+    };
+  }
+
+  QrScanResultModel _parsearResultadoEscanear(dynamic body) {
+    final data = ApiResponseHelper.extraerMapa(body);
+    return QrScanResultModel.fromJson(data);
+  }
+
   /// Escanea un código QR para validar el acceso.
   Future<QrScanResultModel> escanearQr({
     required String codigoQr,
     required String telefono,
     required String area,
   }) async {
-    AppLogger.info(_modulo, 'Escaneando QR');
+    final payload = _payloadEscanear(
+        codigoQr: codigoQr,
+        telefono: telefono,
+        area: area,
+      );
+    AppLogger.info(_modulo, 'Escaneando QR — tel vigilante: ${payload['telefono']}');
     final respuesta = await _apiClient.post(
       '/vigilante/escanear',
-      datos: { 'codigo_qr': codigoQr, 'telefono': telefono, 'area': area},
+      datos: payload,
     );
     AppLogger.info(_modulo, 'Respuesta raw escanear: ${respuesta.data}');
-    final body = respuesta.data as Map<String, dynamic>;
-    return QrScanResultModel.fromJson(body['data'] as Map<String, dynamic>);
-  } // <-- ¡AQUÍ FALTABA ESTA LLAVE DE CIERRE!
+    return _parsearResultadoEscanear(respuesta.data);
+  }
 
-  /// Registro manual: Mapea a la misma ruta de escanear utilizando 'codigo_qr'
+  /// Registro manual: misma ruta que escanear con código VIS-XXXX-XXXX.
   Future<QrScanResultModel> registroManual({
     required String codigoNumerico,
     required String telefono,
@@ -43,77 +93,103 @@ class AccessDatasource {
   }) async {
     AppLogger.info(_modulo, 'Registro manual: $codigoNumerico');
     final respuesta = await _apiClient.post(
-      '/vigilante/escanear', // ← Ruta unificada con escanearQr
-      datos: {
-        'codigo_qr': codigoNumerico,
-        // ← El backend espera 'codigo_qr' para el código numérico
-        'telefono': telefono,
-        'area': area
-      },
+      '/vigilante/escanear',
+      datos: _payloadEscanear(
+        codigoQr: codigoNumerico,
+        telefono: telefono,
+        area: area,
+      ),
     );
-
-    AppLogger.info(_modulo, 'Respuesta raw escanear: ${respuesta.data}');
-    final body = respuesta.data as Map<String, dynamic>;
-    return QrScanResultModel.fromJson(body['data'] as Map<String, dynamic>);
+    AppLogger.info(_modulo, 'Respuesta raw registro manual: ${respuesta.data}');
+    return _parsearResultadoEscanear(respuesta.data);
   }
 
-  /// Obtiene la lista de visitas programadas para el día de hoy desenvolviendo el campo 'data'.
+  /// Obtiene la lista de visitas programadas para el día de hoy.
   Future<List<VisitaHoyModel>> obtenerVisitasHoy({
     required String telefono,
   }) async {
     AppLogger.info(_modulo, 'Obteniendo visitas del dia');
     final respuesta = await _apiClient.get(
       '/vigilante/visitas-hoy',
-      // El teléfono no afecta el resultado (Laravel no lo usa),
-      // pero lo mandamos por si acaso se loguea en el futuro
       parametros: {'telefono': telefono},
     );
 
-    // Laravel responde { "data": [...] }  ← hay que desenvolver
-    final body = respuesta.data as Map<String, dynamic>;
-    final lista = body['data'] as List<dynamic>? ?? [];
+    final lista = ApiResponseHelper.extraerLista(respuesta.data);
 
     return lista
         .map((v) => VisitaHoyModel.fromJson(v as Map<String, dynamic>))
         .toList();
   }
 
-  /// Envía la confirmación explícita para registrar la entrada de una visita autorizada.
-  Future<void> registrarEntrada({
+  Future<Map<String, dynamic>?> _registrarAcceso({
+    required String ruta,
     required int idQr,
     required String telefono,
     required String area,
   }) async {
-    AppLogger.info(_modulo, 'Registrando entrada — id_qr: $idQr');
-    await _apiClient.post(
-      '/vigilante/entrada',
-      datos: {
-        'id_qr': idQr,
-        'telefono': telefono,
-        'area': area
+    final payload = {
+      'id_qr': idQr,
+      ..._payloadVigilante(telefono: telefono, area: area),
+      if (ruta.contains('salida')) ...{
+        'telefono_vigilante_salida': telefono.trim(),
+        'caseta_salida': area.trim(),
       },
+    };
+    AppLogger.info(
+      _modulo,
+      'Registrando $ruta — id_qr: $idQr, tel: ${payload['telefono']}',
     );
+    try {
+      final respuesta = await _apiClient.post(
+        ruta,
+        datos: payload,
+      );
+      AppLogger.info(_modulo, 'Respuesta $ruta: ${respuesta.data}');
+      final body = respuesta.data;
+      if (body is Map<String, dynamic>) {
+        final data = body['data'];
+        if (data is Map<String, dynamic>) return data;
+        return body;
+      }
+      return null;
+    } on AppException catch (e) {
+      AppLogger.error(_modulo, 'Error en $ruta (id_qr=$idQr): ${e.mensaje}');
+      rethrow;
+    } catch (e) {
+      AppLogger.error(_modulo, 'Error inesperado en $ruta (id_qr=$idQr): $e');
+      rethrow;
+    }
   }
 
-  /// Envía la confirmación explícita para registrar la salida de una visita autorizada.
-  Future<void> registrarSalida({
+  /// Confirma la entrada de una visita ya validada.
+  Future<Map<String, dynamic>?> registrarEntrada({
     required int idQr,
     required String telefono,
     required String area,
   }) async {
-    AppLogger.info(_modulo, 'Registrando salida — id_qr: $idQr');
-    await _apiClient.post(
-      '/vigilante/salida',
-      datos: {
-        'id_qr': idQr,
-        'telefono': telefono,
-        'area': area
-      },
+    return _registrarAcceso(
+      ruta: '/vigilante/entrada',
+      idQr: idQr,
+      telefono: telefono,
+      area: area,
     );
   }
 
-  /// Notifica al anfitrión/solicitante que el visitante llegó fuera de horario
-  /// y necesita que se extienda el tiempo de acceso.
+  /// Confirma la salida de una visita ya validada.
+  Future<Map<String, dynamic>?> registrarSalida({
+    required int idQr,
+    required String telefono,
+    required String area,
+  }) async {
+    return _registrarAcceso(
+      ruta: '/vigilante/salida',
+      idQr: idQr,
+      telefono: telefono,
+      area: area,
+    );
+  }
+
+  /// Notifica al anfitrión que el visitante llegó fuera de horario.
   Future<void> solicitarExtension({required int idQr}) async {
     AppLogger.info(_modulo, 'Solicitando extensión de tiempo — id_qr: $idQr');
     await _apiClient.post(

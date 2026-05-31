@@ -10,6 +10,7 @@
 
 import '../../../core/connection/api_client.dart';
 import '../../../core/errors/app_logger.dart';
+import '../../../core/utils/api_response_helper.dart';
 import 'authorization_model.dart';
 
 class AuthorizationDatasource {
@@ -24,12 +25,8 @@ class AuthorizationDatasource {
 
     final respuesta = await _apiClient.get('/autorizador/solicitudes');
 
-    final data = respuesta.data as Map<String, dynamic>;
-    final paginacion = data['data'] as Map<String, dynamic>;
-    final lista = paginacion['data'] as List<dynamic>? ?? [];
-
-    return lista
-        .map((s) => AuthorizationModel.fromJson(s as Map<String, dynamic>))
+    return ApiResponseHelper.parsePaginatedItems(respuesta.data)
+        .map(AuthorizationModel.fromJson)
         .toList();
   }
 

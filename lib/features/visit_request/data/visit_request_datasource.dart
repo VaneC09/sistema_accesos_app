@@ -10,6 +10,7 @@
 
 import '../../../core/connection/api_client.dart';
 import '../../../core/errors/app_logger.dart';
+import '../../../core/utils/api_response_helper.dart';
 import 'visit_request_model.dart';
 
 class VisitRequestDatasource {
@@ -53,13 +54,9 @@ class VisitRequestDatasource {
       parametros: parametros,
     );
 
-    final data = respuesta.data as Map<String, dynamic>;
-    final paginacion = data['data'] as Map<String, dynamic>;
-    final lista = paginacion['data'] as List<dynamic>? ?? [];
+    final lista = ApiResponseHelper.parsePaginatedItems(respuesta.data);
 
-    return lista
-        .map((s) => VisitRequestModel.fromJson(s as Map<String, dynamic>))
-        .toList();
+    return lista.map(VisitRequestModel.fromJson).toList();
   }
 
   Future<VisitRequestModel> obtenerDetalle(int idSolicitud) async {
@@ -88,17 +85,8 @@ class VisitRequestDatasource {
 
     final data = respuesta.data;
 
-    if (data is Map<String, dynamic>) {
-      final lista = data['data'] as List<dynamic>? ?? [];
-      return lista
-          .map((d) => CatalogoModel.fromJson(d as Map<String, dynamic>))
-          .toList();
-    }
-
-    final lista = data as List<dynamic>? ?? [];
-
-    return lista
-        .map((d) => CatalogoModel.fromJson(d as Map<String, dynamic>))
+    return ApiResponseHelper.parseMapList(data)
+        .map(CatalogoModel.fromJson)
         .toList();
   }
 
@@ -109,14 +97,20 @@ class VisitRequestDatasource {
       '/solicitudes/$idSolicitud/enviar-qr',
     );
 
-    final data = respuesta.data as Map<String, dynamic>;
-
-    return data['message']?.toString() ??
-        'QR enviado correctamente al visitante.';
+    return ApiResponseHelper.extraerMensaje(
+      respuesta.data,
+      fallback: 'QR enviado correctamente al visitante.',
+    );
   }
 
-  Future<void> reenviarQr(int idSolicitud) async {
-    await _apiClient.post('/solicitudes/$idSolicitud/reenviar-qr');
+  Future<String> reenviarQr(int idSolicitud) async {
+    final respuesta = await _apiClient.post(
+      '/solicitudes/$idSolicitud/reenviar-qr',
+    );
+    return ApiResponseHelper.extraerMensaje(
+      respuesta.data,
+      fallback: 'QR reenviado correctamente al visitante.',
+    );
   }
 
   Future<void> extenderQr(int idSolicitud) async {

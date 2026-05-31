@@ -19,6 +19,7 @@ class ConfirmationModel {
   final DateTime? horaSalidaCampus;
   final int? tiempoPermanecinaMinutos;
   final String estado;
+  final int idEstadoSolicitud;
 
   const ConfirmationModel({
     required this.idSolicitud,
@@ -31,6 +32,7 @@ class ConfirmationModel {
     this.horaSalidaCampus,
     this.tiempoPermanecinaMinutos,
     required this.estado,
+    this.idEstadoSolicitud = 0,
   });
 
   factory ConfirmationModel.fromJson(Map<String, dynamic> json) {
@@ -41,27 +43,23 @@ class ConfirmationModel {
       nombreVisitante: json['nombre_visitante'] as String? ?? '',
       lugarDestino: json['lugar_destino'] as String? ?? '',
       estado: json['estado'] as String? ?? '',
+      idEstadoSolicitud: (json['id_estado_solicitud'] as num?)?.toInt() ?? 0,
 
-      // Campos opcionales (Fechas - Nullable)
-      horaLlegadaCampus: json['hora_llegada_campus'] != null
-          ? DateTime.parse(json['hora_llegada_campus'] as String)
-          : null,
-      horaLlegadaArea: json['hora_llegada_area'] != null
-          ? DateTime.parse(json['hora_llegada_area'] as String)
-          : null,
-      horaSalidaArea: json['hora_salida_area'] != null
-          ? DateTime.parse(json['hora_salida_area'] as String)
-          : null,
-      horaSalidaCampus: json['hora_salida_campus'] != null
-          ? DateTime.parse(json['hora_salida_campus'] as String)
-          : null,
+      horaLlegadaCampus: _parseFecha(json['hora_llegada_campus']),
+      horaLlegadaArea: _parseFecha(json['hora_llegada_area']),
+      horaSalidaArea: _parseFecha(json['hora_salida_area']),
+      horaSalidaCampus: _parseFecha(json['hora_salida_campus']),
 
       // Campo opcional (Entero - Nullable)
       tiempoPermanecinaMinutos: json['tiempo_permanencia_minutos'] as int?,
     );
   }
 
-  // Opcional: Se agrega método toJson por si necesitas enviar este modelo de vuelta al Backend
+  static DateTime? _parseFecha(dynamic value) {
+    if (value == null) return null;
+    return DateTime.tryParse(value.toString());
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'id_solicitud': idSolicitud,
@@ -74,6 +72,7 @@ class ConfirmationModel {
       'hora_salida_campus': horaSalidaCampus?.toIso8601String(),
       'tiempo_permanencia_minutos': tiempoPermanecinaMinutos,
       'estado': estado,
+      'id_estado_solicitud': idEstadoSolicitud,
     };
   }
 }

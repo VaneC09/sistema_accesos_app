@@ -29,7 +29,8 @@ import '../../../../core/widgets/loading_widget.dart';
 import 'package:sistema_accesos_app/core/widgets/error_widget.dart';
 import '../../bloc/notification_bloc.dart';
 import '../../data/notification_model.dart';
-import '../../../visit_confirmation/presentation/screens/visit_confirmation_screen.dart';
+import '../../../auth/presentation/screens/home_screen.dart';
+import '../../../visit_authorization/presentation/screens/autorizaciones_screen.dart';
 import '../../../visit_request/presentation/screens/visit_detail_screen.dart';
 
 class NotificationsScreen extends StatelessWidget {
@@ -66,7 +67,18 @@ class _NotificationsView extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
-          // Marcar todas como leídas
+          BlocBuilder<NotificationBloc, NotificationState>(
+            builder: (context, state) {
+              final hayItems = _extraerLista(state).isNotEmpty;
+              if (!hayItems) return const SizedBox.shrink();
+              return IconButton(
+                tooltip: 'Eliminar todas',
+                icon: const Icon(Icons.delete_outline_rounded,
+                    color: AppColors.baseSurface),
+                onPressed: () => _confirmarEliminarTodas(context),
+              );
+            },
+          ),
           BlocBuilder<NotificationBloc, NotificationState>(
             builder: (context, state) {
               final hayNoLeidas = _contarNoLeidas(state) > 0;
@@ -81,7 +93,6 @@ class _NotificationsView extends StatelessWidget {
               );
             },
           ),
-          // Refrescar
           IconButton(
             icon: const Icon(Icons.refresh_rounded, color: AppColors.baseSurface),
             onPressed: () {
@@ -133,6 +144,19 @@ class _NotificationsView extends StatelessWidget {
                     return _NotificationCard(
                       notificacion: notificacion,
                       onTap: () => _manejarToque(context, notificacion),
+                      onMarcarLeida: notificacion.leida
+                          ? null
+                          : () {
+                              context.read<NotificationBloc>().add(
+                                    MarcarNotificacionLeida(
+                                      idNotificacion: notificacion.id,
+                                    ),
+                                  );
+                            },
+                      onEliminar: () => _confirmarEliminar(
+                        context,
+                        notificacion.id,
+                      ),
                     );
                   },
                 ),
@@ -172,7 +196,57 @@ class _NotificationsView extends StatelessWidget {
     return 0;
   }
 
-  /// Marca como leída y navega a la pantalla correspondiente según el tipo.
+  Future<void> _confirmarEliminar(
+    BuildContext context,
+    String id,
+  ) async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Eliminar notificación'),
+        content: const Text('¿Eliminar esta notificación?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmar == true && context.mounted) {
+      context.read<NotificationBloc>().add(
+            EliminarNotificacion(idNotificacion: id),
+          );
+    }
+  }
+
+  Future<void> _confirmarEliminarTodas(BuildContext context) async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Eliminar todas'),
+        content: const Text('¿Eliminar todas las notificaciones?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Eliminar todas'),
+          ),
+        ],
+      ),
+    );
+    if (confirmar == true && context.mounted) {
+      context.read<NotificationBloc>().add(EliminarTodasNotificaciones());
+    }
+  }
+
   void _manejarToque(BuildContext context, NotificationModel notificacion) {
     // 1. Marcar como leída (persiste en backend vía MarcarNotificacionLeida)
     if (!notificacion.leida) {
@@ -181,25 +255,16 @@ class _NotificationsView extends StatelessWidget {
       );
     }
 
-    // 2. Navegar según tipo
+    if (_esNotificacionRegistroVisita(notificacion.tipo)) {
+      _irAlInicio(context);
+      return;
+    }
+
     switch (notificacion.tipo) {
-      case TipoNotificacion.visitanteIngreso:
-      case TipoNotificacion.visitanteSalida:
       case TipoNotificacion.solicitudExtension:
       case TipoNotificacion.qrExpiradoTolerancia:
-      case TipoNotificacion.permanenciaExcedida:
-      // Ir a visitas activas — el BlocListener de VisitConfirmationScreen
-      // abrirá el diálogo de extensión si corresponde.
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => BlocProvider.value(
-              value: context.read<NotificationBloc>(),
-              child: const VisitConfirmationScreen(),
-            ),
-          ),
-        );
-        break;
+        _irAlInicio(context);
+        return;
 
       case TipoNotificacion.solicitudAutorizada:
       case TipoNotificacion.solicitudRechazada:
@@ -218,10 +283,44 @@ class _NotificationsView extends StatelessWidget {
         }
         break;
 
-      case TipoNotificacion.visitanteLlegadaTarde:
       case TipoNotificacion.nuevaSolicitudPendiente:
-      // Sin navegación especial — solo marcar leída
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const AutorizacionesScreen(),
+          ),
+        );
         break;
+
+      case TipoNotificacion.visitanteLlegadaTarde:
+      case TipoNotificacion.visitanteIngreso:
+      case TipoNotificacion.visitanteSalida:
+      case TipoNotificacion.registroOmitidoSolicitante:
+      case TipoNotificacion.noRegistroLlegada:
+      case TipoNotificacion.permanenciaExcedida:
+      case TipoNotificacion.cierreInstitucionSinSalida:
+        break;
+    }
+  }
+
+  void _irAlInicio(BuildContext context) {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      (route) => false,
+    );
+  }
+
+  bool _esNotificacionRegistroVisita(TipoNotificacion tipo) {
+    switch (tipo) {
+      case TipoNotificacion.visitanteIngreso:
+      case TipoNotificacion.visitanteSalida:
+      case TipoNotificacion.registroOmitidoSolicitante:
+      case TipoNotificacion.noRegistroLlegada:
+      case TipoNotificacion.permanenciaExcedida:
+      case TipoNotificacion.cierreInstitucionSinSalida:
+        return true;
+      default:
+        return false;
     }
   }
 }
@@ -233,10 +332,14 @@ class _NotificationsView extends StatelessWidget {
 class _NotificationCard extends StatelessWidget {
   final NotificationModel notificacion;
   final VoidCallback? onTap;
+  final VoidCallback? onMarcarLeida;
+  final VoidCallback? onEliminar;
 
   const _NotificationCard({
     required this.notificacion,
     this.onTap,
+    this.onMarcarLeida,
+    this.onEliminar,
   });
 
   @override
@@ -284,92 +387,72 @@ class _NotificationCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Título + chip "Acción requerida"
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          notificacion.titulo,
-                          style: TextStyle(
-                            fontWeight: notificacion.leida
-                                ? FontWeight.w500
-                                : FontWeight.w700,
-                            color: AppColors.deepNavy,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                      if (esAccionable && !notificacion.leida) ...[
-                        const SizedBox(width: AppSpacing.xs),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: color.withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(
-                                AppSpacing.radiusPill),
-                          ),
-                          child: Text(
-                            'Acción',
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              color: color,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-
                   Text(
                     notificacion.mensaje,
-                    style: const TextStyle(
-                      color: AppColors.neutralGrey,
-                      fontSize: 12,
+                    style: TextStyle(
+                      fontWeight: notificacion.leida
+                          ? FontWeight.w500
+                          : FontWeight.w700,
+                      color: AppColors.deepNavy,
+                      fontSize: 14,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-
-                  // Fecha + chevron si es accionable
-                  Row(
-                    children: [
-                      Text(
-                        _formatearFecha(notificacion.fecha),
-                        style: const TextStyle(
-                          color: AppColors.steelBlue,
-                          fontSize: 11,
-                        ),
-                      ),
-                      if (esAccionable) ...[
-                        const Spacer(),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 16,
-                          color: color,
-                        ),
-                      ],
-                    ],
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    _formatearFecha(notificacion.fecha),
+                    style: const TextStyle(
+                      color: AppColors.steelBlue,
+                      fontSize: 11,
+                    ),
                   ),
+                  if (esAccionable) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      notificacion.etiquetaAccion,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryCoral,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
 
-            // Punto de no leída
-            if (!notificacion.leida) ...[
-              const SizedBox(width: AppSpacing.sm),
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                if (onMarcarLeida != null)
+                  TextButton.icon(
+                    onPressed: onMarcarLeida,
+                    icon: const Icon(Icons.visibility_outlined, size: 14),
+                    label: const Text('Leída', style: TextStyle(fontSize: 11)),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.steelBlue,
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  )
+                else
+                  const Text(
+                    'Leída',
+                    style: TextStyle(fontSize: 11, color: AppColors.neutralGrey),
+                  ),
+                TextButton.icon(
+                  onPressed: onEliminar,
+                  icon: const Icon(Icons.delete_outline, size: 14),
+                  label: const Text('Eliminar', style: TextStyle(fontSize: 11)),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.actionRed,
+                    padding: EdgeInsets.zero,
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ],
         ),
       ),
@@ -400,6 +483,12 @@ class _NotificationCard extends StatelessWidget {
         return Icons.timer_outlined;
       case TipoNotificacion.nuevaSolicitudPendiente:
         return Icons.notifications_rounded;
+      case TipoNotificacion.registroOmitidoSolicitante:
+        return Icons.assignment_late_rounded;
+      case TipoNotificacion.noRegistroLlegada:
+        return Icons.error_outline_rounded;
+      case TipoNotificacion.cierreInstitucionSinSalida:
+        return Icons.nightlight_round;
     }
   }
 
@@ -420,6 +509,11 @@ class _NotificationCard extends StatelessWidget {
         return AppColors.warningOrange;
       case TipoNotificacion.nuevaSolicitudPendiente:
         return AppColors.primaryCoral;
+      case TipoNotificacion.registroOmitidoSolicitante:
+      case TipoNotificacion.noRegistroLlegada:
+        return AppColors.warningOrange;
+      case TipoNotificacion.cierreInstitucionSinSalida:
+        return AppColors.actionRed;
     }
   }
 

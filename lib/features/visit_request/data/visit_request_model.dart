@@ -1,3 +1,5 @@
+import '../../../core/utils/api_response_helper.dart';
+
 /// =============================================================================
 // Proyecto  : Sistema de Gestión de Accesos y Visitas
 // Archivo   : visit_request_model.dart
@@ -51,9 +53,13 @@ class VisitRequestModel {
   final int toleranciaAntesMinutos;
   final int toleranciaDespuesMinutos;
   final String estado;
+  final int idEstadoSolicitud;
   final String? folio;
   final DateTime? fechaCreacion;
   final int? idSolicitante;
+  final int reenviosQr;
+  final DateTime? horaLlegadaArea;
+  final DateTime? horaSalidaArea;
 
   const VisitRequestModel({
     this.idSolicitud,
@@ -66,9 +72,13 @@ class VisitRequestModel {
     required this.toleranciaAntesMinutos,
     required this.toleranciaDespuesMinutos,
     this.estado = 'Pendiente',
+    this.idEstadoSolicitud = 1,
     this.folio,
     this.fechaCreacion,
     this.idSolicitante,
+    this.reenviosQr = 0,
+    this.horaLlegadaArea,
+    this.horaSalidaArea,
   });
 
   factory VisitRequestModel.fromJson(Map<String, dynamic> json) {
@@ -102,8 +112,8 @@ class VisitRequestModel {
       idSolicitud: _toNullableInt(json['id_solicitud']),
       tipoVisita: tipo,
       esGrupal: numeroVisitantes > 1,
-      visitantes: (json['visitantes'] as List<dynamic>? ?? [])
-          .map((v) => VisitanteModel.fromJson(v as Map<String, dynamic>))
+      visitantes: ApiResponseHelper.parseMapList(json['visitantes'])
+          .map(VisitanteModel.fromJson)
           .toList(),
       lugarDestino: json['lugar_encuentro']?.toString() ?? '',
       fechaVisita: DateTime.tryParse(
@@ -119,14 +129,73 @@ class VisitRequestModel {
         json['tolerancia_despues'],
         defaultValue: 15,
       ),
-      estado: _mapearEstado(estadoId),
+      estado: _obtenerEstado(json, estadoId),
+      idEstadoSolicitud: estadoId,
       folio: json['folio']?.toString() ??
           'VIS-${json['id_solicitud']?.toString().padLeft(8, '0') ?? '00000000'}',
       fechaCreacion: json['fecha_creacion'] != null
           ? DateTime.tryParse(json['fecha_creacion'].toString())
           : null,
       idSolicitante: _toNullableInt(json['id_solicitante']),
+      reenviosQr: _toInt(
+        json['reenvios'] ?? json['reenvios_qr'] ?? json['envios_qr'],
+      ),
+      horaLlegadaArea: _parseFecha(
+        json['hora_llegada_area'] ?? _visitaCampo(json, 'hora_llegada_area'),
+      ),
+      horaSalidaArea: _parseFecha(
+        json['hora_salida_area'] ?? _visitaCampo(json, 'hora_salida_area'),
+      ),
     );
+  }
+
+  static dynamic _visitaCampo(Map<String, dynamic> json, String campo) {
+    final visita = json['visita'];
+    if (visita is Map<String, dynamic>) return visita[campo];
+    return null;
+  }
+
+  static DateTime? _parseFecha(dynamic value) {
+    if (value == null) return null;
+    return DateTime.tryParse(value.toString());
+  }
+
+  static String _obtenerEstado(Map<String, dynamic> json, int estadoId) {
+    String? nombre = json['estado_nombre']?.toString().trim();
+    if (nombre == null || nombre.isEmpty) {
+      final estadoObj = json['estado'];
+      if (estadoObj is Map<String, dynamic>) {
+        nombre = estadoObj['nombre']?.toString().trim();
+      } else {
+        nombre = estadoObj?.toString().trim();
+      }
+    }
+
+    if (nombre != null && nombre.isNotEmpty) {
+      return _normalizarEstado(nombre);
+    }
+    return _mapearEstado(estadoId);
+  }
+
+  static String _normalizarEstado(String estado) {
+    final lower = estado.toLowerCase().trim();
+    if (lower == 'pendiente') return 'Pendiente';
+    if (lower == 'autorizada' || lower == 'aprobada') return 'Autorizada';
+    if (lower.contains('instituci') && !lower.contains('finaliz')) {
+      return 'En Institución';
+    }
+    if (lower.contains('encuentro') &&
+        !lower.contains('tránsito') &&
+        !lower.contains('transito')) {
+      return 'En Encuentro';
+    }
+    if (lower.contains('tránsito') || lower.contains('transito')) {
+      return 'En Tránsito a Salida';
+    }
+    if (lower.contains('finaliz')) return 'Finalizada';
+    if (lower.contains('rechaz')) return 'Rechazada';
+    if (lower.contains('cancel')) return 'Cancelada';
+    return estado;
   }
 
   static String _mapearEstado(int id) {
@@ -139,6 +208,14 @@ class VisitRequestModel {
         return 'Rechazada';
       case 4:
         return 'Cancelada';
+      case 5:
+        return 'En Institución';
+      case 6:
+        return 'En Encuentro';
+      case 7:
+        return 'En Tránsito a Salida';
+      case 8:
+        return 'Finalizada';
       default:
         return 'Pendiente';
     }

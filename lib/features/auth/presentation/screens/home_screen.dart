@@ -15,7 +15,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../bloc/auth_bloc.dart';
 import '../../presentation/dialogs/logout_dialog.dart';
-import '../../presentation/screens/login_screen.dart';
+import '../../presentation/mixins/vigilante_session_mixin.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -23,9 +23,12 @@ import '../../../../core/widgets/loading_widget.dart';
 import '../../../../core/widgets/nueva_solicitud_wrapper.dart';
 import '../../../visit_request/presentation/screens/mis_solicitudes_screen.dart';
 import '../../../visit_request/presentation/screens/consulta_screen.dart';
+import '../../../visit_request/presentation/widgets/visita_actual_card.dart';
 import '../../../visit_authorization/presentation/screens/autorizaciones_screen.dart';
+import '../../../../core/config/app_config.dart';
 import '../../../access_control/bloc/access_control_bloc.dart';
 import '../../../access_control/data/access_repository.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../access_control/presentation/dialogs/manual_code_dialog.dart';
 import '../../../access_control/presentation/screens/qr_scanner_screen.dart';
 import '../../../access_control/presentation/screens/visitas_hoy_screen.dart';
@@ -39,7 +42,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
   bool _verificacionSolicitada = false;
 
   @override
@@ -51,7 +54,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
       final state = context.read<AuthBloc>().state;
 
-      if (state is! AuthAuthenticated) {
+      if (state is AuthAuthenticated) {
+        if (state.roles.contains('vigilante')) {
+          registrarActividad(context);
+        }
+      } else {
         _verificacionSolicitada = true;
         context.read<AuthBloc>().add(VerificarSesion());
       }
@@ -63,11 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthUnauthenticated) {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (_) => const LoginScreen()),
-                (route) => false,
-          );
+          escucharSesion(context, state);
         }
       },
       child: BlocBuilder<AuthBloc, AuthState>(
@@ -172,6 +175,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
+              if (state.roles.contains('solicitante')) ...[
+                const SizedBox(height: AppSpacing.md),
+                const VisitaActualCard(
+                  modoHome: true,
+                  mostrarMensajeSiVacia: true,
+                ),
+              ],
               const SizedBox(height: AppSpacing.lg),
               Text(
                 AppStrings.preguntaAccion,
@@ -239,25 +249,32 @@ class _HomeScreenState extends State<HomeScreen> {
           icono: Icons.qr_code_scanner_rounded,
           titulo: AppStrings.menuEscanearQr,
           color: AppColors.primaryCoral,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const QrScannerScreen()),
-          ),
+          onTap: () {
+            registrarActividad(context);
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const QrScannerScreen()),
+            );
+          },
         ),
         _MenuCard(
           icono: Icons.list_alt_rounded,
           titulo: AppStrings.menuVisitasHoy,
           color: AppColors.headingDark,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const VisitasHoyScreen()),
-          ),
+          onTap: () {
+            registrarActividad(context);
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const VisitasHoyScreen()),
+            );
+          },
         ),
         _MenuCard(
           icono: Icons.edit_note_rounded,
           titulo: AppStrings.menuRegistroManual,
           color: AppColors.headingSky,
           onTap: () async {
+            registrarActividad(context);
             final codigo = await ManualCodeDialog.mostrar(context);
 
             if (codigo != null && context.mounted) {
@@ -279,10 +296,13 @@ class _HomeScreenState extends State<HomeScreen> {
           icono: Icons.help_outline_rounded,
           titulo: 'Visita de Consulta',
           color: AppColors.warningOrange,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const ConsultaScreen()),
-          ),
+          onTap: () {
+            registrarActividad(context);
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ConsultaScreen()),
+            );
+          },
         ),
       ];
     }
@@ -382,23 +402,53 @@ class _RegistroManualScreen extends StatefulWidget {
   State<_RegistroManualScreen> createState() => _RegistroManualScreenState();
 }
 
-class _RegistroManualScreenState extends State<_RegistroManualScreen> {
+class _RegistroManualScreenState extends State<_RegistroManualScreen>
+    with VigilanteSessionMixin {
+  final _storage = const FlutterSecureStorage();
+  String? _errorDatosVigilante;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      registrarActividad(context);
+      _iniciarRegistro();
+    });
+  }
+
+  Future<void> _iniciarRegistro() async {
+    final telefono =
+        await _storage.read(key: AppConfig.claveTelefonoVigilante) ?? '';
+    final area = await _storage.read(key: AppConfig.claveAreaVigilante) ?? '';
+
+    if (!mounted) return;
+
+    if (telefono.isEmpty) {
+      setState(() {
+        _errorDatosVigilante =
+            'No se encontraron datos del vigilante. Vuelve a identificarte.';
+      });
+      return;
+    }
 
     context.read<AccessControlBloc>().add(
       RegistroManual(
         codigoNumerico: widget.codigo,
-        telefono: '',
-        area: '',
+        telefono: telefono,
+        area: area,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is AuthUnauthenticated) {
+          escucharSesion(context, state);
+        }
+      },
+      child: Scaffold(
       backgroundColor: AppColors.baseSurface,
       appBar: AppBar(
         backgroundColor: AppColors.primaryCoral,
@@ -416,6 +466,38 @@ class _RegistroManualScreenState extends State<_RegistroManualScreen> {
       ),
       body: BlocBuilder<AccessControlBloc, AccessControlState>(
         builder: (context, state) {
+          if (_errorDatosVigilante != null) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.paddingPantalla),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      color: AppColors.actionRed,
+                      size: 72,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      _errorDatosVigilante!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: AppColors.actionRed,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Volver'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
           if (state is AccessControlLoading) {
             return const LoadingWidget(mensaje: 'Validando código...');
           }
@@ -464,6 +546,7 @@ class _RegistroManualScreenState extends State<_RegistroManualScreen> {
 
           return const LoadingWidget(mensaje: 'Procesando...');
         },
+      ),
       ),
     );
   }

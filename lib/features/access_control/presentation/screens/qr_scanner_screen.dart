@@ -11,13 +11,15 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import '../../../../core/config/app_config.dart';
+import '../../../../core/errors/app_exceptions.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/loading_widget.dart';
+import '../../../auth/bloc/auth_bloc.dart';
+import '../../../auth/business/vigilante_session_context.dart';
+import '../../../auth/presentation/mixins/vigilante_session_mixin.dart';
 import '../../bloc/access_control_bloc.dart';
 import '../../data/access_repository.dart';
 import '../dialogs/manual_code_dialog.dart';
@@ -44,9 +46,8 @@ class _QrScannerView extends StatefulWidget {
   State<_QrScannerView> createState() => _QrScannerViewState();
 }
 
-class _QrScannerViewState extends State<_QrScannerView> {
-  final _storage = const FlutterSecureStorage();
-
+class _QrScannerViewState extends State<_QrScannerView>
+    with VigilanteSessionMixin {
   MobileScannerController? _scannerController;
   bool _escaneando = true;
 
@@ -69,14 +70,24 @@ class _QrScannerViewState extends State<_QrScannerView> {
 
   // ── Carga teléfono y área desde almacenamiento seguro ─────────────────────
   Future<void> _cargarDatosVigilante() async {
-    final tel  = await _storage.read(key: AppConfig.claveTelefonoVigilante) ?? '';
-    final area = await _storage.read(key: AppConfig.claveAreaVigilante)     ?? '';
-    if (mounted) {
+    try {
+      final datos = await VigilanteSessionContext.requerirDatos();
+      if (!mounted) return;
       setState(() {
-        _telefono = tel;
-        _area     = area;
-        _cargandoDatos  = false;
+        _telefono = datos.telefono;
+        _area = datos.area;
+        _cargandoDatos = false;
       });
+      registrarActividad(context);
+    } on ValidationException catch (e) {
+      if (!mounted) return;
+      setState(() => _cargandoDatos = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.mensaje),
+          backgroundColor: AppColors.actionRed,
+        ),
+      );
     }
   }
 
@@ -88,7 +99,7 @@ class _QrScannerViewState extends State<_QrScannerView> {
     if (barcode?.rawValue == null) return;
 
     // Validar que tengamos teléfono antes de enviar
-    if (_telefono.isEmpty) {
+    if (_telefono.isEmpty || _area.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('No se encontraron datos del vigilante. Vuelve a identificarte.'),
@@ -100,12 +111,13 @@ class _QrScannerViewState extends State<_QrScannerView> {
 
     setState(() => _escaneando = false);
     _scannerController?.stop();
+    registrarActividad(context);
 
     context.read<AccessControlBloc>().add(
       EscanearQr(
         codigoQr: barcode!.rawValue!,
         telefono: _telefono,
-        area:     _area,
+        area: _area,
       ),
     );
   }
@@ -115,7 +127,7 @@ class _QrScannerViewState extends State<_QrScannerView> {
     final codigo = await ManualCodeDialog.mostrar(context);
     if (codigo == null || !context.mounted) return;
 
-    if (_telefono.isEmpty) {
+    if (_telefono.isEmpty || _area.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('No se encontraron datos del vigilante. Vuelve a identificarte.'),
@@ -127,18 +139,20 @@ class _QrScannerViewState extends State<_QrScannerView> {
 
     setState(() => _escaneando = false);
     _scannerController?.stop();
+    registrarActividad(context);
 
     context.read<AccessControlBloc>().add(
       RegistroManual(
         codigoNumerico: codigo,
-        telefono:       _telefono,
-        area:           _area,
+        telefono: _telefono,
+        area: _area,
       ),
     );
   }
 
   // ── Resetear para nuevo escaneo ───────────────────────────────────────────
   void _onNuevoEscaneo() {
+    registrarActividad(context);
     context.read<AccessControlBloc>().add(ResetAcceso());
     setState(() => _escaneando = true);
     _scannerController?.start();
@@ -147,7 +161,13 @@ class _QrScannerViewState extends State<_QrScannerView> {
   // ── UI ────────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state is AuthUnauthenticated) {
+          escucharSesion(context, state);
+        }
+      },
+      child: Scaffold(
       backgroundColor: AppColors.baseSurface,
       appBar: AppBar(
         backgroundColor: AppColors.primaryCoral,
@@ -282,6 +302,7 @@ class _QrScannerViewState extends State<_QrScannerView> {
             ],
           );
         },
+      ),
       ),
     );
   }

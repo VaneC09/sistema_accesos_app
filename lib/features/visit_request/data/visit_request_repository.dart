@@ -130,9 +130,9 @@ class VisitRequestRepository {
   }
 
   // Reenviar QR
-  Future<void> reenviarQr(int idSolicitud) async {
+  Future<String> reenviarQr(int idSolicitud) async {
     try {
-      await _datasource.reenviarQr(idSolicitud);
+      return await _datasource.reenviarQr(idSolicitud);
     } on AppException {
       rethrow;
     } catch (e) {

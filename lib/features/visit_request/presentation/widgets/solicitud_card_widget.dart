@@ -9,6 +9,7 @@
 // =============================================================================
 
 import 'package:flutter/material.dart';
+import '../../../../core/catalog/edificios_catalog.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../data/visit_request_model.dart';
@@ -76,7 +77,7 @@ class SolicitudCardWidget extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    solicitud.lugarDestino,
+                    EdificiosCatalog.etiquetaUi(solicitud.lugarDestino),
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppColors.neutralGrey,
