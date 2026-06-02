@@ -149,22 +149,39 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     setState(() => _gestionandoSolicitud = true);
 
     try {
-      final mensaje = esEliminar
-          ? await _repository.eliminarSolicitud(idSolicitud)
-          : await _repository.cancelarSolicitud(idSolicitud);
-      if (!mounted) return;
-
-      final correoOk = mensaje.contains('notificó por correo') ||
-          mensaje.contains('notificó a los visitantes');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(mensaje),
-          backgroundColor: correoOk
-              ? AppColors.successGreen
-              : AppColors.warningOrange,
-          duration: const Duration(seconds: 5),
-        ),
-      );
+      if (esEliminar) {
+        final mensaje = await _repository.eliminarSolicitud(idSolicitud);
+        if (!mounted) return;
+        final correoOk = mensaje.contains('correo de cancelación') ||
+            mensaje.contains('notificó por correo');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(mensaje),
+            backgroundColor: correoOk
+                ? AppColors.successGreen
+                : AppColors.successGreen,
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      } else {
+        final resultado = await _repository.cancelarSolicitud(idSolicitud);
+        if (!mounted) return;
+        final mensaje = resultado.mensajeParaUsuario;
+        final color = resultado.esExitoConCorreo
+            ? AppColors.successGreen
+            : (resultado.servidorSinConfirmacionCorreo ||
+                    (resultado.visitantesTotal > 0 &&
+                        !resultado.correoCancelacionEnviado))
+                ? AppColors.warningOrange
+                : AppColors.successGreen;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(mensaje),
+            backgroundColor: color,
+            duration: const Duration(seconds: 6),
+          ),
+        );
+      }
       Navigator.pop(context, true);
     } on AppException catch (e) {
       if (!mounted) return;

@@ -212,9 +212,9 @@ class VisitRequestBloc extends Bloc<VisitRequestEvent, VisitRequestState> {
       ) async {
     emit(VisitRequestLoading());
     try {
-      final mensaje = await _repository.cancelarSolicitud(event.idSolicitud);
+      final resultado = await _repository.cancelarSolicitud(event.idSolicitud);
       AppLogger.info(_modulo, 'Solicitud cancelada: ${event.idSolicitud}');
-      emit(VisitRequestActionSuccess(mensaje: mensaje));
+      emit(VisitRequestActionSuccess(mensaje: resultado.mensajeParaUsuario));
     } on AppException catch (e) {
       emit(VisitRequestError(mensaje: e.mensaje));
     } catch (e) {

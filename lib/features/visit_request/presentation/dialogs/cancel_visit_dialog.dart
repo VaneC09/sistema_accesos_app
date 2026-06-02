@@ -38,7 +38,8 @@ class CancelVisitDialog extends StatelessWidget {
         ),
       ),
       content: const Text(
-        '¿Desea cancelar esta solicitud? Se notificará al visitante por correo.',
+        '¿Desea cancelar esta solicitud? Se enviará el correo de cancelación a cada visitante '
+        '(igual que en la web), aunque ya se haya enviado el QR.',
         style: TextStyle(color: AppColors.onyxGrey),
       ),
       actions: [

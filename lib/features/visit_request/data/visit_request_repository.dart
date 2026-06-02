@@ -11,6 +11,7 @@
 
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
+import 'cancelacion_solicitud_result.dart';
 import 'visit_request_datasource.dart';
 import 'visit_request_model.dart';
 
@@ -73,8 +74,7 @@ class VisitRequestRepository {
     }
   }
 
-  // Cancelar solicitud
-  Future<String> cancelarSolicitud(int idSolicitud) async {
+  Future<CancelacionSolicitudResult> cancelarSolicitud(int idSolicitud) async {
     try {
       return await _datasource.cancelarSolicitud(idSolicitud);
     } on AppException {

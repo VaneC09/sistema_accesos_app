@@ -8,10 +8,11 @@
 // Cambio    : Agrega consumo de endpoint para enviar QR al visitante.
 // =============================================================================
 
-import '../../../core/config/app_config.dart';
 import '../../../core/connection/api_client.dart';
+import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
 import '../../../core/utils/api_response_helper.dart';
+import 'cancelacion_solicitud_result.dart';
 import 'visit_request_model.dart';
 
 class VisitRequestDatasource {
@@ -69,17 +70,12 @@ class VisitRequestDatasource {
     return VisitRequestModel.fromJson(solicitudJson);
   }
 
-  Future<String> cancelarSolicitud(int idSolicitud) async {
+  Future<CancelacionSolicitudResult> cancelarSolicitud(int idSolicitud) async {
     AppLogger.info(_modulo, 'Cancelando solicitud: $idSolicitud');
 
     final respuesta = await _apiClient.post('/solicitudes/$idSolicitud/cancelar');
 
-    _registrarResultadoCancelacion(respuesta.data);
-
-    return ApiResponseHelper.extraerMensaje(
-      respuesta.data,
-      fallback: 'Solicitud cancelada correctamente. Se notificó a los visitantes.',
-    );
+    return _parsearCancelacion(respuesta.data);
   }
 
   Future<String> eliminarSolicitud(int idSolicitud) async {
@@ -120,40 +116,60 @@ class VisitRequestDatasource {
     await _apiClient.post('/solicitudes/$idSolicitud/extender-qr');
   }
 
-  /// Interpreta la respuesta de POST /solicitudes/{id}/cancelar.
-  /// La API actualizada devuelve `data.correos_enviados` y `data.solicitud`.
-  void _registrarResultadoCancelacion(dynamic payload) {
+  CancelacionSolicitudResult _parsearCancelacion(dynamic payload) {
     AppLogger.info(_modulo, 'Respuesta cancelar: $payload');
 
-    if (payload is! Map) return;
+    if (payload is! Map) {
+      throw const AppException(
+        modulo: _modulo,
+        mensaje: 'Respuesta inválida al cancelar la solicitud.',
+      );
+    }
 
-    final data = payload['data'];
-    if (data is! Map<String, dynamic>) return;
+    final map = Map<String, dynamic>.from(payload);
+    final mensajeApi = ApiResponseHelper.extraerMensaje(
+      map,
+      fallback: 'Solicitud cancelada correctamente.',
+    );
+    final data = map['data'];
 
-    if (data.containsKey('correos_enviados')) {
-      final enviados = data['correos_enviados'];
-      final total = data['visitantes_total'];
+    if (data is Map<String, dynamic> && data.containsKey('correos_enviados')) {
+      final enviados = _entero(data['correos_enviados']);
+      final total = _entero(data['visitantes_total']);
       AppLogger.info(
         _modulo,
-        'Correos de cancelación: $enviados de $total visitante(s)',
+        'Correo de cancelación: $enviados de $total visitante(s)',
       );
-      if (enviados is num && enviados == 0 && total is num && total > 0) {
-        AppLogger.error(
-          _modulo,
-          'Cancelación OK pero ningún correo enviado (revisar correo_personal o storage/logs/laravel.log)',
-        );
-      }
-      return;
+      return CancelacionSolicitudResult(
+        mensajeApi: mensajeApi,
+        correosEnviados: enviados,
+        visitantesTotal: total,
+      );
     }
 
-    if (data.containsKey('id_solicitud')) {
+    if (data is Map<String, dynamic> && data.containsKey('id_solicitud')) {
       AppLogger.error(
         _modulo,
-        'La app usa ${AppConfig.baseUrl} pero ese servidor devuelve cancelar sin correos. '
-        'La web en localhost sí tiene el código nuevo. Use esProduccion=false con '
-        'php artisan serve en gestion-accesos, o su propio ngrok a ese puerto. '
-        'Pruebe GET /meta → cancelacion_con_correo:true',
+        'API sin correo de cancelación (respuesta antigua). Actualice gestion-accesos.',
+      );
+      return CancelacionSolicitudResult(
+        mensajeApi: mensajeApi,
+        correosEnviados: 0,
+        visitantesTotal: 0,
+        servidorSinConfirmacionCorreo: true,
       );
     }
+
+    return CancelacionSolicitudResult(
+      mensajeApi: mensajeApi,
+      correosEnviados: 0,
+      visitantesTotal: 0,
+    );
+  }
+
+  int _entero(dynamic value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? 0;
   }
 }
