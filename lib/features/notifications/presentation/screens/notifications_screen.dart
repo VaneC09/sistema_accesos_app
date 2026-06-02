@@ -33,14 +33,25 @@ import '../../../auth/presentation/screens/home_screen.dart';
 import '../../../visit_authorization/presentation/screens/autorizaciones_screen.dart';
 import '../../../visit_request/presentation/screens/visit_detail_screen.dart';
 
-class NotificationsScreen extends StatelessWidget {
+class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
   @override
+  State<NotificationsScreen> createState() => _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends State<NotificationsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<NotificationBloc>().add(CargarNotificaciones());
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // ── Usamos el bloc GLOBAL que ya vive en el árbol (provisto en main.dart).
-    // Al entrar a la pantalla refrescamos la lista.
-    context.read<NotificationBloc>().add(CargarNotificaciones());
     return const _NotificationsView();
   }
 }
@@ -255,16 +266,14 @@ class _NotificationsView extends StatelessWidget {
       );
     }
 
-    if (_esNotificacionRegistroVisita(notificacion.tipo)) {
+    if (_esNotificacionRegistroVisita(notificacion.tipo) ||
+        notificacion.tipo == TipoNotificacion.solicitudExtension ||
+        notificacion.tipo == TipoNotificacion.qrExpiradoTolerancia) {
       _irAlInicio(context);
       return;
     }
 
     switch (notificacion.tipo) {
-      case TipoNotificacion.solicitudExtension:
-      case TipoNotificacion.qrExpiradoTolerancia:
-        _irAlInicio(context);
-        return;
 
       case TipoNotificacion.solicitudAutorizada:
       case TipoNotificacion.solicitudRechazada:
@@ -299,6 +308,8 @@ class _NotificationsView extends StatelessWidget {
       case TipoNotificacion.noRegistroLlegada:
       case TipoNotificacion.permanenciaExcedida:
       case TipoNotificacion.cierreInstitucionSinSalida:
+      case TipoNotificacion.solicitudExtension:
+      case TipoNotificacion.qrExpiradoTolerancia:
         break;
     }
   }

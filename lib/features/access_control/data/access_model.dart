@@ -20,6 +20,9 @@ class QrScanResultModel {
   final String vigenciaInicio;
   final String vigenciaFin;
   final String accionDisponible;
+  /// Acción que acaba de registrarse (entrada / salida); viene del API.
+  final String accionRegistrada;
+  final String? mensajeRegistro;
   final bool accesoConcedido;
   final String? motivoRechazo;
   final String nombreSolicitante;
@@ -27,6 +30,12 @@ class QrScanResultModel {
   final int idEstadoSolicitud;
   final String estadoSolicitud;
   final List<String> estadosAutocompletados;
+  final String tipoAcceso;
+  final String? eventoTipo;
+  final String? eventoResponsable;
+  final int? eventoNumeroPersonas;
+  final String? eventoLugar;
+  final String? eventoFecha;
 
   const QrScanResultModel({
     required this.idQr,
@@ -39,6 +48,8 @@ class QrScanResultModel {
     required this.vigenciaInicio,
     required this.vigenciaFin,
     required this.accionDisponible,
+    String? accionRegistrada,
+    this.mensajeRegistro,
     required this.accesoConcedido,
     required this.nombreSolicitante,
     required this.departamentoSolicitante,
@@ -46,9 +57,17 @@ class QrScanResultModel {
     this.estadoSolicitud = '',
     this.estadosAutocompletados = const [],
     this.motivoRechazo,
-  });
+    this.tipoAcceso = 'normal',
+    this.eventoTipo,
+    this.eventoResponsable,
+    this.eventoNumeroPersonas,
+    this.eventoLugar,
+    this.eventoFecha,
+  }) : accionRegistrada = accionRegistrada ?? accionDisponible;
 
-  String get tipoAcceso => accionDisponible;
+  bool get esEvento => tipoAcceso == 'evento';
+  bool get esConsulta => tipoAcceso == 'consulta';
+
   bool get llegaTarde => false;
 
   bool get tieneEntradaInstitucional =>
@@ -61,6 +80,8 @@ class QrScanResultModel {
     List<String>? estadosAutocompletados,
     int? idEstadoSolicitud,
     String? estadoSolicitud,
+    String? accionRegistrada,
+    String? mensajeRegistro,
   }) {
     return QrScanResultModel(
       idQr: idQr,
@@ -73,6 +94,8 @@ class QrScanResultModel {
       vigenciaInicio: vigenciaInicio,
       vigenciaFin: vigenciaFin,
       accionDisponible: accionDisponible,
+      accionRegistrada: accionRegistrada ?? this.accionRegistrada,
+      mensajeRegistro: mensajeRegistro ?? this.mensajeRegistro,
       accesoConcedido: accesoConcedido ?? this.accesoConcedido,
       motivoRechazo:
           clearMotivoRechazo ? null : (motivoRechazo ?? this.motivoRechazo),
@@ -82,6 +105,12 @@ class QrScanResultModel {
       estadoSolicitud: estadoSolicitud ?? this.estadoSolicitud,
       estadosAutocompletados:
           estadosAutocompletados ?? this.estadosAutocompletados,
+      tipoAcceso: tipoAcceso,
+      eventoTipo: eventoTipo,
+      eventoResponsable: eventoResponsable,
+      eventoNumeroPersonas: eventoNumeroPersonas,
+      eventoLugar: eventoLugar,
+      eventoFecha: eventoFecha,
     );
   }
 
@@ -89,18 +118,32 @@ class QrScanResultModel {
     final visitante   = json['visitante']   as Map<String, dynamic>? ?? {};
     final solicitud   = json['solicitud']   as Map<String, dynamic>? ?? {};
     final solicitante = json['solicitante'] as Map<String, dynamic>? ?? {};
+    final evento      = json['evento']        as Map<String, dynamic>? ?? {};
+    final tipoAcceso  = json['tipo_acceso']?.toString() ?? 'normal';
 
     return QrScanResultModel(
       idQr:                   json['id_qr']              as int?    ?? 0,
       nombreVisitante:        '${visitante['nombre'] ?? ''} ${visitante['apellidos'] ?? ''}'.trim(),
       correoVisitante:        visitante['correo_personal']  as String? ?? '',
       motivoVisita:           solicitud['motivo_visita']    as String? ?? '',
-      lugarEncuentro:         solicitud['lugar_encuentro']  as String? ?? '',
+      lugarEncuentro:         solicitud['lugar_encuentro']  as String? ??
+          evento['lugar']?.toString() ??
+          '',
       toleranciaAntes:        (solicitud['tolerancia_antes']   as num?)?.toInt() ?? 0,
       toleranciaDespues:      (solicitud['tolerancia_despues'] as num?)?.toInt() ?? 0,
-      vigenciaInicio:         solicitud['vigencia_inicio']  as String? ?? '',
-      vigenciaFin:            solicitud['vigencia_final']   as String? ?? '',
+      vigenciaInicio:         (solicitud['vigencia_inicio'] ?? json['vigencia_inicio'])?.toString() ?? '',
+      vigenciaFin:            (solicitud['vigencia_final'] ?? json['vigencia_final'])?.toString() ?? '',
+      tipoAcceso:             tipoAcceso,
+      eventoTipo:             evento['tipo_evento']?.toString(),
+      eventoResponsable:      evento['nombre_responsable']?.toString(),
+      eventoNumeroPersonas:   (evento['numero_personas'] as num?)?.toInt(),
+      eventoLugar:            evento['lugar']?.toString(),
+      eventoFecha:              evento['fecha_evento']?.toString(),
       accionDisponible:       json['accion_disponible']     as String? ?? 'entrada',
+      accionRegistrada:       json['accion_registrada']?.toString() ??
+          json['accion_disponible']?.toString() ??
+          'entrada',
+      mensajeRegistro:        json['mensaje_registro']?.toString(),
       accesoConcedido:        json['acceso_concedido']      as bool?   ?? false,
       motivoRechazo:          json['motivo_rechazo']        as String?,
       nombreSolicitante:      solicitante['nombre']         as String? ?? '',

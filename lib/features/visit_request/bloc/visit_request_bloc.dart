@@ -24,8 +24,6 @@ abstract class VisitRequestEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class CargarCatalogos extends VisitRequestEvent {}
-
 class VisitRequestSubmitted extends VisitRequestEvent {
   final VisitRequestModel solicitud;
 
@@ -91,19 +89,6 @@ class VisitRequestInitial extends VisitRequestState {}
 
 class VisitRequestLoading extends VisitRequestState {}
 
-class CatalogosLoaded extends VisitRequestState {
-  final List<CatalogoModel> tiposVisita;
-  final List<CatalogoModel> departamentos;
-
-  const CatalogosLoaded({
-    required this.tiposVisita,
-    required this.departamentos,
-  });
-
-  @override
-  List<Object?> get props => [tiposVisita, departamentos];
-}
-
 class VisitRequestSuccess extends VisitRequestState {
   final String folio;
 
@@ -148,36 +133,12 @@ class VisitRequestBloc extends Bloc<VisitRequestEvent, VisitRequestState> {
   VisitRequestBloc({VisitRequestRepository? repository})
       : _repository = repository ?? VisitRequestRepository(),
         super(VisitRequestInitial()) {
-    on<CargarCatalogos>(_onCargarCatalogos);
     on<VisitRequestSubmitted>(_onSubmitted);
     on<CargarMisSolicitudes>(_onCargarMisSolicitudes);
     on<CancelarSolicitud>(_onCancelarSolicitud);
     on<EnviarQr>(_onEnviarQr);
     on<ExtenderQr>(_onExtenderQr);
     on<VisitRequestReset>(_onReset);
-  }
-
-  Future<void> _onCargarCatalogos(
-      CargarCatalogos event,
-      Emitter<VisitRequestState> emit,
-      ) async {
-    emit(VisitRequestLoading());
-    try {
-      final tiposVisita = await _repository.obtenerTiposVisita();
-      final departamentos = await _repository.obtenerDepartamentos();
-      emit(CatalogosLoaded(
-        tiposVisita: tiposVisita,
-        departamentos: departamentos,
-      ));
-    } on AppException catch (e) {
-      AppLogger.error(_modulo, 'Error cargando catálogos: ${e.mensaje}');
-      emit(VisitRequestError(mensaje: e.mensaje));
-    } catch (e) {
-      AppLogger.error(_modulo, 'Error inesperado catálogos: $e');
-      emit(const VisitRequestError(
-        mensaje: 'No fue posible cargar los datos. Intente nuevamente',
-      ));
-    }
   }
 
   Future<void> _onSubmitted(
@@ -251,11 +212,9 @@ class VisitRequestBloc extends Bloc<VisitRequestEvent, VisitRequestState> {
       ) async {
     emit(VisitRequestLoading());
     try {
-      await _repository.cancelarSolicitud(event.idSolicitud);
+      final mensaje = await _repository.cancelarSolicitud(event.idSolicitud);
       AppLogger.info(_modulo, 'Solicitud cancelada: ${event.idSolicitud}');
-      emit(const VisitRequestActionSuccess(
-        mensaje: 'Solicitud cancelada correctamente',
-      ));
+      emit(VisitRequestActionSuccess(mensaje: mensaje));
     } on AppException catch (e) {
       emit(VisitRequestError(mensaje: e.mensaje));
     } catch (e) {

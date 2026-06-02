@@ -6,7 +6,10 @@
 
 
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/catalog/edificios_catalog.dart';
 
@@ -27,6 +30,8 @@ import '../../../visit_confirmation/data/confirmation_model.dart';
 
 import '../../../visit_confirmation/business/visit_confirmation_rules.dart';
 import '../../../visit_confirmation/data/confirmation_repository.dart';
+import '../../../notifications/bloc/notification_bloc.dart';
+import '../../../notifications/data/notification_model.dart';
 
 import '../../business/visita_actual_resolver.dart';
 
@@ -55,15 +60,14 @@ class VisitaActualCard extends StatefulWidget {
 
 
 
-class _VisitaActualCardState extends State<VisitaActualCard> {
+class _VisitaActualCardState extends State<VisitaActualCard>
+    with WidgetsBindingObserver {
 
   final _confirmationRepository = ConfirmationRepository();
 
   final _resolver = VisitaActualResolver();
 
-
-
-  ConfirmationModel? _visita;
+  List<ConfirmationModel> _visitas = [];
 
   bool _cargando = true;
 
@@ -71,7 +75,7 @@ class _VisitaActualCardState extends State<VisitaActualCard> {
 
   String? _error;
 
-
+  Timer? _refrescoTimer;
 
   @override
 
@@ -79,33 +83,63 @@ class _VisitaActualCardState extends State<VisitaActualCard> {
 
     super.initState();
 
+    WidgetsBinding.instance.addObserver(this);
+
     _cargar();
+
+    _refrescoTimer = Timer.periodic(const Duration(seconds: 12), (_) {
+      if (!mounted || _procesando) return;
+      _cargar(silencioso: true);
+    });
+
+  }
+
+  @override
+
+  void dispose() {
+
+    _refrescoTimer?.cancel();
+
+    WidgetsBinding.instance.removeObserver(this);
+
+    super.dispose();
+
+  }
+
+  @override
+
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+
+    if (state == AppLifecycleState.resumed && mounted) {
+
+      _cargar();
+
+    }
 
   }
 
 
 
-  Future<void> _cargar() async {
+  Future<void> _cargar({bool silencioso = false}) async {
 
-    setState(() {
-
-      _cargando = true;
-
-      _error = null;
-
-    });
+    if (!silencioso) {
+      setState(() {
+        _cargando = true;
+        _error = null;
+      });
+    }
 
 
 
     try {
 
-      final visita = await _resolver.resolver();
+      final visitas = await _resolver.resolverLista();
 
       if (!mounted) return;
 
       setState(() {
 
-        _visita = visita;
+        _visitas = visitas;
 
         _cargando = false;
 
@@ -154,7 +188,7 @@ class _VisitaActualCardState extends State<VisitaActualCard> {
 
       if (!mounted) return;
 
-      setState(() => _visita = actualizada);
+      setState(() => _reemplazarVisita(actualizada));
 
       ScaffoldMessenger.of(context).showSnackBar(
 
@@ -223,7 +257,7 @@ class _VisitaActualCardState extends State<VisitaActualCard> {
 
       if (!mounted) return;
 
-      setState(() => _visita = actualizada);
+      setState(() => _reemplazarVisita(actualizada));
 
       ScaffoldMessenger.of(context).showSnackBar(
 
@@ -279,20 +313,45 @@ class _VisitaActualCardState extends State<VisitaActualCard> {
 
 
 
+  void _reemplazarVisita(ConfirmationModel actualizada) {
+    _visitas = _visitas
+        .map((v) => v.idSolicitud == actualizada.idSolicitud ? actualizada : v)
+        .toList();
+  }
+
+  void _refrescarSiIngresoVisitante(NotificationState state) {
+    if (state is NuevaNotificacionRecibida &&
+        state.notificacion.tipo == TipoNotificacion.visitanteIngreso) {
+      _cargar();
+      return;
+    }
+
+    if (state is NotificacionesLoaded) {
+      final hayIngreso = state.notificaciones.any(
+        (n) => n.tipo == TipoNotificacion.visitanteIngreso && !n.leida,
+      );
+      if (hayIngreso) _cargar(silencioso: true);
+    }
+  }
+
   @override
 
   Widget build(BuildContext context) {
 
+    return BlocListener<NotificationBloc, NotificationState>(
+      listener: (context, state) => _refrescarSiIngresoVisitante(state),
+      child: _buildContenido(context),
+    );
+  }
+
+  Widget _buildContenido(BuildContext context) {
+
     if (_cargando) {
-
+      if (widget.modoHome) return const SizedBox.shrink();
       return const Padding(
-
         padding: EdgeInsets.all(AppSpacing.md),
-
         child: LoadingWidget(mensaje: 'Buscando visita actual...'),
-
       );
-
     }
 
 
@@ -317,156 +376,150 @@ class _VisitaActualCardState extends State<VisitaActualCard> {
 
 
 
-    final visita = _visita;
-
-    if (visita == null || !_debeMostrarVisita(visita)) {
+    if (_visitas.isEmpty) {
       if (widget.mostrarMensajeSiVacia) {
         return _mensajeSinVisita();
       }
       return const SizedBox.shrink();
     }
 
+    final visibles = _visitas;
 
+    if (visibles.isEmpty) {
+      if (widget.mostrarMensajeSiVacia) {
+        return _mensajeSinVisita();
+      }
+      return const SizedBox.shrink();
+    }
 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.modoHome) ...[
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.event_available_rounded,
+                  color: AppColors.primaryCoral,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                const Expanded(
+                  child: Text(
+                    AppStrings.tituloVisitasHoy,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.deepNavy,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.refresh_rounded),
+                  onPressed: _procesando ? null : _cargar,
+                ),
+              ],
+            ),
+          ),
+        ],
+        for (var i = 0; i < visibles.length; i++) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.sm),
+          _buildTarjetaVisita(visibles[i], mostrarEncabezado: !widget.modoHome),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildTarjetaVisita(
+    ConfirmationModel visita, {
+    required bool mostrarEncabezado,
+  }) {
     final puedeLlegada = VisitConfirmationRules.puedeConfirmarLlegada(visita);
     final puedeSalida = VisitConfirmationRules.puedeConfirmarSalida(visita);
 
-
-
-    return Container(
-
-      margin: const EdgeInsets.fromLTRB(
-
-        AppSpacing.md,
-
-        AppSpacing.md,
-
-        AppSpacing.md,
-
-        0,
-
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: AppSpacing.md,
+        left: mostrarEncabezado ? AppSpacing.md : 0,
+        right: mostrarEncabezado ? AppSpacing.md : 0,
       ),
-
-      padding: const EdgeInsets.all(AppSpacing.md),
-
-      decoration: BoxDecoration(
-
-        color: AppColors.primaryCoral.withValues(alpha: 0.08),
-
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
-
-        border: Border.all(color: AppColors.primaryCoral),
-
-      ),
-
       child: Column(
-
         crossAxisAlignment: CrossAxisAlignment.stretch,
-
         children: [
-
-          Row(
-
-            children: [
-
-              const Icon(
-
-                Icons.event_available_rounded,
-
-                color: AppColors.primaryCoral,
-
-              ),
-
-              const SizedBox(width: AppSpacing.sm),
-
-              const Expanded(
-
-                child: Text(
-
-                  AppStrings.tituloVisitaActual,
-
-                  style: TextStyle(
-
-                    fontSize: 16,
-
-                    fontWeight: FontWeight.w700,
-
-                    color: AppColors.deepNavy,
-
-                  ),
-
+          if (mostrarEncabezado)
+            Row(
+              children: [
+                const Icon(
+                  Icons.event_available_rounded,
+                  color: AppColors.primaryCoral,
                 ),
-
-              ),
-
-              IconButton(
-
-                icon: const Icon(Icons.refresh_rounded),
-
-                onPressed: _procesando ? null : _cargar,
-
-              ),
-
-            ],
-
-          ),
-
+                const SizedBox(width: AppSpacing.sm),
+                const Expanded(
+                  child: Text(
+                    AppStrings.tituloVisitaActual,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.deepNavy,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.refresh_rounded),
+                  onPressed: _procesando ? null : _cargar,
+                ),
+              ],
+            ),
           if (visita.folio.isNotEmpty) ...[
-
             Text(
-
               'Folio: ${visita.folio}',
-
               style: const TextStyle(
-
                 fontSize: 12,
-
                 color: AppColors.neutralGrey,
-
               ),
-
             ),
-
             const SizedBox(height: AppSpacing.xs),
-
           ],
-
           Text(
-
             visita.nombreVisitante,
-
             style: const TextStyle(
-
               fontSize: 15,
-
               fontWeight: FontWeight.w600,
-
             ),
-
           ),
-
           if (visita.lugarDestino.isNotEmpty) ...[
-
             const SizedBox(height: AppSpacing.xs),
-
             Text(
-
               EdificiosCatalog.etiquetaUi(visita.lugarDestino),
-
               style: const TextStyle(
-
                 fontSize: 13,
-
                 color: AppColors.steelBlue,
-
               ),
-
             ),
-
           ],
-
+          if (visita.fechaEncuentro != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Hora de encuentro: ${_formatearFechaHora(visita.fechaEncuentro!)}',
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppColors.deepNavy,
+              ),
+            ),
+          ],
+          if (visita.horaLlegadaCampus != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Ingreso al campus: ${_formatearFechaHora(visita.horaLlegadaCampus!)}',
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.successGreen,
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
-
           Text(
             'Estado: ${_etiquetaEstado(visita)}',
             style: const TextStyle(
@@ -498,35 +551,20 @@ class _VisitaActualCardState extends State<VisitaActualCard> {
                 color: AppColors.warningOrange,
               ),
             )
-          else if (_esEnInstitucion(visita))
-            const Text(
-              AppStrings.esperandoRegistroLlegada,
-              style: TextStyle(
-                fontSize: 13,
-                color: AppColors.steelBlue,
-              ),
-            )
           else
             const Text(
               'Visita en tránsito a salida o finalizada',
               style: TextStyle(color: AppColors.successGreen),
             ),
-
         ],
-
       ),
-
     );
-
-  }
-
-  bool _debeMostrarVisita(ConfirmationModel visita) {
-    if (!widget.modoHome) return true;
-    return VisitConfirmationRules.visitaEnCurso(visita) ||
-        _esEnCamino(visita);
   }
 
   String _etiquetaEstado(ConfirmationModel visita) {
+    if (VisitConfirmationRules.puedeConfirmarLlegada(visita)) {
+      return 'En institución — confirme llegada al encuentro';
+    }
     if (_esEnCamino(visita)) return 'En camino';
     return FlujoAccesoEstados.etiquetaVisitaHoy(
       idEstadoSolicitud: visita.idEstadoSolicitud,
@@ -535,22 +573,25 @@ class _VisitaActualCardState extends State<VisitaActualCard> {
   }
 
   static bool _esEnCamino(ConfirmationModel visita) {
+    if (visita.horaLlegadaCampus != null) return false;
+
     final id = FlujoAccesoEstados.resolverIdEstado(
       idEstadoSolicitud: visita.idEstadoSolicitud,
       estadoNombre: visita.estado,
     );
     if (id == FlujoAccesoEstados.autorizada) return true;
+
     final nombre = visita.estado.toLowerCase();
-    return nombre.contains('autoriz') && visita.horaLlegadaCampus == null;
+    return nombre.contains('autoriz');
   }
 
-  static bool _esEnInstitucion(ConfirmationModel visita) {
-    final id = FlujoAccesoEstados.resolverIdEstado(
-      idEstadoSolicitud: visita.idEstadoSolicitud,
-      estadoNombre: visita.estado,
-    );
-    if (id == FlujoAccesoEstados.enInstitucion) return true;
-    return VisitConfirmationRules.puedeConfirmarLlegada(visita);
+  static String _formatearFechaHora(DateTime fecha) {
+    final local = fecha.toLocal();
+    final d = local.day.toString().padLeft(2, '0');
+    final m = local.month.toString().padLeft(2, '0');
+    final h = local.hour.toString().padLeft(2, '0');
+    final min = local.minute.toString().padLeft(2, '0');
+    return '$d/$m/${local.year} $h:$min';
   }
 
   Widget _mensajeSinVisita() {

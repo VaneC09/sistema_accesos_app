@@ -150,8 +150,7 @@ class _VigilanteLoginScreenState extends State<VigilanteLoginScreen> {
             ));
           }
         },
-        child: SafeArea(
-          child: SingleChildScrollView(
+        child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.paddingPantalla),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -229,7 +228,6 @@ class _VigilanteLoginScreenState extends State<VigilanteLoginScreen> {
             ),
           ),
         ),
-      ),
     );
   }
 }

@@ -11,11 +11,13 @@ import '../constants/app_strings.dart';
 class EdificioAutocompleteField extends StatefulWidget {
   final String valorSeleccionado;
   final ValueChanged<String> onSeleccionado;
+  final bool soloConsulta;
 
   const EdificioAutocompleteField({
     super.key,
     required this.valorSeleccionado,
     required this.onSeleccionado,
+    this.soloConsulta = false,
   });
 
   @override
@@ -34,7 +36,7 @@ class _EdificioAutocompleteFieldState extends State<EdificioAutocompleteField> {
     super.initState();
     _focusNode = FocusNode();
     _controller = TextEditingController(text: _textoInicial());
-    _opcionesVisibles = EdificiosCatalog.filtrar('');
+    _opcionesVisibles = _filtrarCatalogo('');
     _focusNode.addListener(_onFocusChange);
   }
 
@@ -47,7 +49,7 @@ class _EdificioAutocompleteFieldState extends State<EdificioAutocompleteField> {
     setState(() {
       _mostrarLista = _focusNode.hasFocus;
       if (_mostrarLista) {
-        _opcionesVisibles = EdificiosCatalog.filtrar(_controller.text);
+        _opcionesVisibles = _filtrarCatalogo(_controller.text);
       }
     });
   }
@@ -68,11 +70,25 @@ class _EdificioAutocompleteFieldState extends State<EdificioAutocompleteField> {
     super.dispose();
   }
 
+  List<String> _filtrarCatalogo(String texto) {
+    if (widget.soloConsulta) {
+      return EdificiosCatalog.filtrarConsulta(texto);
+    }
+    return EdificiosCatalog.filtrar(texto);
+  }
+
   void _filtrar(String texto) {
     setState(() {
-      _opcionesVisibles = EdificiosCatalog.filtrar(texto);
+      _opcionesVisibles = _filtrarCatalogo(texto);
       _mostrarLista = true;
     });
+  }
+
+  bool _esValorValido(String valor) {
+    if (widget.soloConsulta) {
+      return EdificiosCatalog.esLugarConsultaValido(valor);
+    }
+    return EdificiosCatalog.esValorValido(valor);
   }
 
   void _seleccionar(String valorBackend) {
@@ -108,13 +124,15 @@ class _EdificioAutocompleteFieldState extends State<EdificioAutocompleteField> {
                 : const Icon(Icons.search, size: 20),
           ),
           validator: (_) {
-            if (!EdificiosCatalog.esValorValido(widget.valorSeleccionado)) {
-              return 'Seleccione un lugar de la lista';
+            if (!_esValorValido(widget.valorSeleccionado)) {
+              return widget.soloConsulta
+                  ? 'Seleccione Centro de Información o Desarrollo Académico'
+                  : 'Seleccione un lugar de la lista';
             }
             return null;
           },
           onChanged: (texto) {
-            if (EdificiosCatalog.esValorValido(widget.valorSeleccionado) &&
+            if (_esValorValido(widget.valorSeleccionado) &&
                 EdificiosCatalog.etiquetaUi(widget.valorSeleccionado) != texto) {
               widget.onSeleccionado('');
             }
@@ -123,7 +141,7 @@ class _EdificioAutocompleteFieldState extends State<EdificioAutocompleteField> {
           onTap: () {
             setState(() {
               _mostrarLista = true;
-              _opcionesVisibles = EdificiosCatalog.filtrar(_controller.text);
+              _opcionesVisibles = _filtrarCatalogo(_controller.text);
             });
           },
         ),

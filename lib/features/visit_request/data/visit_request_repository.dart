@@ -74,9 +74,9 @@ class VisitRequestRepository {
   }
 
   // Cancelar solicitud
-  Future<void> cancelarSolicitud(int idSolicitud) async {
+  Future<String> cancelarSolicitud(int idSolicitud) async {
     try {
-      await _datasource.cancelarSolicitud(idSolicitud);
+      return await _datasource.cancelarSolicitud(idSolicitud);
     } on AppException {
       rethrow;
     } catch (e) {
@@ -87,30 +87,15 @@ class VisitRequestRepository {
     }
   }
 
-  // Obtener tipos de visita
-  Future<List<CatalogoModel>> obtenerTiposVisita() async {
+  Future<String> eliminarSolicitud(int idSolicitud) async {
     try {
-      return await _datasource.obtenerTiposVisita();
+      return await _datasource.eliminarSolicitud(idSolicitud);
     } on AppException {
       rethrow;
     } catch (e) {
-      AppLogger.error(_modulo, 'Error al obtener tipos de visita: $e');
+      AppLogger.error(_modulo, 'Error al eliminar solicitud: $e');
       throw const ServerException(
-        mensaje: 'No fue posible cargar los datos. Intente nuevamente',
-      );
-    }
-  }
-
-  // Obtener departamentos
-  Future<List<CatalogoModel>> obtenerDepartamentos() async {
-    try {
-      return await _datasource.obtenerDepartamentos();
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      AppLogger.error(_modulo, 'Error al obtener departamentos: $e');
-      throw const ServerException(
-        mensaje: 'No fue posible cargar los datos. Intente nuevamente',
+        mensaje: 'No fue posible eliminar la solicitud. Intente nuevamente',
       );
     }
   }

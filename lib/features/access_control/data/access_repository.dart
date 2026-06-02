@@ -13,6 +13,7 @@ import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
 import '../../../core/business/flujo_acceso_estados.dart';
 import '../business/access_registration_handler.dart';
+import '../business/qr_scan_mensajes.dart';
 import 'access_datasource.dart';
 import 'access_model.dart';
 
@@ -82,6 +83,10 @@ class AccessRepository {
     required String telefono,
     required String area,
   }) async {
+    if (resultado.esEvento) {
+      return resultado;
+    }
+
     if (!AccessRegistrationHandler.puedeRecuperarRegistro(resultado)) {
       return resultado;
     }
@@ -113,9 +118,10 @@ class AccessRepository {
                   .toList() ??
               resultado.estadosAutocompletados;
 
-      return resultado.copyWith(
+      final recuperado = resultado.copyWith(
         accesoConcedido: true,
         clearMotivoRechazo: true,
+        accionRegistrada: accion,
         estadosAutocompletados: autocompletados,
         idEstadoSolicitud: accion == 'salida'
             ? FlujoAccesoEstados.finalizada
@@ -123,6 +129,10 @@ class AccessRepository {
         estadoSolicitud: accion == 'salida'
             ? FlujoAccesoEstados.nombreFinalizada
             : FlujoAccesoEstados.nombreEnInstitucion,
+      );
+
+      return recuperado.copyWith(
+        mensajeRegistro: QrScanMensajes.tituloExito(recuperado),
       );
     } on AppException catch (e) {
       AccessRegistrationHandler.logRecuperacionFallida(e);

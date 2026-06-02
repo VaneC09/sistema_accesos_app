@@ -66,4 +66,25 @@ class EdificiosCatalog {
     if (valor == null || valor.trim().isEmpty) return false;
     return valores.contains(valor.trim());
   }
+
+  /// Lugares permitidos para visita espontánea de consulta (RF-014).
+  static const List<String> valoresConsulta = [
+    'Edificio B — Centro de Información',
+    'Edificio C-2 — Desarrollo Académico',
+  ];
+
+  static bool esLugarConsultaValido(String? valor) {
+    if (valor == null || valor.trim().isEmpty) return false;
+    return valoresConsulta.contains(valor.trim());
+  }
+
+  static List<String> filtrarConsulta(String consulta) {
+    final q = consulta.trim().toLowerCase();
+    if (q.isEmpty) return List<String>.from(valoresConsulta);
+
+    return valoresConsulta.where((valor) {
+      final ui = etiquetaUi(valor).toLowerCase();
+      return ui.contains(q) || valor.toLowerCase().contains(q);
+    }).toList();
+  }
 }

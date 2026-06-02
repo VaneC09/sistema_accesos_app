@@ -13,6 +13,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'core/layout/system_ui_config.dart';
+import 'core/widgets/app_root_safe_area.dart';
 import 'core/connection/api_client.dart';
 import 'core/constants/app_colors.dart';
 import 'core/theme/app_theme.dart';
@@ -27,6 +29,7 @@ import 'features/notifications/data/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemUiConfig.configure();
   ApiClient.instancia.inicializar();
   await NotificationService.instancia.inicializar();
   runApp(const SistemaAccesosApp());
@@ -173,6 +176,7 @@ class _AppListenerState extends State<_AppListener> {
         theme: AppTheme.lightTheme,
         debugShowCheckedModeBanner: false,
         navigatorKey: _navigatorKey,
+        builder: (context, child) => AppRootSafeArea(child: child),
         home: const _SplashScreen(),
       ),
     );

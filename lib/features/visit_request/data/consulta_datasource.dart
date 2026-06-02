@@ -9,6 +9,7 @@
 // =============================================================================
 
 import '../../../core/connection/api_client.dart';
+import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
 import 'consulta_model.dart';
 
@@ -29,8 +30,24 @@ class ConsultaDatasource {
       datos: consulta.toJson(),
     );
 
+    final codigo = respuesta.statusCode ?? 0;
+    if (codigo == 204 || respuesta.data == null || respuesta.data == '') {
+      throw ServerException(
+        mensaje:
+            'El servidor no devolvió datos (HTTP $codigo). Verifique que Laravel esté actualizado y la ruta POST /api/vigilante/consulta exista.',
+      );
+    }
+
+    final body = respuesta.data;
+    if (body is! Map) {
+      throw ServerException(
+        mensaje:
+            'Respuesta inválida del servidor (HTTP $codigo). Reinicie el API.',
+      );
+    }
+
     return ConsultaResponseModel.fromJson(
-      respuesta.data as Map<String, dynamic>,
+      Map<String, dynamic>.from(body),
     );
   }
 }

@@ -18,7 +18,7 @@ class QrValidator {
     if (limpio.isEmpty) {
       throw const ValidationException(mensaje: 'Código QR vacío');
     }
-    if (!RegExp(r'^VIS-[A-Z0-9]{4}-[A-Z0-9]{4}$').hasMatch(limpio)) {
+    if (!_esCodigoQrValido(limpio)) {
       throw const ValidationException(
         mensaje: 'El código QR no es válido para este sistema',
       );
@@ -30,12 +30,15 @@ class QrValidator {
     if (limpio.isEmpty) {
       throw const ValidationException(mensaje: 'Ingresa el código QR');
     }
-    // Acepta VIS-XXXX-XXXX (ya ensamblado por el dialog)
-    if (!RegExp(r'^VIS-[A-Z0-9]{4}-[A-Z0-9]{4}$').hasMatch(limpio)) {
+    if (!_esCodigoQrValido(limpio)) {
       throw const ValidationException(
-        mensaje: 'Formato inválido. Ejemplo: VIS-0491-6013',
+        mensaje: 'Formato inválido. Ejemplo: VIS-0491-6013 o EVT-0491-6013',
       );
     }
+  }
+
+  static bool _esCodigoQrValido(String limpio) {
+    return RegExp(r'^(VIS|EVT)-[A-Z0-9]{4}-[A-Z0-9]{4}$').hasMatch(limpio);
   }
 
   static void validarTelefonoVigilante(String telefono) {

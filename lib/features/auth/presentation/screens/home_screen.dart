@@ -33,7 +33,7 @@ import '../../../access_control/presentation/dialogs/manual_code_dialog.dart';
 import '../../../access_control/presentation/screens/qr_scanner_screen.dart';
 import '../../../access_control/presentation/screens/visitas_hoy_screen.dart';
 import '../../../access_control/presentation/widgets/qr_result_widget.dart';
-import '../../../notifications/presentation/screens/notifications_screen.dart';
+import '../../../notifications/presentation/widgets/notification_app_bar_action.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -142,6 +142,8 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
           ),
         ),
         actions: [
+          if (_muestraNotificacionesEnAppBar(state.roles))
+            const NotificationAppBarAction(),
           IconButton(
             icon: const Icon(
               Icons.logout_rounded,
@@ -151,8 +153,7 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
           ),
         ],
       ),
-      body: SafeArea(
-        child: Padding(
+      body: Padding(
           padding: const EdgeInsets.all(AppSpacing.paddingPantalla),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,13 +176,6 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
                   ),
                 ),
               ),
-              if (state.roles.contains('solicitante')) ...[
-                const SizedBox(height: AppSpacing.md),
-                const VisitaActualCard(
-                  modoHome: true,
-                  mostrarMensajeSiVacia: true,
-                ),
-              ],
               const SizedBox(height: AppSpacing.lg),
               Text(
                 AppStrings.preguntaAccion,
@@ -196,11 +190,28 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
                   children: _getMenuItems(context, state.roles),
                 ),
               ),
+              if (_muestraVisitasHoySolicitante(state.roles)) ...[
+                const SizedBox(height: AppSpacing.md),
+                const VisitaActualCard(
+                  modoHome: true,
+                  mostrarMensajeSiVacia: false,
+                ),
+              ],
             ],
           ),
         ),
-      ),
     );
+  }
+
+  /// Visitas de hoy solo para solicitante (no en home de vigilante).
+  bool _muestraVisitasHoySolicitante(List<String> roles) {
+    return roles.contains('solicitante') && !roles.contains('vigilante');
+  }
+
+  /// Mismo criterio que el polling en main: vigilante puro no usa notificaciones.
+  bool _muestraNotificacionesEnAppBar(List<String> roles) {
+    if (roles.isEmpty) return false;
+    return roles.any((r) => r != 'vigilante');
   }
 
   String _getRolLabel(AuthAuthenticated state) {
@@ -341,15 +352,6 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const AutorizacionesScreen()),
-          ),
-        ),
-        _MenuCard(
-          icono: Icons.notifications_outlined,
-          titulo: AppStrings.menuNotificaciones,
-          color: AppColors.headingSky,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const NotificationsScreen()),
           ),
         ),
       ]);

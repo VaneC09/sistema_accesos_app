@@ -11,6 +11,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
+import '../layout/system_ui_config.dart';
 
 class AppTheme {
   AppTheme._();
@@ -26,6 +27,7 @@ class AppTheme {
         surface: AppColors.surface,
       ),
       textTheme: _buildTextTheme(),
+      appBarTheme: SystemUiConfig.appBarTheme(),
       elevatedButtonTheme: _buildElevatedButton(),
       inputDecorationTheme: _buildInputDecoration(),
     );

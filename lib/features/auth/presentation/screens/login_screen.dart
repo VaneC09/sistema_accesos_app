@@ -61,8 +61,7 @@ class _LoginScreenState extends State<LoginScreen> {
             );
           }
         },
-        child: SafeArea(
-          child: Center(
+        child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.paddingPantalla),
               child: Column(
@@ -168,7 +167,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ),
             ),
-          ),
         ),
       ),
     );

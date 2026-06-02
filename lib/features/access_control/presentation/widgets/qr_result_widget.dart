@@ -18,7 +18,7 @@ import '../../../../core/business/flujo_acceso_estados.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/config/app_config.dart';
 
-import '../../bloc/access_control_bloc.dart';
+import '../../business/qr_scan_mensajes.dart';
 import '../../data/access_model.dart';
 
 class QrResultWidget extends StatelessWidget {
@@ -78,22 +78,25 @@ class QrResultWidget extends StatelessWidget {
       return 'La solicitud de visita fue rechazada por el autorizador.';
     }
 
-    // QR aún no válido — llegó antes de la ventana de acceso
-    if (motivo.contains('aún no es válido') || motivo.contains('no ha iniciado')) {
+    // Antes de vigencia — evaluar ANTES que "expirado" (mensaje legacy mezclaba ambos)
+    if (_esAntesDeVigencia(motivo)) {
+      if (motivo.contains('inicia a las')) {
+        return _capitalizarPrimeraLetra(resultado.motivoRechazo ?? '');
+      }
       final desde = resultado.vigenciaInicio.isNotEmpty
           ? _formatFechaHora(resultado.vigenciaInicio)
           : null;
       if (desde != null) {
-        return 'La visita aún no puede ingresar.\nPermitido a partir de: $desde hrs.';
+        return 'El acceso aún no está permitido.\nInicia a las $desde hrs.';
       }
-      return 'La visita aún no puede ingresar. Verifique la hora de inicio.';
+      return 'El acceso aún no está permitido. Espere el inicio de la ventana de visita.';
     }
 
-    // QR expirado — venció la vigencia final (ya incluye tolerancia_despues)
-    if (motivo.contains('expirado') ||
-        motivo.contains('venció') ||
-        motivo.contains('pasó') ||
-        motivo.contains('vencido')) {
+    // QR expirado — después de vigencia_final (tolerancia después)
+    if (_esDespuesDeVigencia(motivo)) {
+      if (motivo.contains('termino a las')) {
+        return _capitalizarPrimeraLetra(resultado.motivoRechazo ?? '');
+      }
       final hasta = resultado.vigenciaFin.isNotEmpty
           ? _formatFechaHora(resultado.vigenciaFin)
           : null;
@@ -129,11 +132,39 @@ class QrResultWidget extends StatelessWidget {
     return motivo.isNotEmpty ? motivo : 'Acceso no autorizado.';
   }
 
+  bool _esAntesDeVigencia(String motivo) {
+    return motivo.contains('aun no esta permitido') ||
+        motivo.contains('acceso aun no') ||
+        motivo.contains('aun no es valido') ||
+        motivo.contains('aún no es válido') ||
+        motivo.contains('no ha iniciado') ||
+        motivo.contains('inicia a las');
+  }
+
+  bool _esDespuesDeVigencia(String motivo) {
+    if (motivo.contains('tiempo de visita ha expirado') ||
+        motivo.contains('termino a las')) {
+      return true;
+    }
+    if (_esAntesDeVigencia(motivo)) return false;
+    return motivo.contains('expirado') ||
+        motivo.contains('venció') ||
+        motivo.contains('pasó') ||
+        motivo.contains('vencido');
+  }
+
+  String _capitalizarPrimeraLetra(String texto) {
+    final t = texto.trim();
+    if (t.isEmpty) return texto;
+    return t[0].toUpperCase() + t.substring(1);
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool concedido  = resultado.accesoConcedido;
-    final bool esEntrada  = resultado.accionDisponible == 'entrada';
     final Color colorPrin = concedido ? AppColors.successGreen : AppColors.actionRed;
+    final String? subtituloExito =
+        concedido ? QrScanMensajes.subtituloExito(resultado) : null;
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -155,7 +186,9 @@ class QrResultWidget extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            concedido ? AppStrings.accesoPermitido : AppStrings.accesoDenegado,
+            concedido
+                ? QrScanMensajes.tituloExito(resultado)
+                : AppStrings.accesoDenegado,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 22,
@@ -163,9 +196,23 @@ class QrResultWidget extends StatelessWidget {
               color: colorPrin,
             ),
           ),
+          if (subtituloExito != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              subtituloExito,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: colorPrin.withOpacity(0.85),
+              ),
+            ),
+          ],
 
-          // ── Accion registrada (entrada / salida) ─────────────────────────
-          if (concedido && resultado.estadosAutocompletados.isNotEmpty) ...[
+          // ── Autocompletado de flujo (solo visitas, no eventos) ───────────
+          if (concedido &&
+              !resultado.esEvento &&
+              resultado.estadosAutocompletados.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
               FlujoAccesoEstados.mensajeAutocompletado(
@@ -178,61 +225,59 @@ class QrResultWidget extends StatelessWidget {
               ),
             ),
           ],
-          if (concedido && resultado.estadoSolicitud.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Estado solicitud: ${resultado.estadoSolicitud}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.neutralGrey,
-              ),
-            ),
-          ],
-          if (concedido) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: esEntrada ? AppColors.headingSky : AppColors.subtleWarm,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                ),
-                child: Text(
-                  esEntrada ? 'ENTRADA REGISTRADA' : 'SALIDA REGISTRADA',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.deepNavy,
-                  ),
-                ),
-              ),
-            ),
-          ],
 
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           const Divider(height: 1),
           const SizedBox(height: AppSpacing.md),
 
-          // ── Datos del visitante ──────────────────────────────────────────
-          _seccion(
-            icono: Icons.person_rounded,
-            titulo: 'Visitante',
-            contenido: resultado.nombreVisitante.isNotEmpty
-                ? resultado.nombreVisitante
-                : '—',
-          ),
-
-          if (resultado.motivoVisita.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.sm),
+          if (resultado.esEvento) ...[
             _seccion(
-              icono: Icons.description_rounded,
-              titulo: 'Motivo de visita',
-              contenido: resultado.motivoVisita,
+              icono: Icons.groups_rounded,
+              titulo: 'Evento grupal',
+              contenido: resultado.eventoTipo?.isNotEmpty == true
+                  ? resultado.eventoTipo!
+                  : 'Evento',
             ),
+            if (resultado.eventoResponsable?.isNotEmpty == true) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _seccion(
+                icono: Icons.badge_rounded,
+                titulo: 'Responsable',
+                contenido: resultado.eventoResponsable!,
+              ),
+            ],
+            if (resultado.eventoNumeroPersonas != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _seccion(
+                icono: Icons.people_rounded,
+                titulo: 'Personas',
+                contenido: '${resultado.eventoNumeroPersonas}',
+              ),
+            ],
+            if (resultado.eventoFecha?.isNotEmpty == true) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _seccion(
+                icono: Icons.event_rounded,
+                titulo: 'Fecha del evento',
+                contenido: _formatFechaHora(resultado.eventoFecha!),
+              ),
+            ],
+          ] else ...[
+            _seccion(
+              icono: Icons.person_rounded,
+              titulo: resultado.esConsulta ? 'Visitante (consulta)' : 'Visitante',
+              contenido: resultado.nombreVisitante.isNotEmpty
+                  ? resultado.nombreVisitante
+                  : '—',
+            ),
+            if (resultado.motivoVisita.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              _seccion(
+                icono: Icons.description_rounded,
+                titulo: 'Motivo de visita',
+                contenido: resultado.motivoVisita,
+              ),
+            ],
           ],
 
           if (resultado.lugarEncuentro.isNotEmpty) ...[

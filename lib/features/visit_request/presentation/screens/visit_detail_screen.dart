@@ -22,10 +22,12 @@ import '../../../../core/widgets/loading_widget.dart';
 import '../../../qr_generation/business/qr_generation_validator.dart';
 import '../../../qr_generation/data/qr_generation_model.dart';
 import '../../../qr_generation/data/qr_generation_repository.dart';
+import '../../business/cancelacion_visita_rules.dart';
 import '../../business/qr_envio_tracker.dart';
 import '../../business/qr_envio_visita_rules.dart';
 import '../../data/visit_request_model.dart';
 import '../../data/visit_request_repository.dart';
+import '../dialogs/cancel_visit_dialog.dart';
 
 class VisitDetailScreen extends StatefulWidget {
   final int idSolicitud;
@@ -62,6 +64,25 @@ class _DetalleSolicitudData {
 
   bool get puedeEnviarEmail =>
       puedeMostrarEnvioQr && QrEnvioTracker.puedeEnviar(contadorEnvios);
+
+  bool get mostrarAccionGestion =>
+      CancelacionVisitaRules.mostrarAccionGestion(solicitud: solicitud);
+
+  bool get esEliminar =>
+      CancelacionVisitaRules.esEliminar(solicitud: solicitud);
+
+  bool get esCancelar =>
+      CancelacionVisitaRules.esCancelar(solicitud: solicitud);
+
+  bool get accionHabilitada => esEliminar
+      ? CancelacionVisitaRules.puedeEliminar(solicitud: solicitud)
+      : CancelacionVisitaRules.puedeCancelar(solicitud: solicitud);
+
+  String? get avisoVisitaNoRealizada =>
+      CancelacionVisitaRules.mensajeVisitaNoRealizada(solicitud: solicitud);
+
+  String? get avisoGestion =>
+      CancelacionVisitaRules.mensajeNoDisponible(solicitud: solicitud);
 }
 
 class _VisitDetailScreenState extends State<VisitDetailScreen> {
@@ -71,6 +92,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
   late Future<_DetalleSolicitudData> _futureDetalle;
 
   bool _enviandoQr = false;
+  bool _gestionandoSolicitud = false;
 
   @override
   void initState() {
@@ -111,6 +133,89 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     setState(() {
       _futureDetalle = _cargarDetalle();
     });
+  }
+
+  Future<void> _gestionarSolicitud(_DetalleSolicitudData detalle) async {
+    final idSolicitud = detalle.solicitud.idSolicitud;
+    if (idSolicitud == null) return;
+
+    final esEliminar = detalle.esEliminar;
+
+    final confirmar = esEliminar
+        ? await _confirmarEliminar(enviaCorreo: detalle.solicitud.visitaNoRealizada == true)
+        : await CancelVisitDialog.mostrar(context);
+    if (confirmar != true || !mounted) return;
+
+    setState(() => _gestionandoSolicitud = true);
+
+    try {
+      final mensaje = esEliminar
+          ? await _repository.eliminarSolicitud(idSolicitud)
+          : await _repository.cancelarSolicitud(idSolicitud);
+      if (!mounted) return;
+
+      final correoOk = mensaje.contains('notificó por correo') ||
+          mensaje.contains('notificó a los visitantes');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(mensaje),
+          backgroundColor: correoOk
+              ? AppColors.successGreen
+              : AppColors.warningOrange,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+      Navigator.pop(context, true);
+    } on AppException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.mensaje),
+          backgroundColor: AppColors.actionRed,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            esEliminar
+                ? 'No fue posible eliminar la solicitud'
+                : 'No fue posible cancelar la solicitud',
+          ),
+          backgroundColor: AppColors.actionRed,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _gestionandoSolicitud = false);
+    }
+  }
+
+  Future<bool?> _confirmarEliminar({bool enviaCorreo = false}) {
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Eliminar solicitud'),
+        content: Text(
+          enviaCorreo
+              ? 'Se cancelará la visita, se notificará por correo a los visitantes y se eliminará del listado.'
+              : '¿Eliminar esta solicitud del listado? Esta acción no se puede deshacer.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('No'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text(
+              'Eliminar',
+              style: TextStyle(color: AppColors.actionRed),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _enviarQrAlVisitante(_DetalleSolicitudData detalle) async {
@@ -376,6 +481,27 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                           ),
                         ),
                       ),
+                  ],
+
+                  if (detalle.avisoVisitaNoRealizada != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    _AvisoInformativo(
+                      icono: Icons.event_busy_outlined,
+                      color: AppColors.warningOrange,
+                      mensaje: detalle.avisoVisitaNoRealizada!,
+                    ),
+                  ],
+
+                  if (detalle.mostrarAccionGestion &&
+                      (detalle.esCancelar || detalle.esEliminar)) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    _SeccionGestionSolicitud(
+                      procesando: _gestionandoSolicitud,
+                      esEliminar: detalle.esEliminar,
+                      habilitado: detalle.accionHabilitada,
+                      mensajeNoDisponible: detalle.avisoGestion,
+                      onAccion: () => _gestionarSolicitud(detalle),
+                    ),
                   ],
 
                   if (solicitud.estado.toLowerCase() == 'pendiente')
@@ -685,6 +811,106 @@ class _VisitanteItem extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SeccionGestionSolicitud extends StatelessWidget {
+  final bool procesando;
+  final bool esEliminar;
+  final bool habilitado;
+  final String? mensajeNoDisponible;
+  final VoidCallback onAccion;
+
+  const _SeccionGestionSolicitud({
+    required this.procesando,
+    required this.esEliminar,
+    required this.habilitado,
+    required this.mensajeNoDisponible,
+    required this.onAccion,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final puedePulsar = habilitado && !procesando;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: puedePulsar ? onAccion : null,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.actionRed,
+              disabledForegroundColor: AppColors.neutralGrey,
+              side: BorderSide(
+                color: puedePulsar
+                    ? AppColors.actionRed
+                    : AppColors.neutralGrey.withValues(alpha: 0.5),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            ),
+            icon: procesando
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Icon(esEliminar ? Icons.delete_outline : Icons.cancel_outlined),
+            label: Text(
+              procesando
+                  ? (esEliminar ? 'Eliminando...' : 'Cancelando...')
+                  : (esEliminar ? 'Eliminar solicitud' : 'Cancelar solicitud'),
+            ),
+          ),
+        ),
+        if (!habilitado && mensajeNoDisponible != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          _AvisoInformativo(
+            icono: Icons.info_outline_rounded,
+            color: AppColors.steelBlue,
+            mensaje: mensajeNoDisponible!,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _AvisoInformativo extends StatelessWidget {
+  final IconData icono;
+  final Color color;
+  final String mensaje;
+
+  const _AvisoInformativo({
+    required this.icono,
+    required this.color,
+    required this.mensaje,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icono, color: color, size: 22),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              mensaje,
+              style: TextStyle(fontSize: 13, color: color, height: 1.35),
             ),
           ),
         ],

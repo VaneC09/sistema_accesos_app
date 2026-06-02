@@ -14,6 +14,7 @@ class AuthorizationModel {
   final int idSolicitud;
   final String folio;
   final String nombreAnfitrion;
+  final String usuarioSolicitante;
   final String correoAnfitrion;
   final String tipoVisita;
   final String motivoVisita;
@@ -30,6 +31,7 @@ class AuthorizationModel {
     required this.idSolicitud,
     required this.folio,
     required this.nombreAnfitrion,
+    this.usuarioSolicitante = '',
     required this.correoAnfitrion,
     required this.tipoVisita,
     required this.motivoVisita,
@@ -69,6 +71,10 @@ class AuthorizationModel {
           solicitanteJson['nombre']?.toString() ??
           json['nombre_anfitrion']?.toString() ??
           'Sin nombre',
+
+      usuarioSolicitante: json['usuario_solicitante']?.toString() ??
+          solicitanteJson['name']?.toString() ??
+          '',
 
       correoAnfitrion: json['correo_solicitante']?.toString() ??
           solicitanteJson['email']?.toString() ??

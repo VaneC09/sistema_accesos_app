@@ -60,6 +60,16 @@ class VisitRequestModel {
   final int reenviosQr;
   final DateTime? horaLlegadaArea;
   final DateTime? horaSalidaArea;
+  final DateTime? horaLlegadaCampus;
+  final bool? puedeConfirmarLlegada;
+  final bool? puedeConfirmarSalida;
+  final bool? puedeCancelar;
+  final String? mensajeCancelacionNoDisponible;
+  final bool? visitaNoRealizada;
+  final String? mensajeVisitaNoRealizada;
+  final bool? puedeEliminar;
+  final bool? fechaVisitaPasada;
+  final String? accionGestion;
 
   const VisitRequestModel({
     this.idSolicitud,
@@ -79,6 +89,16 @@ class VisitRequestModel {
     this.reenviosQr = 0,
     this.horaLlegadaArea,
     this.horaSalidaArea,
+    this.horaLlegadaCampus,
+    this.puedeConfirmarLlegada,
+    this.puedeConfirmarSalida,
+    this.puedeCancelar,
+    this.mensajeCancelacionNoDisponible,
+    this.visitaNoRealizada,
+    this.mensajeVisitaNoRealizada,
+    this.puedeEliminar,
+    this.fechaVisitaPasada,
+    this.accionGestion,
   });
 
   factory VisitRequestModel.fromJson(Map<String, dynamic> json) {
@@ -141,12 +161,38 @@ class VisitRequestModel {
         json['reenvios'] ?? json['reenvios_qr'] ?? json['envios_qr'],
       ),
       horaLlegadaArea: _parseFecha(
-        json['hora_llegada_area'] ?? _visitaCampo(json, 'hora_llegada_area'),
+        json['hora_llegada_area']
+            ?? json['hora_llegada_encuentro']
+            ?? _visitaCampo(json, 'hora_llegada_area'),
       ),
       horaSalidaArea: _parseFecha(
-        json['hora_salida_area'] ?? _visitaCampo(json, 'hora_salida_area'),
+        json['hora_salida_area']
+            ?? json['hora_salida_encuentro']
+            ?? _visitaCampo(json, 'hora_salida_area'),
       ),
+      horaLlegadaCampus: _parseFecha(
+        json['hora_llegada_campus'] ?? _visitaCampo(json, 'hora_llegada_campus'),
+      ),
+      puedeConfirmarLlegada: _parseBool(json['puede_confirmar_llegada']),
+      puedeConfirmarSalida: _parseBool(json['puede_confirmar_salida']),
+      puedeCancelar: _parseBool(json['puede_cancelar']),
+      mensajeCancelacionNoDisponible:
+          json['mensaje_cancelacion_no_disponible']?.toString(),
+      visitaNoRealizada: _parseBool(json['visita_no_realizada']),
+      mensajeVisitaNoRealizada:
+          json['mensaje_visita_no_realizada']?.toString(),
+      puedeEliminar: _parseBool(json['puede_eliminar']),
+      fechaVisitaPasada: _parseBool(json['fecha_visita_pasada']),
+      accionGestion: json['accion_gestion']?.toString(),
     );
+  }
+
+  static bool? _parseBool(dynamic value) {
+    if (value == null) return null;
+    if (value is bool) return value;
+    if (value == 1 || value == '1' || value == 'true') return true;
+    if (value == 0 || value == '0' || value == 'false') return false;
+    return null;
   }
 
   static dynamic _visitaCampo(Map<String, dynamic> json, String campo) {

@@ -73,10 +73,12 @@ class _ConsultaViewState extends State<_ConsultaView> with VigilanteSessionMixin
     registrarActividad(context);
     if (!_formKey.currentState!.validate()) return;
 
-    if (!EdificiosCatalog.esValorValido(_lugarSeleccionado)) {
+    if (!EdificiosCatalog.esLugarConsultaValido(_lugarSeleccionado)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Seleccione un lugar de encuentro de la lista'),
+          content: Text(
+            'Para consulta solo: Centro de Información o Desarrollo Académico',
+          ),
           backgroundColor: AppColors.actionRed,
         ),
       );
@@ -330,6 +332,7 @@ class _ConsultaViewState extends State<_ConsultaView> with VigilanteSessionMixin
                     const SizedBox(height: AppSpacing.md),
 
                     EdificioAutocompleteField(
+                      soloConsulta: true,
                       valorSeleccionado: _lugarSeleccionado,
                       onSeleccionado: (valor) {
                         setState(() => _lugarSeleccionado = valor);

@@ -72,52 +72,75 @@ class _MisSolicitudesViewState extends State<_MisSolicitudesView> {
       ),
       body: Column(
         children: [
-          // Filtros por estado
-          SizedBox(
-            height: 50,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              itemCount: _estados.length,
-              itemBuilder: (context, index) {
-                final estado = _estados[index];
-                final seleccionado = estado == 'Todos'
-                    ? _filtroEstado == null
-                    : _filtroEstado == estado;
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _filtroEstado = estado == 'Todos' ? null : estado;
-                    });
-                    context.read<VisitRequestBloc>().add(
-                      CargarMisSolicitudes(estado: _filtroEstado),
-                    );
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.only(right: AppSpacing.sm),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.xs,
-                    ),
-                    decoration: BoxDecoration(
-                      color: seleccionado
-                          ? AppColors.primaryCoral
-                          : AppColors.surface,
-                      borderRadius:
-                      BorderRadius.circular(AppSpacing.radiusPill),
-                    ),
-                    child: Text(
-                      estado,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: seleccionado
-                            ? AppColors.baseSurface
-                            : AppColors.headingDark,
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: _estados.map((estado) {
+                  final seleccionado = estado == 'Todos'
+                      ? _filtroEstado == null
+                      : _filtroEstado == estado;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.sm),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () {
+                          setState(() {
+                            _filtroEstado =
+                                estado == 'Todos' ? null : estado;
+                          });
+                          context.read<VisitRequestBloc>().add(
+                            CargarMisSolicitudes(estado: _filtroEstado),
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusPill,
+                        ),
+                        child: Ink(
+                          height: 36,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                          ),
+                          decoration: BoxDecoration(
+                            color: seleccionado
+                                ? AppColors.primaryCoral
+                                : AppColors.surface,
+                            borderRadius: BorderRadius.circular(
+                              AppSpacing.radiusPill,
+                            ),
+                            border: Border.all(
+                              color: seleccionado
+                                  ? AppColors.primaryCoral
+                                  : AppColors.headingSky,
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              estado,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: seleccionado
+                                    ? AppColors.baseSurface
+                                    : AppColors.headingDark,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
+                    ),
+                  );
+                      }).toList(),
                     ),
                   ),
                 );
@@ -125,7 +148,6 @@ class _MisSolicitudesViewState extends State<_MisSolicitudesView> {
             ),
           ),
 
-          // Lista de solicitudes
           Expanded(
             child: BlocBuilder<VisitRequestBloc, VisitRequestState>(
               builder: (context, state) {
@@ -147,22 +169,20 @@ class _MisSolicitudesViewState extends State<_MisSolicitudesView> {
                 }
 
                 if (state is MisSolicitudesLoaded) {
-                  final solicitudesFiltradas = _filtroEstado == null
+                  var solicitudesFiltradas = _filtroEstado == null
                       ? state.solicitudes
                       : state.solicitudes
-                      .where(
-                        (solicitud) =>
-                    solicitud.estado.toLowerCase().trim() ==
-                        _filtroEstado!.toLowerCase().trim(),
-                  )
-                      .toList();
+                          .where(
+                            (solicitud) =>
+                                solicitud.estado.toLowerCase().trim() ==
+                                _filtroEstado!.toLowerCase().trim(),
+                          )
+                          .toList();
 
                   if (solicitudesFiltradas.isEmpty) {
                     return Center(
                       child: Text(
-                        _filtroEstado == null
-                            ? 'No tienes solicitudes registradas'
-                            : 'No tienes solicitudes $_filtroEstado',
+                        _mensajeListaVacia(),
                         style: const TextStyle(
                           color: AppColors.neutralGrey,
                           fontSize: 14,
@@ -179,7 +199,7 @@ class _MisSolicitudesViewState extends State<_MisSolicitudesView> {
 
                       return SolicitudCardWidget(
                         solicitud: solicitud,
-                        onTap: () {
+                        onTap: () async {
                           if (solicitud.idSolicitud == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -190,7 +210,7 @@ class _MisSolicitudesViewState extends State<_MisSolicitudesView> {
                             return;
                           }
 
-                          Navigator.push(
+                          final actualizo = await Navigator.push<bool>(
                             context,
                             MaterialPageRoute(
                               builder: (_) => VisitDetailScreen(
@@ -198,6 +218,11 @@ class _MisSolicitudesViewState extends State<_MisSolicitudesView> {
                               ),
                             ),
                           );
+                          if (actualizo == true && context.mounted) {
+                            context.read<VisitRequestBloc>().add(
+                              CargarMisSolicitudes(estado: _filtroEstado),
+                            );
+                          }
                         },
                       );
                     },
@@ -211,5 +236,12 @@ class _MisSolicitudesViewState extends State<_MisSolicitudesView> {
         ],
       ),
     );
+  }
+
+  String _mensajeListaVacia() {
+    if (_filtroEstado != null) {
+      return 'No tienes solicitudes $_filtroEstado';
+    }
+    return 'No tienes solicitudes registradas';
   }
 }

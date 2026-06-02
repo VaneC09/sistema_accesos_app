@@ -22,8 +22,8 @@ class NuevaSolicitudWrapper extends StatelessWidget {
     return BlocProvider(
       create: (_) => VisitRequestBloc(
         repository: VisitRequestRepository(),
-      )..add(CargarCatalogos()),
-      child: VisitRequestScreen(),
+      ),
+      child: const VisitRequestScreen(),
     );
   }
 }

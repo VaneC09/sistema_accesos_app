@@ -8,30 +8,34 @@ import '../data/confirmation_model.dart';
 class VisitConfirmationRules {
   VisitConfirmationRules._();
 
+  /// Entrada al campus registrada y aún no confirma llegada al encuentro.
   static bool puedeConfirmarLlegada(ConfirmationModel visita) {
-    try {
-      FlujoAccesoEstados.validarLlegadaEncuentro(
-        idEstadoSolicitud: visita.idEstadoSolicitud,
-        estadoNombre: visita.estado,
-        horaLlegadaCampus: visita.horaLlegadaCampus,
-      );
-      return visita.horaLlegadaArea == null;
-    } catch (_) {
-      return false;
-    }
+    if (visita.horaLlegadaArea != null) return false;
+
+    if (visita.puedeConfirmarLlegada == true) return true;
+
+    if (visita.horaLlegadaCampus != null) return true;
+
+    final id = FlujoAccesoEstados.resolverIdEstado(
+      idEstadoSolicitud: visita.idEstadoSolicitud,
+      estadoNombre: visita.estado,
+    );
+    return id == FlujoAccesoEstados.enInstitucion;
   }
 
+  /// Llegada al encuentro registrada y aún no confirma salida hacia campus.
   static bool puedeConfirmarSalida(ConfirmationModel visita) {
-    try {
-      FlujoAccesoEstados.validarSalidaEncuentro(
-        idEstadoSolicitud: visita.idEstadoSolicitud,
-        estadoNombre: visita.estado,
-        horaLlegadaArea: visita.horaLlegadaArea,
-      );
-      return visita.horaSalidaArea == null;
-    } catch (_) {
-      return false;
-    }
+    if (visita.horaSalidaArea != null) return false;
+
+    if (visita.puedeConfirmarSalida == true) return true;
+
+    if (visita.horaLlegadaArea != null) return true;
+
+    final id = FlujoAccesoEstados.resolverIdEstado(
+      idEstadoSolicitud: visita.idEstadoSolicitud,
+      estadoNombre: visita.estado,
+    );
+    return id == FlujoAccesoEstados.enEncuentro;
   }
 
   static bool visitaEnCurso(ConfirmationModel visita) {

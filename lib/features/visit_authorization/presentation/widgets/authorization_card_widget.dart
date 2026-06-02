@@ -40,16 +40,20 @@ class AuthorizationCardWidget extends StatelessWidget {
           children: [
             // Encabezado
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  solicitud.tipoVisita,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.deepNavy,
+                Expanded(
+                  child: Text(
+                    solicitud.tipoVisita,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.deepNavy,
+                    ),
+                    softWrap: true,
                   ),
                 ),
+                const SizedBox(width: AppSpacing.sm),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
@@ -72,8 +76,8 @@ class AuthorizationCardWidget extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
 
-            // Anfitrión
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Icon(
                   Icons.person_outline_rounded,
@@ -81,35 +85,46 @@ class AuthorizationCardWidget extends StatelessWidget {
                   color: AppColors.neutralGrey,
                 ),
                 const SizedBox(width: AppSpacing.xs),
-                Text(
-                  solicitud.nombreAnfitrion,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.steelBlue,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Solicitante: ${solicitud.nombreAnfitrion}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.deepNavy,
+                        ),
+                      ),
+                      if (solicitud.usuarioSolicitante.isNotEmpty &&
+                          solicitud.usuarioSolicitante !=
+                              solicitud.nombreAnfitrion)
+                        Text(
+                          '@${solicitud.usuarioSolicitante}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.steelBlue,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.xs),
 
-            // Lugar
-            Row(
-              children: [
-                const Icon(
-                  Icons.location_on_outlined,
-                  size: 16,
-                  color: AppColors.neutralGrey,
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  solicitud.lugarDestino,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.steelBlue,
-                  ),
-                ),
-              ],
+            _TextoConIcono(
+              icono: Icons.location_on_outlined,
+              texto: solicitud.lugarDestino,
             ),
+            if (solicitud.motivoVisita.trim().isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              _TextoConIcono(
+                icono: Icons.notes_rounded,
+                texto: solicitud.motivoVisita,
+              ),
+            ],
             const SizedBox(height: AppSpacing.xs),
 
             // Fecha
@@ -158,5 +173,36 @@ class AuthorizationCardWidget extends StatelessWidget {
 
   String _formatearFecha(DateTime fecha) {
     return '${fecha.day}/${fecha.month}/${fecha.year} ${fecha.hour}:${fecha.minute.toString().padLeft(2, '0')}';
+  }
+}
+
+class _TextoConIcono extends StatelessWidget {
+  final IconData icono;
+  final String texto;
+
+  const _TextoConIcono({
+    required this.icono,
+    required this.texto,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icono, size: 16, color: AppColors.neutralGrey),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text(
+            texto,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.steelBlue,
+            ),
+            softWrap: true,
+          ),
+        ),
+      ],
+    );
   }
 }

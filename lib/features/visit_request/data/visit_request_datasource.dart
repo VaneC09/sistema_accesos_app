@@ -8,6 +8,7 @@
 // Cambio    : Agrega consumo de endpoint para enviar QR al visitante.
 // =============================================================================
 
+import '../../../core/config/app_config.dart';
 import '../../../core/connection/api_client.dart';
 import '../../../core/errors/app_logger.dart';
 import '../../../core/utils/api_response_helper.dart';
@@ -68,26 +69,28 @@ class VisitRequestDatasource {
     return VisitRequestModel.fromJson(solicitudJson);
   }
 
-  Future<void> cancelarSolicitud(int idSolicitud) async {
-    await _apiClient.post('/solicitudes/$idSolicitud/cancelar');
+  Future<String> cancelarSolicitud(int idSolicitud) async {
+    AppLogger.info(_modulo, 'Cancelando solicitud: $idSolicitud');
+
+    final respuesta = await _apiClient.post('/solicitudes/$idSolicitud/cancelar');
+
+    _registrarResultadoCancelacion(respuesta.data);
+
+    return ApiResponseHelper.extraerMensaje(
+      respuesta.data,
+      fallback: 'Solicitud cancelada correctamente. Se notificó a los visitantes.',
+    );
   }
 
-  Future<List<CatalogoModel>> obtenerTiposVisita() async {
-    return [
-      const CatalogoModel(id: 1, nombre: 'Proveedor'),
-      const CatalogoModel(id: 2, nombre: 'Institucional / Negocios'),
-      const CatalogoModel(id: 3, nombre: 'Personal'),
-    ];
-  }
+  Future<String> eliminarSolicitud(int idSolicitud) async {
+    AppLogger.info(_modulo, 'Eliminando solicitud: $idSolicitud');
 
-  Future<List<CatalogoModel>> obtenerDepartamentos() async {
-    final respuesta = await _apiClient.get('/catalogos/departamentos');
+    final respuesta = await _apiClient.delete('/solicitudes/$idSolicitud');
 
-    final data = respuesta.data;
-
-    return ApiResponseHelper.parseMapList(data)
-        .map(CatalogoModel.fromJson)
-        .toList();
+    return ApiResponseHelper.extraerMensaje(
+      respuesta.data,
+      fallback: 'Solicitud eliminada correctamente.',
+    );
   }
 
   Future<String> enviarQr(int idSolicitud) async {
@@ -115,5 +118,42 @@ class VisitRequestDatasource {
 
   Future<void> extenderQr(int idSolicitud) async {
     await _apiClient.post('/solicitudes/$idSolicitud/extender-qr');
+  }
+
+  /// Interpreta la respuesta de POST /solicitudes/{id}/cancelar.
+  /// La API actualizada devuelve `data.correos_enviados` y `data.solicitud`.
+  void _registrarResultadoCancelacion(dynamic payload) {
+    AppLogger.info(_modulo, 'Respuesta cancelar: $payload');
+
+    if (payload is! Map) return;
+
+    final data = payload['data'];
+    if (data is! Map<String, dynamic>) return;
+
+    if (data.containsKey('correos_enviados')) {
+      final enviados = data['correos_enviados'];
+      final total = data['visitantes_total'];
+      AppLogger.info(
+        _modulo,
+        'Correos de cancelación: $enviados de $total visitante(s)',
+      );
+      if (enviados is num && enviados == 0 && total is num && total > 0) {
+        AppLogger.error(
+          _modulo,
+          'Cancelación OK pero ningún correo enviado (revisar correo_personal o storage/logs/laravel.log)',
+        );
+      }
+      return;
+    }
+
+    if (data.containsKey('id_solicitud')) {
+      AppLogger.error(
+        _modulo,
+        'La app usa ${AppConfig.baseUrl} pero ese servidor devuelve cancelar sin correos. '
+        'La web en localhost sí tiene el código nuevo. Use esProduccion=false con '
+        'php artisan serve en gestion-accesos, o su propio ngrok a ese puerto. '
+        'Pruebe GET /meta → cancelacion_con_correo:true',
+      );
+    }
   }
 }

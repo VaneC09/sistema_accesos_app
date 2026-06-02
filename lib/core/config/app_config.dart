@@ -21,6 +21,9 @@
 class AppConfig {
   AppConfig._();
 
+  /// false → `baseUrlDev` (emulador: mismo Laravel que la web en :8000).
+  /// true  → `baseUrlProd` (ngrok). Debe apuntar a TU `php artisan serve`
+  ///         en gestion-accesos; si la web local funciona y la app no, el túnel es otro servidor.
   static const bool esProduccion = true;
 
   static const String baseUrlDev  = 'http://10.0.2.2:8000/api';

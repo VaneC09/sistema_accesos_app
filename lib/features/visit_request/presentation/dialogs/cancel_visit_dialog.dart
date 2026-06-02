@@ -38,7 +38,7 @@ class CancelVisitDialog extends StatelessWidget {
         ),
       ),
       content: const Text(
-        '¿Desea cancelar esta solicitud?',
+        '¿Desea cancelar esta solicitud? Se notificará al visitante por correo.',
         style: TextStyle(color: AppColors.onyxGrey),
       ),
       actions: [
@@ -58,7 +58,7 @@ class CancelVisitDialog extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
             ),
           ),
-          child: const Text('Cancelar visita'),
+          child: const Text('Cancelar solicitud'),
         ),
       ],
     );

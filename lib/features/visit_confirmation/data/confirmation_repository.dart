@@ -8,7 +8,6 @@
 // Descripción: Repositorio de confirmación — RF-026, RF-051, RF-052
 // =============================================================================
 
-import '../../../core/business/flujo_acceso_estados.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
 import '../business/visit_confirmation_rules.dart';
@@ -27,11 +26,6 @@ class ConfirmationRepository {
     ConfirmationModel? visitaActual,
   }) async {
     if (visitaActual != null) {
-      FlujoAccesoEstados.validarLlegadaEncuentro(
-        idEstadoSolicitud: visitaActual.idEstadoSolicitud,
-        estadoNombre: visitaActual.estado,
-        horaLlegadaCampus: visitaActual.horaLlegadaCampus,
-      );
       if (!VisitConfirmationRules.puedeConfirmarLlegada(visitaActual)) {
         throw const ValidationException(
           mensaje: 'La llegada al encuentro ya fue registrada.',
@@ -55,11 +49,6 @@ class ConfirmationRepository {
     ConfirmationModel? visitaActual,
   }) async {
     if (visitaActual != null) {
-      FlujoAccesoEstados.validarSalidaEncuentro(
-        idEstadoSolicitud: visitaActual.idEstadoSolicitud,
-        estadoNombre: visitaActual.estado,
-        horaLlegadaArea: visitaActual.horaLlegadaArea,
-      );
       if (!VisitConfirmationRules.puedeConfirmarSalida(visitaActual)) {
         throw const ValidationException(
           mensaje: 'La salida del encuentro ya fue registrada.',

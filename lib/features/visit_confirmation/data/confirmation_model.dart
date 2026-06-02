@@ -20,6 +20,13 @@ class ConfirmationModel {
   final int? tiempoPermanecinaMinutos;
   final String estado;
   final int idEstadoSolicitud;
+  final DateTime? fechaEncuentro;
+  final int toleranciaAntesMinutos;
+  final int toleranciaDespuesMinutos;
+  final DateTime? ventanaAccesoInicio;
+  final DateTime? ventanaAccesoFin;
+  final bool? puedeConfirmarLlegada;
+  final bool? puedeConfirmarSalida;
 
   const ConfirmationModel({
     required this.idSolicitud,
@@ -33,6 +40,13 @@ class ConfirmationModel {
     this.tiempoPermanecinaMinutos,
     required this.estado,
     this.idEstadoSolicitud = 0,
+    this.fechaEncuentro,
+    this.toleranciaAntesMinutos = 15,
+    this.toleranciaDespuesMinutos = 15,
+    this.ventanaAccesoInicio,
+    this.ventanaAccesoFin,
+    this.puedeConfirmarLlegada,
+    this.puedeConfirmarSalida,
   });
 
   factory ConfirmationModel.fromJson(Map<String, dynamic> json) {
@@ -49,6 +63,21 @@ class ConfirmationModel {
       horaLlegadaArea: _parseFecha(json['hora_llegada_area']),
       horaSalidaArea: _parseFecha(json['hora_salida_area']),
       horaSalidaCampus: _parseFecha(json['hora_salida_campus']),
+      fechaEncuentro: _parseFecha(
+        json['fecha_encuentro'] ?? json['fecha_inicio'],
+      ),
+      toleranciaAntesMinutos:
+          (json['tolerancia_antes'] as num?)?.toInt() ?? 15,
+      toleranciaDespuesMinutos:
+          (json['tolerancia_despues'] as num?)?.toInt() ?? 15,
+      ventanaAccesoInicio: _parseFecha(json['ventana_acceso_inicio']),
+      ventanaAccesoFin: _parseFecha(json['ventana_acceso_fin']),
+      puedeConfirmarLlegada: _parseBool(
+        json['puede_confirmar_llegada'] ?? json['puede_confirmar_llegada_encuentro'],
+      ),
+      puedeConfirmarSalida: _parseBool(
+        json['puede_confirmar_salida'] ?? json['puede_confirmar_salida_encuentro'],
+      ),
 
       // Campo opcional (Entero - Nullable)
       tiempoPermanecinaMinutos: json['tiempo_permanencia_minutos'] as int?,
@@ -57,7 +86,18 @@ class ConfirmationModel {
 
   static DateTime? _parseFecha(dynamic value) {
     if (value == null) return null;
-    return DateTime.tryParse(value.toString());
+    final texto = value.toString().trim();
+    if (texto.isEmpty) return null;
+    return DateTime.tryParse(texto) ??
+        DateTime.tryParse(texto.replaceFirst(' ', 'T'));
+  }
+
+  static bool? _parseBool(dynamic value) {
+    if (value == null) return null;
+    if (value is bool) return value;
+    if (value == 1 || value == '1' || value == 'true') return true;
+    if (value == 0 || value == '0' || value == 'false') return false;
+    return null;
   }
 
   Map<String, dynamic> toJson() {
@@ -73,6 +113,7 @@ class ConfirmationModel {
       'tiempo_permanencia_minutos': tiempoPermanecinaMinutos,
       'estado': estado,
       'id_estado_solicitud': idEstadoSolicitud,
+      'fecha_encuentro': fechaEncuentro?.toIso8601String(),
     };
   }
 }

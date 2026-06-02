@@ -197,7 +197,13 @@ class ApiClient {
         );
       case 404:
         return NotFoundException(
-          mensaje: mensajeBackend ?? 'Recurso no encontrado',
+          mensaje: mensajeBackend ??
+              'Ruta no encontrada. Verifique que el API tenga POST /api/vigilante/consulta',
+        );
+      case 204:
+        return ServerException(
+          mensaje: mensajeBackend ??
+              'El servidor respondió sin contenido (204). Actualice Laravel y reinicie el API.',
         );
       case 422:
         return ValidationException(

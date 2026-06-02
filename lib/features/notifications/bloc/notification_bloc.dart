@@ -336,21 +336,26 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
       MarcarNotificacionLeida event,
       Emitter<NotificationState> emit,
       ) async {
-    // Actualizar local de inmediato para respuesta rápida en UI
+    if (event.idNotificacion.trim().isEmpty) {
+      AppLogger.warning(_modulo, 'Marcar leída: id de notificación vacío');
+      return;
+    }
+
     final index = _notificaciones.indexWhere(
           (n) => n.id == event.idNotificacion,
     );
-    if (index != -1) {
-      _notificaciones[index] =
-          _notificaciones[index].copyWith(leida: true);
-    }
+    if (index == -1) return;
+
+    final anterior = _notificaciones[index];
+    _notificaciones[index] = anterior.copyWith(leida: true);
     _emitirListaActual(emit);
 
-    // Persistir en backend en silencio
     try {
       await _repository.marcarLeida(event.idNotificacion);
     } catch (e) {
       AppLogger.error(_modulo, 'Error al marcar leída en backend: $e');
+      _notificaciones[index] = anterior;
+      _emitirListaActual(emit);
     }
   }
 

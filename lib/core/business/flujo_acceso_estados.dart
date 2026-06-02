@@ -68,20 +68,28 @@ class FlujoAccesoEstados {
     return null;
   }
 
-  /// Llegada al encuentro (solicitante): requiere En Institución.
+  /// Llegada al encuentro (solicitante): requiere entrada al campus registrada.
   static void validarLlegadaEncuentro({
     required int? idEstadoSolicitud,
     String? estadoNombre,
     DateTime? horaLlegadaCampus,
   }) {
+    if (horaLlegadaCampus == null) {
+      throw const ValidationException(
+        mensaje:
+            'No se puede registrar llegada al encuentro sin que el visitante haya ingresado al campus.',
+      );
+    }
+
     final id = resolverIdEstado(
       idEstadoSolicitud: idEstadoSolicitud,
       estadoNombre: estadoNombre,
     );
 
-    final tieneEntrada = id == enInstitucion || horaLlegadaCampus != null;
+    final enInstitucion = id == FlujoAccesoEstados.enInstitucion ||
+        id == FlujoAccesoEstados.autorizada;
 
-    if (!tieneEntrada || id != enInstitucion) {
+    if (!enInstitucion) {
       throw const ValidationException(
         mensaje:
             'No se puede registrar llegada al encuentro sin que el visitante esté En Institución.',

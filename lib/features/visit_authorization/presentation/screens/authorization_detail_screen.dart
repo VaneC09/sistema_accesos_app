@@ -89,7 +89,11 @@ class AuthorizationDetailScreen extends StatelessWidget {
                       _InfoRow(
                         icono: Icons.person_outline_rounded,
                         label: 'Solicitante',
-                        valor: solicitud.nombreAnfitrion,
+                        valor: solicitud.usuarioSolicitante.isNotEmpty &&
+                                solicitud.usuarioSolicitante !=
+                                    solicitud.nombreAnfitrion
+                            ? '${solicitud.nombreAnfitrion}\n(${solicitud.usuarioSolicitante})'
+                            : solicitud.nombreAnfitrion,
                       ),
                       _InfoRow(
                         icono: Icons.location_on_outlined,
@@ -333,21 +337,28 @@ class _InfoRow extends StatelessWidget {
         children: [
           Icon(icono, size: 18, color: AppColors.neutralGrey),
           const SizedBox(width: AppSpacing.sm),
-          Text(
-            '$label: ',
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppColors.steelBlue,
-            ),
-          ),
           Expanded(
-            child: Text(
-              valor,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.onyxGrey,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.steelBlue,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  valor,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.onyxGrey,
+                  ),
+                  softWrap: true,
+                ),
+              ],
             ),
           ),
         ],
