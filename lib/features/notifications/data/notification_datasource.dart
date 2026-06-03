@@ -7,11 +7,11 @@
 // Reviewed by : Pending QA
 // Description : Notifications API data source.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import 'notification_repository.dart';
-import 'notificaciones_pagina.dart';
+import 'notifications_page.dart';
 import 'notification_model.dart';
 
 class NotificationDatasource {
@@ -20,7 +20,7 @@ class NotificationDatasource {
   NotificationDatasource({NotificationRepository? repository})
       : _repository = repository ?? NotificationRepository();
 
-  Future<NotificacionesPagina> obtenerPagina({
+  Future<NotificationsPage> obtenerPagina({
     int pagina = 1,
     int porPagina = 20,
   }) =>

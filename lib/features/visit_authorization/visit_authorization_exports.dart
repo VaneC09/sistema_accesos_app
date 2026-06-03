@@ -16,6 +16,6 @@ export 'data/authorization_model.dart';
 export 'data/authorization_datasource.dart';
 export 'data/authorization_repository.dart';
 export 'presentation/dialogs/confirm_authorization_dialog.dart';
-export 'presentation/screens/autorizaciones_screen.dart';
+export 'presentation/screens/authorizations_screen.dart';
 export 'presentation/screens/authorization_detail_screen.dart';
 export 'presentation/widgets/authorization_card_widget.dart';

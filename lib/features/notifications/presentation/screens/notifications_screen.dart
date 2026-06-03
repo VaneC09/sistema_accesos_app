@@ -19,8 +19,9 @@ import 'package:sistema_accesos_app/core/widgets/error_widget.dart';
 import '../../bloc/notification_bloc.dart';
 import '../../data/notification_model.dart';
 import '../../../auth/presentation/screens/home_screen.dart';
-import '../../../visit_authorization/presentation/screens/autorizaciones_screen.dart';
+import '../../../visit_authorization/presentation/screens/authorizations_screen.dart';
 import '../../../visit_request/presentation/screens/visit_detail_screen.dart';
+import '../../../visit_confirmation/presentation/screens/widgets/extension_dialog.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -243,17 +244,45 @@ class _NotificationsView extends StatelessWidget {
     }
   }
 
-  void _manejarToque(BuildContext context, NotificationModel notificacion) {
-    // 1. Marcar como leída (persiste en backend vía MarcarNotificacionLeida)
+  Future<void> _manejarToque(
+    BuildContext context,
+    NotificationModel notificacion,
+  ) async {
+    if (notificacion.tipo == TipoNotificacion.extensionTiempoVencido) {
+      if (!notificacion.leida) {
+        context.read<NotificationBloc>().add(
+          MarcarNotificacionLeida(idNotificacion: notificacion.id),
+        );
+      }
+      return;
+    }
+
+    if (notificacion.tipo == TipoNotificacion.solicitudExtension ||
+        notificacion.tipo == TipoNotificacion.qrExpiradoTolerancia) {
+      if (notificacion.idSolicitud == null) {
+        _irAlInicio(context);
+        return;
+      }
+      await mostrarDialogoExtension(
+        context: context,
+        notificacion: notificacion,
+        notificationBloc: context.read<NotificationBloc>(),
+      );
+      if (!notificacion.leida && context.mounted) {
+        context.read<NotificationBloc>().add(
+          MarcarNotificacionLeida(idNotificacion: notificacion.id),
+        );
+      }
+      return;
+    }
+
     if (!notificacion.leida) {
       context.read<NotificationBloc>().add(
         MarcarNotificacionLeida(idNotificacion: notificacion.id),
       );
     }
 
-    if (_esNotificacionRegistroVisita(notificacion.tipo) ||
-        notificacion.tipo == TipoNotificacion.solicitudExtension ||
-        notificacion.tipo == TipoNotificacion.qrExpiradoTolerancia) {
+    if (_esNotificacionRegistroVisita(notificacion.tipo)) {
       _irAlInicio(context);
       return;
     }
@@ -281,7 +310,7 @@ class _NotificationsView extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => const AutorizacionesScreen(),
+            builder: (_) => const AuthorizationsScreen(),
           ),
         );
         break;
@@ -295,6 +324,7 @@ class _NotificationsView extends StatelessWidget {
       case TipoNotificacion.cierreInstitucionSinSalida:
       case TipoNotificacion.solicitudExtension:
       case TipoNotificacion.qrExpiradoTolerancia:
+      case TipoNotificacion.extensionTiempoVencido:
         break;
     }
   }
@@ -473,6 +503,8 @@ class _NotificationCard extends StatelessWidget {
         return Icons.more_time_rounded;
       case TipoNotificacion.solicitudExtension:
         return Icons.timer_outlined;
+      case TipoNotificacion.extensionTiempoVencido:
+        return Icons.hourglass_disabled_rounded;
       case TipoNotificacion.nuevaSolicitudPendiente:
         return Icons.notifications_rounded;
       case TipoNotificacion.registroOmitidoSolicitante:
@@ -498,6 +530,7 @@ class _NotificationCard extends StatelessWidget {
         return AppColors.actionRed;
       case TipoNotificacion.qrExpiradoTolerancia:
       case TipoNotificacion.solicitudExtension:
+      case TipoNotificacion.extensionTiempoVencido:
         return AppColors.warningOrange;
       case TipoNotificacion.nuevaSolicitudPendiente:
         return AppColors.primaryCoral;

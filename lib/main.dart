@@ -23,7 +23,7 @@ import 'features/auth/bloc/auth_bloc.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/presentation/screens/home_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
-import 'features/auth/presentation/screens/vigilante_login_screen.dart';
+import 'features/auth/presentation/screens/guard_login_screen.dart';
 import 'features/notifications/bloc/notification_bloc.dart';
 import 'features/notifications/data/notification_model.dart';
 import 'features/notifications/data/notification_service.dart';
@@ -127,7 +127,7 @@ class _AppListenerState extends State<_AppListener> {
     if (nav == null) return;
 
     final destino = state.motivo != null
-        ? const VigilanteLoginScreen()
+        ? const GuardLoginScreen()
         : const LoginScreen();
 
     nav.pushAndRemoveUntil(

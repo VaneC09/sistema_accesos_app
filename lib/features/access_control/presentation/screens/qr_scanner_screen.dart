@@ -19,8 +19,8 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/loading_widget.dart';
 import '../../../auth/bloc/auth_bloc.dart';
-import '../../../auth/business/vigilante_session_context.dart';
-import '../../../auth/presentation/mixins/vigilante_session_mixin.dart';
+import '../../../auth/business/guard_session_context.dart';
+import '../../../auth/presentation/mixins/guard_session_mixin.dart';
 import '../../bloc/access_control_bloc.dart';
 import '../../data/access_repository.dart';
 import '../dialogs/manual_code_dialog.dart';
@@ -48,7 +48,7 @@ class _QrScannerView extends StatefulWidget {
 }
 
 class _QrScannerViewState extends State<_QrScannerView>
-    with VigilanteSessionMixin {
+    with GuardSessionMixin {
   MobileScannerController? _scannerController;
   bool _escaneando = true;
 
@@ -72,7 +72,7 @@ class _QrScannerViewState extends State<_QrScannerView>
   // ── Carga teléfono y área desde almacenamiento seguro ─────────────────────
   Future<void> _cargarDatosVigilante() async {
     try {
-      final datos = await VigilanteSessionContext.requerirDatos();
+      final datos = await GuardSessionContext.requerirDatos();
       if (!mounted) return;
       setState(() {
         _telefono = datos.telefono;
@@ -194,7 +194,7 @@ class _QrScannerViewState extends State<_QrScannerView>
               child: QrResultWidget(
                 resultado: state.resultado,
                 onNuevoEscaneo: _onNuevoEscaneo,
-                onExtenderTiempo: state.resultado.llegaTarde ? () {} : null,
+                onExtenderTiempo: null,
               ),
             );
           }

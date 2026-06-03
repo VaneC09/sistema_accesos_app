@@ -7,19 +7,19 @@
 // Reviewed by : Pending QA
 // Description : QR send/renew validation rules.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
-import '../../../core/business/flujo_acceso_estados.dart';
+import '../../../core/business/access_flow_states.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/constants/app_strings.dart';
-import '../../visit_request/business/qr_envio_visita_rules.dart';
+import '../../visit_request/business/visit_qr_send_rules.dart';
 import '../data/qr_generation_model.dart';
 
 class QrGenerationValidator {
   QrGenerationValidator._();
 
-  // Valida que se pueda reenviar el QR
+  // Validates that QR resend is allowed
   static void validarReenvio(QrGenerationModel qr) {
     if (!qr.puedeReenviar) {
       throw const ValidationException(
@@ -34,22 +34,22 @@ class QrGenerationValidator {
     required String estadoNombre,
     required DateTime fechaVisita,
   }) {
-    if (!QrEnvioVisitaRules.puedeMostrarEnvioQr(
+    if (!VisitQrSendRules.puedeMostrarEnvioQr(
       idEstadoSolicitud: idEstadoSolicitud,
       estado: estadoNombre,
       fechaVisita: fechaVisita,
     )) {
-      final id = FlujoAccesoEstados.resolverIdEstado(
+      final id = AccessFlowStates.resolverIdEstado(
         idEstadoSolicitud: idEstadoSolicitud,
         estadoNombre: estadoNombre,
       );
-      if (QrEnvioVisitaRules.diaEncuentroPasado(fechaVisita)) {
+      if (VisitQrSendRules.diaEncuentroPasado(fechaVisita)) {
         throw const ValidationException(
           mensaje:
               'No se puede enviar el QR: la fecha del encuentro ya pasó.',
         );
       }
-      if (id == FlujoAccesoEstados.finalizada) {
+      if (id == AccessFlowStates.finalizada) {
         throw const ValidationException(
           mensaje: 'La visita ya finalizó; no se puede enviar el QR.',
         );
@@ -62,8 +62,8 @@ class QrGenerationValidator {
 
   @Deprecated('Usar validarEnvioQrSolicitud con estado de la solicitud')
   static void validarEstadoAutorizado(String estado) {
-    if (FlujoAccesoEstados.resolverIdEstado(estadoNombre: estado) !=
-        FlujoAccesoEstados.autorizada) {
+    if (AccessFlowStates.resolverIdEstado(estadoNombre: estado) !=
+        AccessFlowStates.autorizada) {
       throw const ValidationException(
         mensaje: 'La solicitud debe estar autorizada para enviar el QR.',
       );

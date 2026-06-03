@@ -14,7 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../bloc/auth_bloc.dart';
 import '../../presentation/widgets/auth_header_widget.dart';
-import '../../presentation/screens/vigilante_login_screen.dart';
+import '../../presentation/screens/guard_login_screen.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/app_spacing.dart';
@@ -139,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const VigilanteLoginScreen(),
+                        builder: (_) => const GuardLoginScreen(),
                       ),
                     );
                   },

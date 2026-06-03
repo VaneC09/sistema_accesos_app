@@ -17,6 +17,6 @@ export 'data/access_datasource.dart';
 export 'data/access_repository.dart';
 export 'presentation/dialogs/manual_code_dialog.dart';
 export 'presentation/screens/qr_scanner_screen.dart';
-export 'presentation/screens/visitas_hoy_screen.dart';
+export 'presentation/screens/today_visits_screen.dart';
 export 'presentation/widgets/qr_result_widget.dart';
 export 'presentation/widgets/visit_list_item_widget.dart';

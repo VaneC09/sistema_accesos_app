@@ -7,17 +7,17 @@
 // Reviewed by : Pending QA
 // Description : Visit request business validation.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/constants/app_strings.dart';
-import '../../../core/validators/correo_visitante_validator.dart';
+import '../../../core/validators/visitor_email_validator.dart';
 
 class VisitRequestValidator {
   VisitRequestValidator._();
 
-  // Valida nombre del visitante
+  // Validates visitor name
   static void validarNombre(String nombre) {
     if (nombre.trim().length < 2) {
       throw const ValidationException(
@@ -26,15 +26,15 @@ class VisitRequestValidator {
     }
   }
 
-  // Valida correo del visitante (personal, no institucional)
+  // Validates visitor personal email (not institutional)
   static void validarCorreo(String correo) {
-    final mensaje = CorreoVisitanteValidator.validarFormulario(correo);
+    final mensaje = VisitorEmailValidator.validarFormulario(correo);
     if (mensaje != null) {
       throw ValidationException(mensaje: mensaje);
     }
   }
 
-  // Valida que no haya correos duplicados en grupo
+  // Validates no duplicate emails in group
   static void validarCorreosDuplicados(List<String> correos) {
     final unicos = correos.toSet();
     if (unicos.length != correos.length) {
@@ -44,7 +44,7 @@ class VisitRequestValidator {
     }
   }
 
-  // Valida fecha de visita no sea pasada
+  // Validates visit date is not in the past
   static void validarFecha(DateTime fecha) {
     final ahora = DateTime.now();
     final hoy = DateTime(ahora.year, ahora.month, ahora.day);
@@ -58,7 +58,7 @@ class VisitRequestValidator {
   }
 
 
-  // Valida campos completos de solicitud
+  // Validates complete visit request fields
   static void validarSolicitud({
     required String lugarDestino,
     required String motivoVisita,

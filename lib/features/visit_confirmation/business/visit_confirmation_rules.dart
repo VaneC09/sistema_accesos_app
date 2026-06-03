@@ -7,10 +7,10 @@
 // Reviewed by : Pending QA
 // Description : Visit confirmation business rules.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
-import '../../../core/business/flujo_acceso_estados.dart';
+import '../../../core/business/access_flow_states.dart';
 import '../data/confirmation_model.dart';
 
 class VisitConfirmationRules {
@@ -24,11 +24,11 @@ class VisitConfirmationRules {
 
     if (visita.horaLlegadaCampus != null) return true;
 
-    final id = FlujoAccesoEstados.resolverIdEstado(
+    final id = AccessFlowStates.resolverIdEstado(
       idEstadoSolicitud: visita.idEstadoSolicitud,
       estadoNombre: visita.estado,
     );
-    return id == FlujoAccesoEstados.enInstitucion;
+    return id == AccessFlowStates.enInstitucion;
   }
 
   /// Meeting arrival recorded and campus exit not yet confirmed.
@@ -39,18 +39,18 @@ class VisitConfirmationRules {
 
     if (visita.horaLlegadaArea != null) return true;
 
-    final id = FlujoAccesoEstados.resolverIdEstado(
+    final id = AccessFlowStates.resolverIdEstado(
       idEstadoSolicitud: visita.idEstadoSolicitud,
       estadoNombre: visita.estado,
     );
-    return id == FlujoAccesoEstados.enEncuentro;
+    return id == AccessFlowStates.enEncuentro;
   }
 
   static bool visitaEnCurso(ConfirmationModel visita) {
-    final id = FlujoAccesoEstados.resolverIdEstado(
+    final id = AccessFlowStates.resolverIdEstado(
       idEstadoSolicitud: visita.idEstadoSolicitud,
       estadoNombre: visita.estado,
     );
-    return id != null && FlujoAccesoEstados.estadosEnCurso.contains(id);
+    return id != null && AccessFlowStates.estadosEnCurso.contains(id);
   }
 }

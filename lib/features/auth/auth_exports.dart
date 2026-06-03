@@ -18,5 +18,5 @@ export 'data/auth_repository.dart';
 export 'presentation/dialogs/logout_dialog.dart';
 export 'presentation/screens/home_screen.dart';
 export 'presentation/screens/login_screen.dart';
-export 'presentation/screens/vigilante_login_screen.dart';
+export 'presentation/screens/guard_login_screen.dart';
 export 'presentation/widgets/auth_header_widget.dart';

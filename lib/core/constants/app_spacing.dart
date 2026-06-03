@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : Atomic 8pt spacing scale (MPF-OMEGA-05 §7.1).
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 /// Atomic spacing scale (8dp base) per MPF-OMEGA-05 §7.1.

@@ -11,16 +11,13 @@
 // =============================================================================
 
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../data/access_datasource.dart';
-import '../../../../core/catalog/edificios_catalog.dart';
+import '../../../../core/catalog/buildings_catalog.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
-import '../../../../core/business/flujo_acceso_estados.dart';
+import '../../../../core/business/access_flow_states.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/config/app_config.dart';
-
+import '../../../../core/errors/app_exceptions.dart';
 import '../../business/qr_scan_mensajes.dart';
 import '../../data/access_model.dart';
 
@@ -60,106 +57,6 @@ class QrResultWidget extends StatelessWidget {
     } catch (_) {
       return '—';
     }
-  }
-
-  // Determina el motivo de rechazo de forma clara y específica
-  String _motivoLegible() {
-    final motivo = resultado.motivoRechazo?.toLowerCase().trim() ?? '';
-
-    // QR no encontrado en el sistema
-    if (motivo.contains('no encontrado') || motivo.contains('no existe')) {
-      return 'El código QR no existe en el sistema o fue eliminado.';
-    }
-
-    // QR cancelado (por solicitante, autorizador o sistema)
-    if (motivo.contains('cancelado')) {
-      return 'Este QR fue cancelado y ya no es válido para el acceso.';
-    }
-
-    // QR rechazado — la solicitud fue rechazada por el autorizador
-    if (motivo.contains('rechazado') || motivo.contains('no autorizado')) {
-      return 'La solicitud de visita fue rechazada por el autorizador.';
-    }
-
-    // Antes de vigencia — evaluar ANTES que "expirado" (mensaje legacy mezclaba ambos)
-    if (_esAntesDeVigencia(motivo)) {
-      if (motivo.contains('inicia a las')) {
-        return _capitalizarPrimeraLetra(resultado.motivoRechazo ?? '');
-      }
-      final desde = resultado.vigenciaInicio.isNotEmpty
-          ? _formatFechaHora(resultado.vigenciaInicio)
-          : null;
-      if (desde != null) {
-        return 'El acceso aún no está permitido.\nInicia a las $desde hrs.';
-      }
-      return 'El acceso aún no está permitido. Espere el inicio de la ventana de visita.';
-    }
-
-    // QR expirado — después de vigencia_final (tolerancia después)
-    if (_esDespuesDeVigencia(motivo)) {
-      if (motivo.contains('termino a las')) {
-        return _capitalizarPrimeraLetra(resultado.motivoRechazo ?? '');
-      }
-      final hasta = resultado.vigenciaFin.isNotEmpty
-          ? _formatFechaHora(resultado.vigenciaFin)
-          : null;
-      if (hasta != null) {
-        return 'El tiempo de visita ha expirado.\nVigencia hasta: $hasta hrs.';
-      }
-      return 'El tiempo de visita ha expirado.';
-    }
-
-    // QR ya utilizado — la entrada o salida ya fue registrada
-    if (motivo.contains('ya utilizado') ||
-        motivo.contains('ya fue usado') ||
-        motivo.contains('ya registrado')) {
-      return 'Este QR ya fue utilizado y no puede volver a emplearse.';
-    }
-
-    // QR inactivo / desactivado manualmente
-    if (motivo.contains('inactivo') || motivo.contains('desactivado')) {
-      return 'El código QR se encuentra inactivo. Contacte al administrador.';
-    }
-
-    // Solicitud pendiente — aún no ha sido autorizada
-    if (motivo.contains('pendiente') || motivo.contains('sin autorizar')) {
-      return 'La solicitud de visita aún no ha sido autorizada.';
-    }
-
-    // Acceso fuera del horario permitido
-    if (motivo.contains('horario') || motivo.contains('fuera de horario')) {
-      return 'El acceso no está permitido fuera del horario autorizado.';
-    }
-
-    // Fallback — motivo desconocido o genérico
-    return motivo.isNotEmpty ? motivo : 'Acceso no autorizado.';
-  }
-
-  bool _esAntesDeVigencia(String motivo) {
-    return motivo.contains('aun no esta permitido') ||
-        motivo.contains('acceso aun no') ||
-        motivo.contains('aun no es valido') ||
-        motivo.contains('aún no es válido') ||
-        motivo.contains('no ha iniciado') ||
-        motivo.contains('inicia a las');
-  }
-
-  bool _esDespuesDeVigencia(String motivo) {
-    if (motivo.contains('tiempo de visita ha expirado') ||
-        motivo.contains('termino a las')) {
-      return true;
-    }
-    if (_esAntesDeVigencia(motivo)) return false;
-    return motivo.contains('expirado') ||
-        motivo.contains('venció') ||
-        motivo.contains('pasó') ||
-        motivo.contains('vencido');
-  }
-
-  String _capitalizarPrimeraLetra(String texto) {
-    final t = texto.trim();
-    if (t.isEmpty) return texto;
-    return t[0].toUpperCase() + t.substring(1);
   }
 
   @override
@@ -218,7 +115,7 @@ class QrResultWidget extends StatelessWidget {
               resultado.estadosAutocompletados.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
-              FlujoAccesoEstados.mensajeAutocompletado(
+              AccessFlowStates.mensajeAutocompletado(
                 resultado.estadosAutocompletados,
               ),
               textAlign: TextAlign.center,
@@ -288,7 +185,7 @@ class QrResultWidget extends StatelessWidget {
             _seccion(
               icono: Icons.location_on_rounded,
               titulo: 'Lugar de encuentro',
-              contenido: EdificiosCatalog.etiquetaUi(resultado.lugarEncuentro),
+              contenido: BuildingsCatalog.etiquetaUi(resultado.lugarEncuentro),
             ),
           ],
 
@@ -334,7 +231,7 @@ class QrResultWidget extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
-                      _motivoLegible(),
+                      QrScanMensajes.motivoRechazo(resultado),
                       style: const TextStyle(
                         color: AppColors.actionRed,
                         fontSize: 13,
@@ -346,32 +243,30 @@ class QrResultWidget extends StatelessWidget {
               ),
             ),
 
-            // TODO: Boton de extension de tiempo — oculto hasta implementacion completa
-            // if (resultado.idQr > 0 &&
-            //     (resultado.motivoRechazo?.contains('expirado') == true ||
-            //         resultado.motivoRechazo?.contains('pasó') == true)) ...[
-            //   const SizedBox(height: AppSpacing.md),
-            //   SizedBox(
-            //     width: double.infinity,
-            //     child: OutlinedButton.icon(
-            //       onPressed: () => _solicitarExtension(context),
-            //       icon: const Icon(
-            //         Icons.timer_outlined,
-            //         color: AppColors.primaryCoral,
-            //       ),
-            //       label: const Text(
-            //         'Notificar al anfitrion para extender tiempo',
-            //         style: TextStyle(color: AppColors.primaryCoral),
-            //       ),
-            //       style: OutlinedButton.styleFrom(
-            //         side: const BorderSide(color: AppColors.primaryCoral),
-            //         shape: RoundedRectangleBorder(
-            //           borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
-            //         ),
-            //       ),
-            //     ),
-            //   ),
-            // ],
+            if (resultado.idQr > 0 && resultado.llegaTarde) ...[
+              const SizedBox(height: AppSpacing.md),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: onExtenderTiempo ?? () => _solicitarExtension(context),
+                  icon: const Icon(
+                    Icons.timer_outlined,
+                    color: AppColors.primaryCoral,
+                  ),
+                  label: const Text(
+                    AppStrings.botonNotificarExtensionAnfitrion,
+                    style: TextStyle(color: AppColors.primaryCoral),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: AppColors.primaryCoral),
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(AppSpacing.radiusMedium),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
 
           const SizedBox(height: AppSpacing.xl),
@@ -399,23 +294,29 @@ class QrResultWidget extends StatelessWidget {
       final datasource = AccessDatasource();
       await datasource.solicitarExtension(idQr: resultado.idQr);
 
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Notificacion enviada al anfitrion.'),
-            backgroundColor: AppColors.successGreen,
-          ),
-        );
-      }
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(AppStrings.exitoNotificacionExtension),
+          backgroundColor: AppColors.successGreen,
+        ),
+      );
+    } on AppException catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.mensaje),
+          backgroundColor: AppColors.actionRed,
+        ),
+      );
     } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No se pudo enviar la notificacion. Intenta de nuevo.'),
-            backgroundColor: AppColors.actionRed,
-          ),
-        );
-      }
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(AppStrings.errorNotificacionExtension),
+          backgroundColor: AppColors.actionRed,
+        ),
+      );
     }
   }
 

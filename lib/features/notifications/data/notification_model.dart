@@ -7,8 +7,10 @@
 // Reviewed by : Pending QA
 // Description : Notification data models.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
+
+import '../../../core/utils/json_compat.dart';
 
 enum TipoNotificacion {
   solicitudAutorizada,
@@ -21,6 +23,7 @@ enum TipoNotificacion {
   qrExtendido,
   qrExpiradoTolerancia,
   solicitudExtension,
+  extensionTiempoVencido,
   nuevaSolicitudPendiente,
   registroOmitidoSolicitante,
   noRegistroLlegada,
@@ -70,7 +73,7 @@ class NotificationModel {
             '',
       ) ?? DateTime.now(),
       leida:          _toBool(json['leida']),
-      idSolicitud:    _toNullableInt(json['id_solicitud']),
+      idSolicitud: JsonCompat.leerIntNullable(json['id_solicitud']),
       folio:          json['folio']?.toString(),
       nombreVisitante:json['nombre_visitante']?.toString(),
     );
@@ -123,6 +126,9 @@ class NotificationModel {
 
       case 'solicitud_extension':
         return TipoNotificacion.solicitudExtension;
+
+      case 'extension_tiempo_vencido':
+        return TipoNotificacion.extensionTiempoVencido;
 
       case 'registro_omitido_solicitante':
       case 'registro_omitido':
@@ -187,6 +193,9 @@ class NotificationModel {
       case 'solicitud_extension':
         return 'Solicitud de tiempo extra';
 
+      case 'extension_tiempo_vencido':
+        return 'Tiempo de respuesta agotado';
+
       case 'registro_omitido_solicitante':
       case 'registro_omitido':
         return 'Registro pendiente de confirmar';
@@ -204,7 +213,7 @@ class NotificationModel {
     }
   }
 
-  // ── Helpers de icono y color para usar en la UI ───────────────────────────
+  // ── Icon and color helpers for UI ────────────────────────────────────────
 
   /// Representative icon by notification type
   String get iconoNombre {
@@ -229,6 +238,8 @@ class NotificationModel {
         return 'warning_amber';
       case TipoNotificacion.solicitudExtension:
         return 'timer';
+      case TipoNotificacion.extensionTiempoVencido:
+        return 'hourglass_disabled';
       case TipoNotificacion.nuevaSolicitudPendiente:
         return 'notifications';
       case TipoNotificacion.registroOmitidoSolicitante:

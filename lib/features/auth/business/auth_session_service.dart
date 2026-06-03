@@ -7,13 +7,13 @@
 // Reviewed by : Pending QA
 // Description : Security guard session lifecycle.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_logger.dart';
-import 'sesion_estado.dart';
+import 'session_state.dart';
 
 class AuthSessionService {
   static const String _modulo = 'AUTH_SESSION_SERVICE';
@@ -22,7 +22,7 @@ class AuthSessionService {
   AuthSessionService({FlutterSecureStorage? storage})
       : _storage = storage ?? const FlutterSecureStorage();
 
-  // ── Inicio de jornada ─────────────────────────────────────────────────────
+  // ── Shift start ──────────────────────────────────────────────────────────
   /// Called ONCE on login. Sets shift start time.
   Future<void> iniciarJornada() async {
     final ahora = DateTime.now().millisecondsSinceEpoch.toString();
@@ -31,21 +31,21 @@ class AuthSessionService {
     AppLogger.info(_modulo, 'Jornada iniciada: $ahora');
   }
 
-  // ── Registrar actividad ───────────────────────────────────────────────────
+  // ── Record activity ───────────────────────────────────────────────────────
   /// Resets INACTIVITY counter (does not affect shift limit).
   Future<void> registrarActividad() async {
     final ahora = DateTime.now().millisecondsSinceEpoch.toString();
     await _storage.write(key: AppConfig.claveUltimaActividadVigilante, value: ahora);
   }
 
-  // ── Verificar sesión ──────────────────────────────────────────────────────
+  // ── Verify session ───────────────────────────────────────────────────────
   /// Evaluates inactivity first, then shift duration.
-  Future<SesionEstado> esSesionValida() async {
+  Future<SessionState> esSesionValida() async {
     try {
-      // 1. Sin datos → inválida
+      // 1. No data → invalid
       final rawActividad =
           await _storage.read(key: AppConfig.claveUltimaActividadVigilante);
-      if (rawActividad == null) return SesionEstado.invalida;
+      if (rawActividad == null) return SessionState.invalida;
 
       // 2. Inactividad
       final ultimaActividad =
@@ -56,19 +56,19 @@ class AuthSessionService {
       if (minutosInactivo >= AppConfig.minutosInactividad) {
         AppLogger.warning(_modulo,
             'Expirada por inactividad: $minutosInactivo min');
-        return SesionEstado.inactividad;
+        return SessionState.inactividad;
       }
 
       // 3. Jornada laboral
       final rawJornada =
       await _storage.read(key: AppConfig.claveInicioJornada);
       if (rawJornada == null) {
-        // Sin timestamp de jornada (migración) → fijarlo y continuar
+        // No shift timestamp (migration) → set it and continue
         await _storage.write(
           key: AppConfig.claveInicioJornada,
           value: DateTime.now().millisecondsSinceEpoch.toString(),
         );
-        return SesionEstado.valida;
+        return SessionState.valida;
       }
 
       final inicioJornada =
@@ -79,17 +79,17 @@ class AuthSessionService {
       if (horasTranscurridas >= AppConfig.horasJornadaLaboral) {
         AppLogger.warning(_modulo,
             'Expirada por jornada: $horasTranscurridas h');
-        return SesionEstado.jornadaFinalizada;
+        return SessionState.jornadaFinalizada;
       }
 
-      return SesionEstado.valida;
+      return SessionState.valida;
     } catch (e) {
       AppLogger.error(_modulo, 'Error al verificar sesión: $e');
-      return SesionEstado.invalida;
+      return SessionState.invalida;
     }
   }
 
-  // ── Limpiar ───────────────────────────────────────────────────────────────
+  // ── Clear ────────────────────────────────────────────────────────────────
   Future<void> limpiarSesion() async {
     await _storage.delete(key: AppConfig.claveUltimaActividadVigilante);
     await _storage.delete(key: AppConfig.claveInicioJornada);

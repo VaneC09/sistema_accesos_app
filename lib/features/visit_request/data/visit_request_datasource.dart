@@ -7,14 +7,14 @@
 // Reviewed by : Pending QA
 // Description : Visit request API data source.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import '../../../core/connection/api_client.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
 import '../../../core/utils/api_response_helper.dart';
-import 'cancelacion_solicitud_result.dart';
+import 'visit_cancellation_result.dart';
 import 'visit_request_model.dart';
 
 class VisitRequestDatasource {
@@ -72,7 +72,7 @@ class VisitRequestDatasource {
     return VisitRequestModel.fromJson(solicitudJson);
   }
 
-  Future<CancelacionSolicitudResult> cancelarSolicitud(int idSolicitud) async {
+  Future<VisitCancellationResult> cancelarSolicitud(int idSolicitud) async {
     AppLogger.info(_modulo, 'Cancelando solicitud: $idSolicitud');
 
     final respuesta = await _apiClient.post('/solicitudes/$idSolicitud/cancelar');
@@ -114,11 +114,17 @@ class VisitRequestDatasource {
     );
   }
 
-  Future<void> extenderQr(int idSolicitud) async {
-    await _apiClient.post('/solicitudes/$idSolicitud/extender-qr');
+  Future<void> extenderQr(
+    int idSolicitud, {
+    int minutosExtra = 30,
+  }) async {
+    await _apiClient.post(
+      '/solicitudes/$idSolicitud/extender-qr',
+      datos: {'minutos_extra': minutosExtra},
+    );
   }
 
-  CancelacionSolicitudResult _parsearCancelacion(dynamic payload) {
+  VisitCancellationResult _parsearCancelacion(dynamic payload) {
     AppLogger.info(_modulo, 'Respuesta cancelar: $payload');
 
     if (payload is! Map) {
@@ -134,39 +140,96 @@ class VisitRequestDatasource {
       fallback: 'Solicitud cancelada correctamente.',
     );
     final data = map['data'];
+    final dataMap = data is Map
+        ? Map<String, dynamic>.from(data)
+        : null;
 
-    if (data is Map<String, dynamic> && data.containsKey('correos_enviados')) {
-      final enviados = _entero(data['correos_enviados']);
-      final total = _entero(data['visitantes_total']);
+    if (map.containsKey('correos_enviados') && map.containsKey('visitantes_total')) {
+      final enviadosRaiz = _entero(map['correos_enviados']);
+      final totalRaiz = _entero(map['visitantes_total']);
+      AppLogger.info(
+        _modulo,
+        'Correo de cancelación (raíz API): $enviadosRaiz de $totalRaiz visitante(s)',
+      );
+      return VisitCancellationResult(
+        mensajeApi: mensajeApi,
+        correosEnviados: enviadosRaiz,
+        visitantesTotal: totalRaiz,
+      );
+    }
+
+    if (dataMap != null && dataMap.containsKey('correos_enviados')) {
+      final enviados = _entero(dataMap['correos_enviados']);
+      final total = _entero(dataMap['visitantes_total']);
+      if (total == 0) {
+        final calculado = _contarVisitantesConCorreo(dataMap);
+        return VisitCancellationResult(
+          mensajeApi: mensajeApi,
+          correosEnviados: enviados,
+          visitantesTotal: calculado,
+        );
+      }
       AppLogger.info(
         _modulo,
         'Correo de cancelación: $enviados de $total visitante(s)',
       );
-      return CancelacionSolicitudResult(
+      return VisitCancellationResult(
         mensajeApi: mensajeApi,
         correosEnviados: enviados,
         visitantesTotal: total,
       );
     }
 
-    if (data is Map<String, dynamic> && data.containsKey('id_solicitud')) {
-      AppLogger.error(
+    final visitantesTotal = _contarVisitantesConCorreo(dataMap);
+    final correoCancelacion = _boolFlag(map['correo_cancelacion']) ||
+        _boolFlag(dataMap?['correo_cancelacion']);
+
+    if (correoCancelacion) {
+      AppLogger.info(
         _modulo,
-        'API sin correo de cancelación (respuesta antigua). Actualice gestion-accesos.',
+        'Correo de cancelación confirmado por API (como en web)',
       );
-      return CancelacionSolicitudResult(
+      return VisitCancellationResult(
         mensajeApi: mensajeApi,
-        correosEnviados: 0,
-        visitantesTotal: 0,
-        servidorSinConfirmacionCorreo: true,
+        correosEnviados: visitantesTotal > 0 ? visitantesTotal : 1,
+        visitantesTotal: visitantesTotal,
       );
     }
 
-    return CancelacionSolicitudResult(
+    return VisitCancellationResult(
       mensajeApi: mensajeApi,
       correosEnviados: 0,
-      visitantesTotal: 0,
+      visitantesTotal: visitantesTotal,
     );
+  }
+
+  int _contarVisitantesConCorreo(Map<String, dynamic>? data) {
+    if (data == null) return 0;
+
+    final visitantes = data['visitantes'];
+    if (visitantes is List) {
+      var conCorreo = 0;
+      for (final item in visitantes) {
+        if (item is! Map) continue;
+        final map = Map<String, dynamic>.from(item);
+        final correo = map['correo_personal'] ??
+            map['correo'] ??
+            map['email'];
+        if (correo != null && correo.toString().trim().isNotEmpty) {
+          conCorreo++;
+        }
+      }
+      if (conCorreo > 0) return conCorreo;
+    }
+
+    return _entero(data['numero_visitantes']);
+  }
+
+  bool _boolFlag(dynamic value) {
+    if (value is bool) return value;
+    if (value is num) return value != 0;
+    final texto = value?.toString().trim().toLowerCase();
+    return texto == 'true' || texto == '1';
   }
 
   int _entero(dynamic value) {

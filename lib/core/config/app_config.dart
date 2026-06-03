@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : Global application configuration (MPF §6.5).
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 class AppConfig {
@@ -16,7 +16,8 @@ class AppConfig {
   /// false → `baseUrlDev` (emulator: same Laravel as web on :8000).
   /// true  → `baseUrlProd` (ngrok). Must point to YOUR `php artisan serve`
   ///         in gestion-accesos; if local web works but the app does not, the tunnel targets another server.
-  static const bool esProduccion = true;
+  /// true = ngrok. Debe apuntar al mismo `gestion-accesos` que editas en local.
+  static const bool esProduccion = false;
 
   static const String baseUrlDev  = 'http://10.0.2.2:8000/api';
   static const String baseUrlProd = 'https://decade-trapdoor-wafer.ngrok-free.dev/api';
@@ -26,11 +27,11 @@ class AppConfig {
   static const int timeoutRespuestaSegundos = 15;
   static const int maxReintentos            = 2;
 
-  // Sesión general
+  // General session
   static const int minutosInactividad  = 30;
   static const int maxIntentosFallidos = 5;
 
-  // Sesión vigilante
+  // Security guard session
   static const int horasJornadaLaboral = 7;
 
   static const int toleranciaDefaultMinutos = 15;
@@ -55,7 +56,7 @@ class AppConfig {
   static const String claveInicioJornada      = 'vigilante_inicio_jornada';
   static const String claveUltimaActividadVigilante = 'vigilante_ultima_actividad_ts';
 
-  // Claves exclusivas del vigilante (teléfono y área para incluir en peticiones)
+  // Security guard-only keys (phone and area for API payloads)
   static const String claveTelefonoVigilante  = 'vigilante_telefono';
   static const String claveAreaVigilante      = 'vigilante_area';
 }

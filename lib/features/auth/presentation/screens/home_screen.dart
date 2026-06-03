@@ -15,25 +15,26 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../bloc/auth_bloc.dart';
 import '../../presentation/dialogs/logout_dialog.dart';
-import '../../presentation/mixins/vigilante_session_mixin.dart';
+import '../../presentation/mixins/guard_session_mixin.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/loading_widget.dart';
-import '../../../../core/widgets/nueva_solicitud_wrapper.dart';
-import '../../../visit_request/presentation/screens/mis_solicitudes_screen.dart';
-import '../../../visit_request/presentation/screens/consulta_screen.dart';
-import '../../../visit_request/presentation/widgets/visita_actual_card.dart';
-import '../../../visit_authorization/presentation/screens/autorizaciones_screen.dart';
+import '../../../../core/widgets/new_visit_request_wrapper.dart';
+import '../../../visit_request/presentation/screens/my_visit_requests_screen.dart';
+import '../../../visit_request/presentation/screens/walk_in_consultation_screen.dart';
+import '../../../visit_request/presentation/widgets/current_visit_card.dart';
+import '../../../visit_authorization/presentation/screens/authorizations_screen.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../access_control/bloc/access_control_bloc.dart';
 import '../../../access_control/data/access_repository.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../access_control/presentation/dialogs/manual_code_dialog.dart';
 import '../../../access_control/presentation/screens/qr_scanner_screen.dart';
-import '../../../access_control/presentation/screens/visitas_hoy_screen.dart';
+import '../../../access_control/presentation/screens/today_visits_screen.dart';
 import '../../../access_control/presentation/widgets/qr_result_widget.dart';
 import '../../../notifications/presentation/widgets/notification_app_bar_action.dart';
+import '../../../notifications/presentation/widgets/extension_notification_listener.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -42,7 +43,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
+class _HomeScreenState extends State<HomeScreen> with GuardSessionMixin {
   bool _verificacionSolicitada = false;
 
   @override
@@ -130,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
   }
 
   Widget _buildHome(BuildContext context, AuthAuthenticated state) {
-    return Scaffold(
+    final scaffold = Scaffold(
       backgroundColor: AppColors.baseSurface,
       appBar: AppBar(
         backgroundColor: AppColors.primaryCoral,
@@ -192,7 +193,7 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
               ),
               if (_muestraVisitasHoySolicitante(state.roles)) ...[
                 const SizedBox(height: AppSpacing.md),
-                const VisitaActualCard(
+                const CurrentVisitCard(
                   modoHome: true,
                   mostrarMensajeSiVacia: false,
                 ),
@@ -201,6 +202,11 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
           ),
         ),
     );
+
+    if (_muestraNotificacionesEnAppBar(state.roles)) {
+      return ExtensionNotificationListener(child: scaffold);
+    }
+    return scaffold;
   }
 
   /// Today visits widget only for requester (not guard home).
@@ -276,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
             registrarActividad(context);
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const VisitasHoyScreen()),
+              MaterialPageRoute(builder: (_) => const TodayVisitsScreen()),
             );
           },
         ),
@@ -311,7 +317,7 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
             registrarActividad(context);
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const ConsultaScreen()),
+              MaterialPageRoute(builder: (_) => const WalkInConsultationScreen()),
             );
           },
         ),
@@ -328,7 +334,7 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
           color: AppColors.primaryCoral,
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => NuevaSolicitudWrapper()),
+            MaterialPageRoute(builder: (_) => NewVisitRequestWrapper()),
           ),
         ),
         _MenuCard(
@@ -337,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
           color: AppColors.headingDark,
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => const MisSolicitudesScreen()),
+            MaterialPageRoute(builder: (_) => const MyVisitRequestsScreen()),
           ),
         ),
       ]);
@@ -351,7 +357,7 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
           color: AppColors.successGreen,
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => const AutorizacionesScreen()),
+            MaterialPageRoute(builder: (_) => const AuthorizationsScreen()),
           ),
         ),
       ]);
@@ -365,7 +371,7 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
           color: AppColors.primaryCoral,
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => NuevaSolicitudWrapper()),
+            MaterialPageRoute(builder: (_) => NewVisitRequestWrapper()),
           ),
         ),
         _MenuCard(
@@ -374,7 +380,7 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
           color: AppColors.headingDark,
           onTap: () => Navigator.push(
             context,
-            MaterialPageRoute(builder: (_) => const MisSolicitudesScreen()),
+            MaterialPageRoute(builder: (_) => const MyVisitRequestsScreen()),
           ),
         ),
       ];
@@ -405,7 +411,7 @@ class _RegistroManualScreen extends StatefulWidget {
 }
 
 class _RegistroManualScreenState extends State<_RegistroManualScreen>
-    with VigilanteSessionMixin {
+    with GuardSessionMixin {
   final _storage = const FlutterSecureStorage();
   String? _errorDatosVigilante;
 

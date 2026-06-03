@@ -12,7 +12,7 @@
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import '../business/solicitud_pre_registro_service.dart';
+import '../business/visit_pre_registration_service.dart';
 import '../business/visit_request_validator.dart';
 import '../data/visit_request_model.dart';
 import '../data/visit_request_repository.dart';
@@ -159,11 +159,11 @@ class VisitRequestBloc extends Bloc<VisitRequestEvent, VisitRequestState> {
         tipoVisita: event.solicitud.tipoVisita,
       );
 
-      final preRegistro = await SolicitudPreRegistroService.revisarAntesDeEnviar(
+      final preRegistro = await VisitPreRegistrationService.revisarAntesDeEnviar(
         visitantes: event.solicitud.visitantes,
         esGrupal: event.solicitud.esGrupal,
       );
-      SolicitudPreRegistroService.lanzarSiBloqueado(preRegistro);
+      VisitPreRegistrationService.lanzarSiBloqueado(preRegistro);
 
       final resultado = await _repository.crearSolicitud(event.solicitud);
       final folio = resultado.folio ?? 'VIS-${DateTime.now().millisecondsSinceEpoch.toString().substring(5, 13)}';

@@ -10,7 +10,7 @@
 //   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
-export 'business/flujo_acceso_estados.dart';
+export 'business/access_flow_states.dart';
 export 'data/base_repository.dart';
 export 'l10n/l10n_extension.dart';
 export 'l10n/l10n_fallback.dart';
@@ -30,7 +30,7 @@ export 'theme/app_typography.dart';
 export 'theme/app_semantic_colors.dart';
 export 'utils/api_response_helper.dart';
 export 'utils/json_compat.dart';
-export 'validators/correo_visitante_validator.dart';
+export 'validators/visitor_email_validator.dart';
 export 'widgets/app_detail_row_widget.dart';
 export 'widgets/app_feedback.dart';
 export 'widgets/app_form_layout_widget.dart';

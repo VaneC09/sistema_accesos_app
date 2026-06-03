@@ -7,10 +7,10 @@
 // Reviewed by : Pending QA
 // Description : Access scan data models.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
-import '../../../core/business/flujo_acceso_estados.dart';
+import '../../../core/business/access_flow_states.dart';
 
 class QrScanResultModel {
   final int idQr;
@@ -28,6 +28,9 @@ class QrScanResultModel {
   final String? mensajeRegistro;
   final bool accesoConcedido;
   final String? motivoRechazo;
+  /// Rejection code from API (`codigo_rechazo`), aligned with AccesoQrEscaneoService.
+  final String? codigoRechazo;
+  final bool puedeSolicitarExtension;
   final String nombreSolicitante;
   final String departamentoSolicitante;
   final int idEstadoSolicitud;
@@ -60,6 +63,8 @@ class QrScanResultModel {
     this.estadoSolicitud = '',
     this.estadosAutocompletados = const [],
     this.motivoRechazo,
+    this.codigoRechazo,
+    this.puedeSolicitarExtension = false,
     this.tipoAcceso = 'normal',
     this.eventoTipo,
     this.eventoResponsable,
@@ -71,7 +76,8 @@ class QrScanResultModel {
   bool get esEvento => tipoAcceso == 'evento';
   bool get esConsulta => tipoAcceso == 'consulta';
 
-  bool get llegaTarde => false;
+  bool get llegaTarde =>
+      codigoRechazo == QrCodigoRechazo.despuesVentana || puedeSolicitarExtension;
 
   bool get tieneEntradaInstitucional =>
       accionDisponible == 'salida' || idEstadoSolicitud >= 5;
@@ -102,6 +108,8 @@ class QrScanResultModel {
       accesoConcedido: accesoConcedido ?? this.accesoConcedido,
       motivoRechazo:
           clearMotivoRechazo ? null : (motivoRechazo ?? this.motivoRechazo),
+      codigoRechazo: codigoRechazo ?? this.codigoRechazo,
+      puedeSolicitarExtension: this.puedeSolicitarExtension,
       nombreSolicitante: nombreSolicitante,
       departamentoSolicitante: departamentoSolicitante,
       idEstadoSolicitud: idEstadoSolicitud ?? this.idEstadoSolicitud,
@@ -149,6 +157,9 @@ class QrScanResultModel {
       mensajeRegistro:        json['mensaje_registro']?.toString(),
       accesoConcedido:        json['acceso_concedido']      as bool?   ?? false,
       motivoRechazo:          json['motivo_rechazo']        as String?,
+      codigoRechazo:          json['codigo_rechazo']?.toString(),
+      puedeSolicitarExtension:
+          json['puede_solicitar_extension'] as bool? ?? false,
       nombreSolicitante:      solicitante['nombre']         as String? ?? '',
       departamentoSolicitante:solicitante['departamento']   as String? ?? '',
       idEstadoSolicitud:      (json['id_estado_solicitud'] as num?)?.toInt() ?? 0,
@@ -161,7 +172,20 @@ class QrScanResultModel {
   }
 }
 
-// 2. MODELO: VISITA DEL DÍA
+/// API rejection codes for QR scan (AccesoQrEscaneoService).
+abstract final class QrCodigoRechazo {
+  static const qrNoEncontrado = 'QR_NO_ENCONTRADO';
+  static const qrCancelado = 'QR_CANCELADO';
+  static const exclusionLista = 'EXCLUSION_LISTA';
+  static const antesVentana = 'ANTES_VENTANA';
+  static const despuesVentana = 'DESPUES_VENTANA';
+  static const solicitudPendiente = 'SOLICITUD_PENDIENTE';
+  static const solicitudRechazada = 'SOLICITUD_RECHAZADA';
+  static const solicitudCancelada = 'SOLICITUD_CANCELADA';
+  static const solicitudNoAutorizada = 'SOLICITUD_NO_AUTORIZADA';
+}
+
+// 2. MODEL: TODAY VISIT
 class VisitaHoyModel {
   final String folio;
   final String nombreVisitante;
@@ -184,12 +208,12 @@ class VisitaHoyModel {
     required this.tipoVisita,
     required this.horaVisita,
     required this.estado,
-    this.idEstadoSolicitud = FlujoAccesoEstados.autorizada,
+    this.idEstadoSolicitud = AccessFlowStates.autorizada,
     required this.entradaRegistrada,
     required this.salidaRegistrada,
   });
 
-  String get estadoEtiqueta => FlujoAccesoEstados.etiquetaVisitaHoy(
+  String get estadoEtiqueta => AccessFlowStates.etiquetaVisitaHoy(
         idEstadoSolicitud: idEstadoSolicitud,
         estadoNombre: estado,
       );
@@ -205,11 +229,11 @@ class VisitaHoyModel {
         : 'Sin nombre';
 
     final idEstado = (json['id_estado_solicitud'] as num?)?.toInt() ??
-        FlujoAccesoEstados.resolverIdEstado(
+        AccessFlowStates.resolverIdEstado(
           estadoNombre: json['estado_nombre']?.toString() ??
               json['estado']?.toString(),
         ) ??
-        FlujoAccesoEstados.autorizada;
+        AccessFlowStates.autorizada;
 
     final estadoNombre = (json['estado_nombre'] ?? json['estado'])?.toString() ??
         '';
@@ -218,21 +242,21 @@ class VisitaHoyModel {
     final salidaApi = json['salida_registrada'] as bool?;
 
     var entradaRegistrada = entradaApi ??
-        idEstado >= FlujoAccesoEstados.enInstitucion;
+        idEstado >= AccessFlowStates.enInstitucion;
 
     var salidaRegistrada = salidaApi ??
-        idEstado == FlujoAccesoEstados.finalizada;
+        idEstado == AccessFlowStates.finalizada;
 
     var idEstadoMostrar = idEstado;
     var estadoMostrar = estadoNombre;
 
     if (salidaRegistrada) {
-      idEstadoMostrar = FlujoAccesoEstados.finalizada;
-      estadoMostrar = FlujoAccesoEstados.nombreFinalizada;
+      idEstadoMostrar = AccessFlowStates.finalizada;
+      estadoMostrar = AccessFlowStates.nombreFinalizada;
     } else if (entradaRegistrada &&
-        idEstadoMostrar < FlujoAccesoEstados.enInstitucion) {
-      idEstadoMostrar = FlujoAccesoEstados.enInstitucion;
-      estadoMostrar = FlujoAccesoEstados.nombreEnInstitucion;
+        idEstadoMostrar < AccessFlowStates.enInstitucion) {
+      idEstadoMostrar = AccessFlowStates.enInstitucion;
+      estadoMostrar = AccessFlowStates.nombreEnInstitucion;
     }
 
     final solicitante = json['solicitante'] as Map<String, dynamic>? ?? {};
@@ -273,7 +297,7 @@ class VisitaHoyModel {
   }
 }
 
-// 3. MODELO: REGISTRO MANUAL
+// 3. MODEL: MANUAL ENTRY
 class RegistroManualModel {
   final String codigoNumerico;
   final String telefono;

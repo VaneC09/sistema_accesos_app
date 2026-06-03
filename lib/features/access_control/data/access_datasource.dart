@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : Access control API data source.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import '../../../core/connection/api_client.dart';
@@ -43,7 +43,7 @@ class AccessDatasource {
     return {
       'telefono': tel,
       'area': caseta,
-      // Mapeo explícito a columnas NOT NULL del backend
+      // Explicit mapping to backend NOT NULL columns
       'telefono_vigilante_entrada': tel,
       'caseta_entrada': caseta,
     };
@@ -196,10 +196,19 @@ class AccessDatasource {
 
   /// Notifies host that visitor arrived outside scheduled time.
   Future<void> solicitarExtension({required int idQr}) async {
+    if (idQr <= 0) {
+      throw const ValidationException(
+        mensaje: 'Codigo QR invalido para solicitar extension.',
+      );
+    }
     AppLogger.info(_modulo, 'Solicitando extensión de tiempo — id_qr: $idQr');
-    await _apiClient.post(
+    final respuesta = await _apiClient.post(
       '/vigilante/solicitar-extension',
       datos: {'id_qr': idQr},
+    );
+    ApiResponseHelper.extraerMensaje(
+      respuesta.data,
+      fallback: 'Notificacion enviada al anfitrion.',
     );
   }
 }

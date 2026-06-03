@@ -18,8 +18,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../business/auth_validator.dart';
 import '../business/auth_session_service.dart';
-import '../business/sesion_estado.dart';
-import '../business/vigilante_session_context.dart';
+import '../business/session_state.dart';
+import '../business/guard_session_context.dart';
 import '../data/auth_repository.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
@@ -125,7 +125,7 @@ class AuthError extends AuthState {
 }
 
 class AuthUnauthenticated extends AuthState {
-  final SesionEstado? motivo;
+  final SessionState? motivo;
 
   const AuthUnauthenticated({
     this.motivo,
@@ -348,7 +348,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         }
 
         if (modelo.telefono.trim().length == 10 && modelo.area.trim().isNotEmpty) {
-          await VigilanteSessionContext.sincronizarAlmacenamiento(
+          await GuardSessionContext.sincronizarAlmacenamiento(
             telefono: modelo.telefono.trim(),
             area: modelo.area.trim(),
           );

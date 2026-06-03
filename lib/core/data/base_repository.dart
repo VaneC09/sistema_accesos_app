@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : Base repository with error mapping.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import '../errors/app_exceptions.dart';
@@ -15,8 +15,8 @@ import '../errors/app_logger.dart';
 
 /// Runs a datasource operation and maps failures to [AppException].
 ///
-/// Data: propaga [AppException] del cliente HTTP.
-/// Repository: convierte errores no clasificados en [ServerException].
+/// Data layer: propagates [AppException] from HTTP client.
+/// Repository: maps unclassified errors to [ServerException].
 abstract class BaseRepository {
   const BaseRepository();
 

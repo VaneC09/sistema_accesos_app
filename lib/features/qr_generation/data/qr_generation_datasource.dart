@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : QR generation API data source.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import '../../../core/connection/api_client.dart';
@@ -22,7 +22,7 @@ class QrGenerationDatasource {
   QrGenerationDatasource({ApiClient? apiClient})
       : _apiClient = apiClient ?? ApiClient.instancia;
 
-  // Obtener QR de una solicitud autorizada
+  // Fetch QR for an authorized request
   Future<List<QrGenerationModel>> obtenerQrSolicitud(
       int idSolicitud,
       ) async {
@@ -38,14 +38,14 @@ class QrGenerationDatasource {
         .toList();
   }
 
-  // Enviar QR por correo
+  // Send QR by email
   Future<void> enviarQr(int idSolicitud) async {
     AppLogger.info(_modulo, 'Enviando QR: $idSolicitud');
     await _apiClient.post('/solicitudes/$idSolicitud/enviar-qr');
     AppLogger.info(_modulo, 'QR enviado: $idSolicitud');
   }
 
-  // Reenviar QR
+  // Resend QR
   Future<void> reenviarQr(int idSolicitud) async {
     AppLogger.info(_modulo, 'Reenviando QR: $idSolicitud');
     await _apiClient.post('/solicitudes/$idSolicitud/reenviar-qr');

@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : QR validation for access control.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import '../../../core/errors/app_exceptions.dart';

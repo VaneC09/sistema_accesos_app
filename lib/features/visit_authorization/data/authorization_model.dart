@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : Authorization data models.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import '../../../core/utils/api_response_helper.dart';
@@ -137,7 +137,7 @@ class AuthorizationModel {
     final tipoNombre = tipoJson['nombre']?.toString().trim();
     final tipoDescripcion = tipoJson['descripcion']?.toString().trim();
 
-    // En la app móvil antes se usaba Individual/Grupal como tipo,
+    // Mobile app previously used Individual/Group as type;
     // pero en Laravel los tipos reales son Proveedor, Institucional / Negocios y Personal.
     if (tipoPlano != null &&
         tipoPlano.isNotEmpty &&
@@ -201,8 +201,8 @@ class AuthorizationModel {
       return 'Autorizada';
     }
 
-    // Si en Laravel no existe "Rechazada" y manejan ese caso como "Cancelada",
-    // Flutter también lo muestra como Cancelada.
+    // If Laravel has no "Rechazada" and treats it as "Cancelada",
+    // Flutter also displays it as Cancelada.
     if (estadoLower == 'rechazada' ||
         estadoLower == 'rechazado' ||
         estadoLower == 'cancelada' ||

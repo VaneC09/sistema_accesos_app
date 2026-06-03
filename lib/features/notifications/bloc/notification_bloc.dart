@@ -15,6 +15,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../data/notification_model.dart';
 import '../data/notification_repository.dart';
+import '../../../core/constants/app_strings.dart';
+import '../../../core/constants/extension_minutes.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
 
@@ -85,7 +87,19 @@ class EliminarTodasNotificaciones extends NotificationEvent {}
 /// Host authorizes QR extension for request [idSolicitud].
 class AutorizarExtensionQr extends NotificationEvent {
   final int idSolicitud;
-  const AutorizarExtensionQr({required this.idSolicitud});
+  final int minutosExtra;
+  const AutorizarExtensionQr({
+    required this.idSolicitud,
+    this.minutosExtra = kMinutosExtensionDefecto,
+  });
+  @override
+  List<Object?> get props => [idSolicitud, minutosExtra];
+}
+
+/// Host denies QR extension requested by guard.
+class DenegarExtensionQr extends NotificationEvent {
+  final int idSolicitud;
+  const DenegarExtensionQr({required this.idSolicitud});
   @override
   List<Object?> get props => [idSolicitud];
 }
@@ -153,13 +167,18 @@ class NuevaNotificacionRecibida extends NotificationState {
   List<Object?> get props => [notificacion, todasLasNotificaciones, noLeidas];
 }
 
-/// Result of [AutorizarExtensionQr].
+/// Result of [AutorizarExtensionQr] or [DenegarExtensionQr].
 class ExtensionQrResultado extends NotificationState {
   final bool exito;
   final String mensaje;
   const ExtensionQrResultado({required this.exito, required this.mensaje});
   @override
   List<Object?> get props => [exito, mensaje];
+}
+
+/// Emitted while authorize/deny extension API call is in flight.
+class ExtensionQrProcesando extends NotificationState {
+  const ExtensionQrProcesando();
 }
 
 // ── Bloc ──────────────────────────────────────────────────────────────────────
@@ -195,6 +214,7 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     on<EliminarNotificacion>(_onEliminarNotificacion);
     on<EliminarTodasNotificaciones>(_onEliminarTodas);
     on<AutorizarExtensionQr>(_onAutorizarExtension);
+    on<DenegarExtensionQr>(_onDenegarExtension);
   }
 
   // =========================================================================
@@ -399,23 +419,56 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
       AutorizarExtensionQr event,
       Emitter<NotificationState> emit,
       ) async {
+    emit(const ExtensionQrProcesando());
     try {
-      await _repository.extenderQr(event.idSolicitud);
+      await _repository.extenderQr(
+        event.idSolicitud,
+        minutosExtra: event.minutosExtra,
+      );
       AppLogger.info(
           _modulo, 'QR extendido — id_solicitud: ${event.idSolicitud}');
-      emit(const ExtensionQrResultado(
+      emit(ExtensionQrResultado(
         exito: true,
-        mensaje: 'Tiempo extendido. El vigilante ya puede registrar el ingreso.',
+        mensaje:
+            'Tiempo extendido ${_minutosLabel(event.minutosExtra)}. '
+            'El vigilante ya puede registrar el ingreso. '
+            'El visitante recibirá un correo.',
       ));
     } catch (e) {
       AppLogger.error(_modulo, 'Error al extender QR: $e');
       emit(const ExtensionQrResultado(
         exito: false,
-        mensaje: 'No fue posible extender el tiempo. Intenta nuevamente.',
+        mensaje: AppStrings.errorExtensionAnfitrion,
       ));
     }
     _emitirListaActual(emit);
   }
+
+  Future<void> _onDenegarExtension(
+      DenegarExtensionQr event,
+      Emitter<NotificationState> emit,
+      ) async {
+    emit(const ExtensionQrProcesando());
+    try {
+      await _repository.rechazarExtension(event.idSolicitud);
+      AppLogger.info(
+          _modulo, 'Extension denegada — id_solicitud: ${event.idSolicitud}');
+      emit(const ExtensionQrResultado(
+        exito: true,
+        mensaje: AppStrings.exitoRechazoExtension,
+      ));
+    } catch (e) {
+      AppLogger.error(_modulo, 'Error al rechazar extension: $e');
+      emit(const ExtensionQrResultado(
+        exito: false,
+        mensaje: AppStrings.errorRechazoExtension,
+      ));
+    }
+    _emitirListaActual(emit);
+  }
+
+  static String _minutosLabel(int minutos) =>
+      minutos == 1 ? '1 minuto' : '$minutos minutos';
 
   // =========================================================================
   // Helpers privados

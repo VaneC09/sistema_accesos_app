@@ -11,7 +11,7 @@
 // =============================================================================
 
 import 'package:flutter/material.dart';
-import '../../../../core/catalog/edificios_catalog.dart';
+import '../../../../core/catalog/buildings_catalog.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
@@ -26,9 +26,9 @@ import '../../../../core/widgets/primary_button_widget.dart';
 import '../../../qr_generation/business/qr_generation_validator.dart';
 import '../../../qr_generation/data/qr_generation_model.dart';
 import '../../../qr_generation/data/qr_generation_repository.dart';
-import '../../business/cancelacion_visita_rules.dart';
+import '../../business/visit_cancellation_rules.dart';
 import '../../business/qr_envio_tracker.dart';
-import '../../business/qr_envio_visita_rules.dart';
+import '../../business/visit_qr_send_rules.dart';
 import '../../data/visit_request_model.dart';
 import '../../data/visit_request_repository.dart';
 import '../dialogs/cancel_visit_dialog.dart';
@@ -60,7 +60,7 @@ class _DetalleSolicitudData {
   int get maxEnviosQr =>
       (qr?.maxReenvios ?? AppConfig.maxReenviosQr) + 1;
 
-  bool get puedeMostrarEnvioQr => QrEnvioVisitaRules.puedeMostrarEnvioQr(
+  bool get puedeMostrarEnvioQr => VisitQrSendRules.puedeMostrarEnvioQr(
         idEstadoSolicitud: solicitud.idEstadoSolicitud,
         estado: solicitud.estado,
         fechaVisita: solicitud.fechaVisita,
@@ -70,23 +70,23 @@ class _DetalleSolicitudData {
       puedeMostrarEnvioQr && QrEnvioTracker.puedeEnviar(contadorEnvios);
 
   bool get mostrarAccionGestion =>
-      CancelacionVisitaRules.mostrarAccionGestion(solicitud: solicitud);
+      VisitCancellationRules.mostrarAccionGestion(solicitud: solicitud);
 
   bool get esEliminar =>
-      CancelacionVisitaRules.esEliminar(solicitud: solicitud);
+      VisitCancellationRules.esEliminar(solicitud: solicitud);
 
   bool get esCancelar =>
-      CancelacionVisitaRules.esCancelar(solicitud: solicitud);
+      VisitCancellationRules.esCancelar(solicitud: solicitud);
 
   bool get accionHabilitada => esEliminar
-      ? CancelacionVisitaRules.puedeEliminar(solicitud: solicitud)
-      : CancelacionVisitaRules.puedeCancelar(solicitud: solicitud);
+      ? VisitCancellationRules.puedeEliminar(solicitud: solicitud)
+      : VisitCancellationRules.puedeCancelar(solicitud: solicitud);
 
   String? get avisoVisitaNoRealizada =>
-      CancelacionVisitaRules.mensajeVisitaNoRealizada(solicitud: solicitud);
+      VisitCancellationRules.mensajeVisitaNoRealizada(solicitud: solicitud);
 
   String? get avisoGestion =>
-      CancelacionVisitaRules.mensajeNoDisponible(solicitud: solicitud);
+      VisitCancellationRules.mensajeNoDisponible(solicitud: solicitud);
 }
 
 class _VisitDetailScreenState extends State<VisitDetailScreen> {
@@ -108,7 +108,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     final solicitud = await _repository.obtenerDetalle(widget.idSolicitud);
     QrGenerationModel? qr;
 
-    if (QrEnvioVisitaRules.puedeMostrarEnvioQr(
+    if (VisitQrSendRules.puedeMostrarEnvioQr(
       idEstadoSolicitud: solicitud.idEstadoSolicitud,
       estado: solicitud.estado,
       fechaVisita: solicitud.fechaVisita,
@@ -147,7 +147,13 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
 
     final confirmar = esEliminar
         ? await _confirmarEliminar(enviaCorreo: detalle.solicitud.visitaNoRealizada == true)
-        : await CancelVisitDialog.mostrar(context);
+        : await CancelVisitDialog.mostrar(
+            context,
+            qrYaEnviado: VisitCancellationRules.qrEnviado(
+              solicitud: detalle.solicitud,
+            ) ||
+                detalle.contadorEnvios > 0,
+          );
     if (confirmar != true || !mounted) return;
 
     setState(() => _gestionandoSolicitud = true);
@@ -163,9 +169,8 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         final mensaje = resultado.mensajeParaUsuario;
         final color = resultado.esExitoConCorreo
             ? AppColors.successGreen
-            : (resultado.servidorSinConfirmacionCorreo ||
-                    (resultado.visitantesTotal > 0 &&
-                        !resultado.correoCancelacionEnviado))
+            : (resultado.visitantesTotal > 0 &&
+                    !resultado.correoCancelacionEnviado)
                 ? AppColors.warningOrange
                 : AppColors.successGreen;
         if (color == AppColors.actionRed) {
@@ -354,7 +359,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                       AppDetailRowWidget(
                         icono: Icons.location_on_outlined,
                         titulo: 'Lugar de encuentro',
-                        valor: EdificiosCatalog.etiquetaUi(solicitud.lugarDestino),
+                        valor: BuildingsCatalog.etiquetaUi(solicitud.lugarDestino),
                         maxLinesValor: 3,
                       ),
                       AppDetailRowWidget(
@@ -459,9 +464,37 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                     ),
                   ],
 
+                  if (solicitud.estado.toLowerCase() == 'pendiente') ...[
+                    const SizedBox(height: AppSpacing.md),
+                    _AvisoPendiente(),
+                  ],
+
+                  if (solicitud.estado.toLowerCase() == 'rechazada') ...[
+                    const SizedBox(height: AppSpacing.md),
+                    _AvisoRechazada(),
+                  ],
+
+                  if (solicitud.estado.toLowerCase() == 'cancelada') ...[
+                    const SizedBox(height: AppSpacing.md),
+                    _AvisoCancelada(),
+                  ],
+
                   if (detalle.mostrarAccionGestion &&
                       (detalle.esCancelar || detalle.esEliminar)) ...[
                     const SizedBox(height: AppSpacing.md),
+                    if (detalle.esCancelar &&
+                        (detalle.contadorEnvios > 0 ||
+                            detalle.solicitud.reenviosQr > 0))
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: AppSpacing.sm),
+                        child: _AvisoInformativo(
+                          icono: Icons.mail_outline_rounded,
+                          color: AppColors.steelBlue,
+                          mensaje:
+                              'Si cancela, se enviará un correo de cancelación al visitante '
+                              '(además del QR ya enviado), como en la web.',
+                        ),
+                      ),
                     _SeccionGestionSolicitud(
                       procesando: _gestionandoSolicitud,
                       esEliminar: detalle.esEliminar,
@@ -470,15 +503,6 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                       onAccion: () => _gestionarSolicitud(detalle),
                     ),
                   ],
-
-                  if (solicitud.estado.toLowerCase() == 'pendiente')
-                    _AvisoPendiente(),
-
-                  if (solicitud.estado.toLowerCase() == 'rechazada')
-                    _AvisoRechazada(),
-
-                  if (solicitud.estado.toLowerCase() == 'cancelada')
-                    _AvisoCancelada(),
 
                   const SizedBox(height: AppSpacing.paddingFinalFormulario),
                 ],

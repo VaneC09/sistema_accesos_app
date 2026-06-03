@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : Centralized UI strings (MPF §6.4).
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 class AppStrings {
@@ -28,7 +28,7 @@ class AppStrings {
   static const String campoArea = 'Área asignada';
   static const String botonRegistrarAcceso = 'Registrar acceso';
 
-  // ── Errores de auth ───────────────────────────────────────────────────────
+  // ── Auth errors ───────────────────────────────────────────────────────────
   static const String errorCamposVacios =
       'Debe ingresar usuario y contraseña institucional';
   static const String errorCredencialesInvalidas =
@@ -43,7 +43,7 @@ class AppStrings {
   static const String errorCamposVigilante =
       'Debe ingresar número de teléfono y área asignada';
 
-  // ── Sesión ────────────────────────────────────────────────────────────────
+  // ── Session ──────────────────────────────────────────────────────────────
   static const String preguntaCerrarSesion = '¿Desea cerrar su sesión?';
   static const String botonCerrarSesion = 'Cerrar sesión';
   static const String botonCancelar = 'Cancelar';
@@ -60,7 +60,7 @@ class AppStrings {
   static const String menuVisitasHoy = 'Visitas de hoy';
   static const String menuRegistroManual = 'Registro manual';
 
-  // ── Solicitudes ───────────────────────────────────────────────────────────
+  // ── Visit requests ────────────────────────────────────────────────────────
   static const String tituloNuevaSolicitud = 'Nueva solicitud';
   static const String labelTipoVisita = 'Tipo de visita';
   static const String labelVisitaGrupal = 'Visita grupal';
@@ -89,7 +89,7 @@ class AppStrings {
   static const String botonEnviarSolicitud = 'Enviar solicitud';
   static const String botonAgregarVisitante = 'Agregar visitante';
 
-  // ── Errores de solicitud ──────────────────────────────────────────────────
+  // ── Visit request errors ─────────────────────────────────────────────────
   static const String errorCamposIncompletos =
       'Complete todos los datos requeridos';
   static const String errorNombreMinimo =
@@ -105,18 +105,18 @@ class AppStrings {
   static const String errorCatalogoNoDisponible =
       'No fue posible cargar los datos. Intente nuevamente';
 
-  // ── Estados de solicitud ──────────────────────────────────────────────────
+  // ── Visit request states ─────────────────────────────────────────────────
   static const String estadoPendiente = 'Pendiente';
   static const String estadoAutorizada = 'Autorizada';
   static const String estadoRechazada = 'Rechazada';
   static const String estadoCancelada = 'Cancelada';
 
-  // ── Éxito de solicitud ────────────────────────────────────────────────────
+  // ── Visit request success ────────────────────────────────────────────────
   static const String solicitudEnviada = 'Solicitud enviada';
   static const String solicitudRegistrada =
       'Visita registrada correctamente.\nFolio: ';
 
-  // ── Autorización ──────────────────────────────────────────────────────────
+  // ── Authorization ─────────────────────────────────────────────────────────
   static const String tituloAutorizaciones = 'Autorizar visitas';
   static const String botonAutorizar = 'Autorizar';
   static const String noAutorizarSolicitudPropia =
@@ -141,10 +141,26 @@ class AppStrings {
       'La vigencia del pase QR ha sido extendida.';
   static const String errorExtensionQr =
       'No fue posible extender la vigencia del QR.';
+  static const String botonNotificarExtensionAnfitrion =
+      'Notificar al anfitrión para extender tiempo';
+  static const String exitoNotificacionExtension =
+      'Notificación enviada al anfitrión. Tiene 2 minutos para responder. '
+      'El visitante será avisado por correo.';
+  static const String errorNotificacionExtension =
+      'No se pudo enviar la notificación. Intenta de nuevo.';
+  static const String labelMinutosExtraExtension = 'Minutos extra de acceso';
+  static const String exitoExtensionAnfitrion =
+      'Tiempo extendido. El vigilante ya puede registrar el ingreso.';
+  static const String errorExtensionAnfitrion =
+      'No fue posible extender el tiempo. Intenta nuevamente.';
+  static const String exitoRechazoExtension =
+      'Extensión denegada. Se notificó al visitante por correo.';
+  static const String errorRechazoExtension =
+      'No fue posible registrar el rechazo. Intenta nuevamente.';
   static const String limiteReenvios =
       'Ha alcanzado el límite de 3 reenvíos para esta solicitud. Contacte al administrador si necesita asistencia';
 
-  // ── Control de acceso ─────────────────────────────────────────────────────
+  // ── Access control ───────────────────────────────────────────────────────
   static const String tituloEscanerQr = 'Escanear QR';
   static const String tituloVisitasHoy = 'Visitas de hoy';
   static const String accesoPermitido = 'Acceso permitido';
@@ -182,7 +198,7 @@ class AppStrings {
   static const String errorRegistroSalida =
       'No fue posible registrar salida';
 
-  // ── Notificaciones ────────────────────────────────────────────────────────
+  // ── Notifications ────────────────────────────────────────────────────────
   static const String notifSolicitudAutorizada =
       'Su solicitud ha sido autorizada.';
   static const String notifSolicitudRechazada =
@@ -194,14 +210,14 @@ class AppStrings {
   static const String notifSolicitudCancelada =
       'Tu solicitud fue cancelada automáticamente por no recibir autorización';
 
-  // ── Confirmación de visita ────────────────────────────────────────────────
+  // ── Visit confirmation ───────────────────────────────────────────────────
   static const String exitoConfirmacionLlegada = 'Visita confirmada en oficina';
   static const String errorConfirmacionLlegada =
       'No fue posible registrar llegada';
   static const String errorConfirmacionSalida =
       'No fue posible registrar salida';
 
-  // ── General ───────────────────────────────────────────────────────────────
+  // ── General ──────────────────────────────────────────────────────────────
   static const String botonAceptar = 'Aceptar';
   static const String botonVolver = 'Volver';
   static const String botonGuardar = 'Guardar';

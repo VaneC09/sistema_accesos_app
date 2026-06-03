@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : QR extension API data source.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import '../../../core/connection/api_client.dart';
@@ -21,7 +21,6 @@ class QrExtensionDatasource {
   QrExtensionDatasource({ApiClient? apiClient})
       : _apiClient = apiClient ?? ApiClient.instancia;
 
-  // Extender vigencia del QR
   Future<QrExtensionModel> extenderQr({
     required int idSolicitud,
     required int minutosExtra,
@@ -33,9 +32,15 @@ class QrExtensionDatasource {
       datos: {'minutos_extra': minutosExtra},
     );
 
+    final body = respuesta.data;
+    if (body is! Map) {
+      return const QrExtensionModel(minutosExtra: 30, extendidos: 0);
+    }
+
     AppLogger.info(_modulo, 'QR extendido exitosamente');
     return QrExtensionModel.fromJson(
-      respuesta.data as Map<String, dynamic>,
+      Map<String, dynamic>.from(body),
+      idSolicitudFallback: idSolicitud,
     );
   }
 }

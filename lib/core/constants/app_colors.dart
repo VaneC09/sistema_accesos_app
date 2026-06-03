@@ -5,9 +5,9 @@
 // Created on  : 23/05/2026
 // Created by  : Omega Company Team
 // Reviewed by : Pending QA
-// Description : Institutional OMEGA color palette (MPF §6 constants / §7.6.2).
+// Description : Institutional OMEGA color palette (MPF §7.7.1).
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import 'package:flutter/material.dart';

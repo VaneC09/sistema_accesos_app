@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : Auth remote data source (RF-009, RF-010).
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import '../../../core/connection/api_client.dart';
@@ -37,7 +37,7 @@ class AuthDatasource {
     return AuthModel.fromJson(payload);
   }
 
-  // Login vigilante — el servidor solo valida formato, no busca en BD
+  // Guard login — server validates format only, no DB lookup
   Future<AuthModel> loginVigilante(String telefono, String area) async {
     AppLogger.info(_modulo, 'Login vigilante — area: $area');
 
@@ -55,7 +55,7 @@ class AuthDatasource {
 
   Future<void> logout(String token) async {
     AppLogger.info(_modulo, 'Cerrando sesión en backend');
-    // El vigilante no tiene sesión en backend — solo el empleado
+    // Guard has no backend session — employee only
     await _apiClient.post('/logout');
   }
 }

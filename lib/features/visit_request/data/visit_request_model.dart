@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : Visit request and visitor data models.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import '../../../core/utils/api_response_helper.dart';
@@ -56,6 +56,9 @@ class VisitRequestModel {
   final int toleranciaDespuesMinutos;
   final String estado;
   final int idEstadoSolicitud;
+
+  /// DB state before campus-flow overlay (`id_estado_solicitud_bd` from API).
+  final int? idEstadoSolicitudBd;
   final String? folio;
   final DateTime? fechaCreacion;
   final int? idSolicitante;
@@ -85,6 +88,7 @@ class VisitRequestModel {
     required this.toleranciaDespuesMinutos,
     this.estado = 'Pendiente',
     this.idEstadoSolicitud = 1,
+    this.idEstadoSolicitudBd,
     this.folio,
     this.fechaCreacion,
     this.idSolicitante,
@@ -122,8 +126,8 @@ class VisitRequestModel {
     String tipo = json['tipo_visita']?.toString() ?? '';
 
     // En backend, json['tipo'] puede venir como Individual / Grupal.
-    // Eso NO es el tipo real de visita para móvil.
-    // Por eso se usa id_tipo_solicitud.
+    // That is NOT the real visit type for mobile.
+    // Therefore id_tipo_solicitud is used.
     if (tipo.isEmpty ||
         tipo.toLowerCase().trim() == 'individual' ||
         tipo.toLowerCase().trim() == 'grupal') {
@@ -156,6 +160,9 @@ class VisitRequestModel {
       ),
       estado: _obtenerEstado(json, estadoId),
       idEstadoSolicitud: estadoId,
+      idEstadoSolicitudBd: _toNullableInt(
+        json['id_estado_solicitud_bd'] ?? json['idEstadoSolicitudBd'],
+      ),
       folio: json['folio']?.toString() ??
           'VIS-${json['id_solicitud']?.toString().padLeft(8, '0') ?? '00000000'}',
       fechaCreacion: json['fecha_creacion'] != null

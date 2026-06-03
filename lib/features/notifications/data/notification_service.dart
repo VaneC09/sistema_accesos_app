@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : Firebase + local push notification service.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import 'dart:io';
@@ -16,8 +16,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../../core/errors/app_logger.dart';
 import 'notification_model.dart';
 
-// Importa Firebase solo si está disponible en el proyecto.
-// Si aún no está integrado, deja los bloques TODO y usa el polling del Bloc.
+// Import Firebase only when available in the project.
+// If not integrated yet, keep TODO blocks and use BLoC polling.
 // import 'package:firebase_core/firebase_core.dart';
 // import 'package:firebase_messaging/firebase_messaging.dart';
 
@@ -45,23 +45,23 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _localNotifications =
   FlutterLocalNotificationsPlugin();
 
-  // Callback invocado cuando el usuario toca una notificación local/push.
-  // La UI escucha esto para navegar a la pantalla correcta.
+  // Callback when user taps a local/push notification.
+  // UI listens to navigate to the correct screen.
   Function(NotificationModel)? onNotificacionTocada;
 
-  // Callback invocado cuando llega una notificación en primer plano.
+  // Callback when a foreground notification arrives.
   Function(NotificationModel)? onNotificacionRecibida;
 
   bool _inicializado = false;
 
-  // ── Inicializar ───────────────────────────────────────────────────────────
+  // ── Initialize ───────────────────────────────────────────────────────────
 
   Future<void> inicializar() async {
     if (_inicializado) return;
 
     await _inicializarNotificacionesLocales();
 
-    // TODO: descomentar cuando Firebase esté integrado
+    // TODO: uncomment when Firebase is integrated
     // FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
     // await _inicializarFirebase();
 
@@ -69,7 +69,7 @@ class NotificationService {
     AppLogger.info(_modulo, 'NotificationService inicializado (modo polling)');
   }
 
-  // ── Notificaciones locales ────────────────────────────────────────────────
+  // ── Local notifications ──────────────────────────────────────────────────
 
   Future<void> _inicializarNotificacionesLocales() async {
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -121,8 +121,8 @@ class NotificationService {
     AppLogger.info(_modulo, 'Notificación local tocada — payload: $payload');
 
     try {
-      // El payload es el tipo de notificación en string
-      // La capa de UI usará este callback para navegar
+      // Payload is the notification type as string
+      // UI layer uses this callback to navigate
       final notificacion = NotificationModel(
         id: 'local_${DateTime.now().millisecondsSinceEpoch}',
         tipo: _tipoDesdeString(payload),
@@ -136,7 +136,7 @@ class NotificationService {
     }
   }
 
-  // ── Mostrar notificación local ────────────────────────────────────────────
+  // ── Show local notification ─────────────────────────────────────────────
 
   Future<void> mostrarNotificacionLocal({
     required String titulo,
@@ -175,8 +175,8 @@ class NotificationService {
     );
   }
 
-  // ── Mostrar notificación accionable ───────────────────────────────────────
-  // Método de conveniencia para los dos tipos clave del sistema.
+  // ── Show actionable notification ────────────────────────────────────────
+  // Convenience method for the two key system notification types.
 
   Future<void> notificarIngresoVisitante({
     required String nombreVisitante,
@@ -206,7 +206,7 @@ class NotificationService {
     );
   }
 
-  // ── Firebase (descomentar cuando esté integrado) ──────────────────────────
+  // ── Firebase (uncomment when integrated) ────────────────────────────────
 
   // Future<void> _inicializarFirebase() async {
   //   final messaging = FirebaseMessaging.instance;
@@ -258,7 +258,7 @@ class NotificationService {
   //   }
   // }
 
-  // ── Token FCM ─────────────────────────────────────────────────────────────
+  // ── FCM token ────────────────────────────────────────────────────────────
 
   Future<String?> obtenerToken() async {
     // TODO: return await FirebaseMessaging.instance.getToken();
@@ -274,6 +274,8 @@ class NotificationService {
         return TipoNotificacion.visitanteIngreso;
       case 'solicitud_extension':
         return TipoNotificacion.solicitudExtension;
+      case 'extension_tiempo_vencido':
+        return TipoNotificacion.extensionTiempoVencido;
       case 'qr_expirado_tolerancia':
         return TipoNotificacion.qrExpiradoTolerancia;
       case 'visitante_salida':

@@ -24,7 +24,7 @@ import '../../data/confirmation_repository.dart';
 import '../../../notifications/bloc/notification_bloc.dart';
 import '../../../notifications/data/notification_model.dart';
 import '../../../notifications/data/notification_service.dart';
-import 'package:sistema_accesos_app/features/visit_confirmation/presentation/screens/widgets/extension_dialog.dart';
+import 'package:sistema_accesos_app/features/notifications/presentation/widgets/extension_notification_listener.dart';
 
 
 class VisitConfirmationScreen extends StatelessWidget {
@@ -188,40 +188,12 @@ class _VisitConfirmationViewState extends State<_VisitConfirmationView> {
                 }
               }
 
-              // 2. Solicitud de extensión (visitante llegó tarde)
-              else if (notif.tipo == TipoNotificacion.solicitudExtension ||
-                  notif.tipo == TipoNotificacion.qrExpiradoTolerancia) {
-                // Mostrar notificación local
-                await NotificationService.instancia
-                    .notificarSolicitudExtension(
-                  nombreVisitante: notif.nombreVisitante ?? 'Visitante',
-                  folio: notif.folio ?? '—',
-                );
-
-                // Mostrar diálogo de decisión
-                if (context.mounted) {
-                  await mostrarDialogoExtension(
-                    context: context,
-                    notificacion: notif,
-                    notificationBloc:
-                    context.read<NotificationBloc>(),
-                  );
-                }
-
-                // Marcar como leída
-                if (notif.id.isNotEmpty && context.mounted) {
-                  context
-                      .read<NotificationBloc>()
-                      .add(MarcarNotificacionLeida(
-                      idNotificacion: notif.id));
-                }
-              }
             },
           ),
         ],
 
-        // ── Builder de la lista ───────────────────────────────────────────
-        child: BlocBuilder<VisitConfirmationBloc, VisitConfirmationState>(
+        child: ExtensionNotificationListener(
+          child: BlocBuilder<VisitConfirmationBloc, VisitConfirmationState>(
           builder: (context, state) {
             if (state is VisitConfirmationLoading) {
               return const LoadingWidget(
@@ -274,6 +246,7 @@ class _VisitConfirmationViewState extends State<_VisitConfirmationView> {
 
             return const SizedBox.shrink();
           },
+        ),
         ),
       ),
     );

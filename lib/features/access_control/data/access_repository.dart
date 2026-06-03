@@ -7,13 +7,13 @@
 // Reviewed by : Pending QA
 // Description : Access control repository.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import '../../../core/constants/app_strings.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
-import '../../../core/business/flujo_acceso_estados.dart';
+import '../../../core/business/access_flow_states.dart';
 import '../business/access_registration_handler.dart';
 import '../business/qr_scan_mensajes.dart';
 import 'access_datasource.dart';
@@ -126,11 +126,11 @@ class AccessRepository {
         accionRegistrada: accion,
         estadosAutocompletados: autocompletados,
         idEstadoSolicitud: accion == 'salida'
-            ? FlujoAccesoEstados.finalizada
-            : FlujoAccesoEstados.enInstitucion,
+            ? AccessFlowStates.finalizada
+            : AccessFlowStates.enInstitucion,
         estadoSolicitud: accion == 'salida'
-            ? FlujoAccesoEstados.nombreFinalizada
-            : FlujoAccesoEstados.nombreEnInstitucion,
+            ? AccessFlowStates.nombreFinalizada
+            : AccessFlowStates.nombreEnInstitucion,
       );
 
       return recuperado.copyWith(

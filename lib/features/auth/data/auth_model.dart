@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : Auth data models.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import 'dart:convert';
@@ -25,7 +25,7 @@ class AuthModel {
   final int idDepartamento;
   final String puesto;
 
-  // Campos exclusivos del vigilante
+  // Security guard-only fields
   final String telefono;
   final String area;
 

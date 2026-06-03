@@ -11,8 +11,8 @@
 // =============================================================================
 
 import 'package:flutter/material.dart';
-import '../../../../core/business/flujo_acceso_estados.dart';
-import '../../../../core/catalog/edificios_catalog.dart';
+import '../../../../core/business/access_flow_states.dart';
+import '../../../../core/catalog/buildings_catalog.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../data/access_model.dart';
@@ -88,7 +88,7 @@ class VisitListItemWidget extends StatelessWidget {
                   if (visita.lugarEncuentro.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      EdificiosCatalog.etiquetaUi(visita.lugarEncuentro),
+                      BuildingsCatalog.etiquetaUi(visita.lugarEncuentro),
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.headingDark,
@@ -145,15 +145,15 @@ class VisitListItemWidget extends StatelessWidget {
 
   Color _colorEstado(int idEstado) {
     switch (idEstado) {
-      case FlujoAccesoEstados.autorizada:
+      case AccessFlowStates.autorizada:
         return AppColors.successGreen;
-      case FlujoAccesoEstados.enInstitucion:
+      case AccessFlowStates.enInstitucion:
         return AppColors.steelBlue;
-      case FlujoAccesoEstados.enEncuentro:
+      case AccessFlowStates.enEncuentro:
         return AppColors.primaryCoral;
-      case FlujoAccesoEstados.enTransitoSalida:
+      case AccessFlowStates.enTransitoSalida:
         return AppColors.headingDark;
-      case FlujoAccesoEstados.finalizada:
+      case AccessFlowStates.finalizada:
         return AppColors.neutralGrey;
       default:
         return AppColors.headingDark;

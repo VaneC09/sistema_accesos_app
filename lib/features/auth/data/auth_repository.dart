@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : Auth repository (RF-009–RF-012).
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -43,12 +43,12 @@ class AuthRepository {
     }
   }
 
-  // Login vigilante — guarda teléfono y área localmente, NO llama logout en backend
+  // Guard login — saves phone/area locally, does NOT call backend logout
   Future<AuthModel> loginVigilante(String telefono, String area) async {
     try {
       final modelo = await _datasource.loginVigilante(telefono, area);
       await _guardarSesion(modelo);
-      // Guardar teléfono y área por separado para incluirlos en peticiones
+      // Store phone and area separately for API payloads
       await _storage.write(key: AppConfig.claveTelefonoVigilante, value: telefono);
       await _storage.write(key: AppConfig.claveAreaVigilante,     value: area);
       return modelo;
@@ -69,7 +69,7 @@ class AuthRepository {
   Future<void> logout() async {
     try {
       final rol = await _storage.read(key: AppConfig.claveRol);
-      // Solo el empleado tiene sesión Sanctum — el vigilante no
+      // Only employee has Sanctum session — not the guard
       if (rol != 'vigilante') {
         await _datasource.logout('');
       }
@@ -88,7 +88,7 @@ class AuthRepository {
 
       final modelo = AuthModel.fromString(usuarioJson);
 
-      // Para empleados adicionalmente verificamos que el token exista
+      // For employees also verify token exists
       if (modelo.rol != 'vigilante' && !modelo.tieneTokenSanctum) return null;
 
       return modelo;

@@ -15,6 +15,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/constants/extension_minutes.dart';
 import '../../../../core/widgets/primary_button_widget.dart';
 import '../../bloc/qr_extension_bloc.dart';
 import '../../data/qr_extension_repository.dart';
@@ -47,9 +48,7 @@ class ExtendQrDialog extends StatefulWidget {
 }
 
 class _ExtendQrDialogState extends State<ExtendQrDialog> {
-  int _minutosExtra = 15;
-
-  final List<int> _opciones = [15, 30, 45, 60];
+  int _minutosExtra = kMinutosExtensionDefecto;
 
   @override
   Widget build(BuildContext context) {
@@ -99,14 +98,14 @@ class _ExtendQrDialogState extends State<ExtendQrDialog> {
                 labelText: 'Minutos extra',
                 prefixIcon: Icon(Icons.timer_rounded),
               ),
-              items: _opciones
+              items: kMinutosExtensionOpciones
                   .map((m) => DropdownMenuItem(
                 value: m,
                 child: Text('$m minutos'),
               ))
                   .toList(),
               onChanged: (value) {
-                setState(() => _minutosExtra = value ?? 15);
+                setState(() => _minutosExtra = value ?? kMinutosExtensionDefecto);
               },
             ),
           ],

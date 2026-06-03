@@ -7,11 +7,11 @@
 // Reviewed by : Pending QA
 // Description : Visit request repository.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import '../../../core/data/base_repository.dart';
-import 'cancelacion_solicitud_result.dart';
+import 'visit_cancellation_result.dart';
 import 'visit_request_datasource.dart';
 import 'visit_request_model.dart';
 
@@ -61,7 +61,7 @@ class VisitRequestRepository extends BaseRepository {
     );
   }
 
-  Future<CancelacionSolicitudResult> cancelarSolicitud(int idSolicitud) {
+  Future<VisitCancellationResult> cancelarSolicitud(int idSolicitud) {
     return ejecutar(
       modulo: _modulo,
       nombreOperacion: 'cancelarSolicitud',

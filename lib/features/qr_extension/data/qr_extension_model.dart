@@ -7,36 +7,36 @@
 // Reviewed by : Pending QA
 // Description : QR extension data models.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
+import '../../../core/utils/json_compat.dart';
+
 class QrExtensionModel {
-  final int idSolicitud;
-  final String folio;
-  final DateTime nuevaVigencia;
-  final int minutosExtendidos;
-  final DateTime fechaExtension;
+  final int minutosExtra;
+  final int extendidos;
 
   const QrExtensionModel({
-    required this.idSolicitud,
-    required this.folio,
-    required this.nuevaVigencia,
-    required this.minutosExtendidos,
-    required this.fechaExtension,
+    required this.minutosExtra,
+    required this.extendidos,
   });
 
-  factory QrExtensionModel.fromJson(Map<String, dynamic> json) {
+  factory QrExtensionModel.fromJson(
+    Map<String, dynamic> json, {
+    int idSolicitudFallback = 0,
+  }) {
+    final data = json.containsKey('data') && json['data'] is Map
+        ? Map<String, dynamic>.from(json['data'] as Map)
+        : json;
+
     return QrExtensionModel(
-      idSolicitud: json['id_solicitud'] as int? ?? 0,
-      folio: json['folio'] as String? ?? '',
-      nuevaVigencia: DateTime.parse(
-        json['nueva_vigencia'] as String? ??
-            DateTime.now().toIso8601String(),
+      minutosExtra: JsonCompat.leerInt(
+        data['minutos_extra'],
+        porDefecto: 30,
       ),
-      minutosExtendidos: json['minutos_extendidos'] as int? ?? 15,
-      fechaExtension: DateTime.parse(
-        json['fecha_extension'] as String? ??
-            DateTime.now().toIso8601String(),
+      extendidos: JsonCompat.leerInt(
+        data['extendidos'],
+        porDefecto: 0,
       ),
     );
   }

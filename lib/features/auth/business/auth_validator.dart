@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : Auth business validation (RF-009, RF-010).
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import '../../../core/config/app_config.dart';
@@ -40,7 +40,7 @@ class AuthValidator {
       );
     }
 
-    // Verifica que sean exactamente 10 dígitos numéricos en una sola línea
+    // Ensures exactly 10 numeric digits on a single line
     if (!RegExp(r'^\d{10}$').hasMatch(telefono.trim())) {
       throw const ValidationException(
         mensaje: 'El teléfono debe tener exactamente 10 dígitos',
@@ -54,12 +54,12 @@ class AuthValidator {
     }
   }
 
-  // Determina el rol según datos del SAM — SIN CAMBIOS
+  // Resolves role from SAM data — unchanged
   static String determinarRol({
     required String puesto,
     required int idDepartamento,
   }) {
-    // ID del departamento de Recursos Materiales en el SAM
+    // Materials department ID in SAM
     const int idRecursosMateriales = 5;
 
     final puestoLower = puesto.toLowerCase();

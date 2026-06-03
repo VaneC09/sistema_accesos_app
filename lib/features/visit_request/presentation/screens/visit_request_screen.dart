@@ -12,19 +12,20 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/catalog/edificios_catalog.dart';
+import '../../../../core/catalog/buildings_catalog.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
-import '../../../../core/widgets/edificio_autocomplete_field.dart';
+import '../../../../core/utils/app_time_picker.dart';
+import '../../../../core/widgets/building_autocomplete_field.dart';
 import '../../../../core/widgets/loading_widget.dart';
 import '../../../../core/widgets/app_section_title_widget.dart';
 import '../../../../core/widgets/primary_button_widget.dart';
 import '../../bloc/visit_request_bloc.dart';
 import '../../data/visit_request_model.dart';
-import '../dialogs/error_usuario_dialog.dart';
-import '../dialogs/exclusion_visitante_dialog.dart';
-import '../widgets/visitante_form_widget.dart';
+import '../dialogs/user_error_dialog.dart';
+import '../dialogs/visitor_exclusion_dialog.dart';
+import '../widgets/visitor_form_widget.dart';
 
 class VisitRequestScreen extends StatefulWidget {
   const VisitRequestScreen({super.key});
@@ -109,8 +110,8 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
   }
 
   Future<void> _seleccionarHora() async {
-    final hora = await showTimePicker(
-      context: context,
+    final hora = await AppTimePicker.show(
+      context,
       initialTime: TimeOfDay.now(),
     );
 
@@ -122,7 +123,7 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
   void _onEnviarSolicitud() {
     if (!_formKey.currentState!.validate()) return;
 
-    if (!EdificiosCatalog.esValorValido(_lugarSeleccionado)) {
+    if (!BuildingsCatalog.esValorValido(_lugarSeleccionado)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Seleccione un lugar de encuentro de la lista'),
@@ -251,14 +252,14 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
             ),
           );
         } else if (state is VisitRequestError) {
-          if (mensajeIndicaExclusion(state.mensaje)) {
-            mostrarDialogoExclusionVisitante(
+          if (messageIndicatesExclusion(state.mensaje)) {
+            showVisitorExclusionDialog(
               context,
               nombresVisitantes: const [],
               mensaje: state.mensaje,
             );
           } else {
-            mostrarDialogoErrorUsuario(context, mensaje: state.mensaje);
+            showUserErrorDialog(context, mensaje: state.mensaje);
           }
           context.read<VisitRequestBloc>().add(VisitRequestReset());
         }
@@ -347,7 +348,7 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
                     const SizedBox(height: AppSpacing.md),
 
                     if (!_esGrupal) ...[
-                      VisitanteFormWidget(
+                      VisitorFormWidget(
                         indice: 0,
                         nombreController: _nombreController,
                         apellidosController: _apellidosController,
@@ -362,7 +363,7 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
                       ),
                       const SizedBox(height: AppSpacing.spaceXs),
                       ..._visitantesGrupales.asMap().entries.map((entry) {
-                        return VisitanteFormWidget(
+                        return VisitorFormWidget(
                           indice: entry.key,
                           nombreController: entry.value['nombre']!,
                           apellidosController: entry.value['apellidos']!,
@@ -385,7 +386,7 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
 
                     const SizedBox(height: AppSpacing.md),
 
-                    EdificioAutocompleteField(
+                    BuildingAutocompleteField(
                       valorSeleccionado: _lugarSeleccionado,
                       onSeleccionado: (valor) {
                         setState(() => _lugarSeleccionado = valor);
@@ -421,7 +422,10 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
                             label: Text(
                               _horaVisita == null
                                   ? AppStrings.labelHora
-                                  : _horaVisita!.format(context),
+                                  : AppTimePicker.format12h(
+                                      context,
+                                      _horaVisita!,
+                                    ),
                             ),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(

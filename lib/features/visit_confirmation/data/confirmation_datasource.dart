@@ -7,7 +7,7 @@
 // Reviewed by : Pending QA
 // Description : Confirmation API data source.
 // Changelog   :
-//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+//   - ACC-033 | 30/05/2026 | Team | English docs and MPF prologue (layers)
 // =============================================================================
 
 import '../../../core/connection/api_client.dart';
@@ -22,7 +22,7 @@ class ConfirmationDatasource {
   ConfirmationDatasource({ApiClient? apiClient})
       : _apiClient = apiClient ?? ApiClient.instancia;
 
-  // Confirmar llegada al área — RF-051
+  // Confirm meeting-area arrival — RF-051
   Future<ConfirmationModel> confirmarLlegadaArea(int idSolicitud) async {
     AppLogger.info(_modulo, 'Confirmando llegada área: $idSolicitud');
 
@@ -35,7 +35,7 @@ class ConfirmationDatasource {
     );
   }
 
-  // Confirmar salida del área — RF-052
+  // Confirm meeting-area exit — RF-052
   Future<ConfirmationModel> confirmarSalidaArea(int idSolicitud) async {
     AppLogger.info(_modulo, 'Confirmando salida área: $idSolicitud');
 
@@ -48,7 +48,7 @@ class ConfirmationDatasource {
     );
   }
 
-  // Obtener visitas activas del anfitrión
+  // Fetch host active visits
   Future<List<ConfirmationModel>> obtenerVisitasActivas() async {
     AppLogger.info(_modulo, 'Obteniendo visitas activas');
 
