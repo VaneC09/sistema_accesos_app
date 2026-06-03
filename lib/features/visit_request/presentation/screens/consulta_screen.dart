@@ -15,14 +15,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/catalog/edificios_catalog.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/validators/correo_visitante_validator.dart';
 import '../../../../core/widgets/edificio_autocomplete_field.dart';
 import '../../../../core/widgets/loading_widget.dart';
 import '../../../../core/widgets/primary_button_widget.dart';
 import '../../../auth/bloc/auth_bloc.dart';
 import '../../../auth/presentation/mixins/vigilante_session_mixin.dart';
 import '../../bloc/consulta_bloc.dart';
+import '../../business/visitante_enriquecimiento.dart';
 import '../../data/consulta_model.dart';
 import '../../data/consulta_repository.dart';
+import '../../data/visit_request_model.dart';
+import '../dialogs/exclusion_visitante_dialog.dart';
 
 class ConsultaScreen extends StatelessWidget {
   const ConsultaScreen({super.key});
@@ -69,18 +73,35 @@ class _ConsultaViewState extends State<_ConsultaView> with VigilanteSessionMixin
     super.dispose();
   }
 
-  void _onEnviar() {
+  Future<void> _onEnviar() async {
     registrarActividad(context);
     if (!_formKey.currentState!.validate()) return;
 
     if (!EdificiosCatalog.esLugarConsultaValido(_lugarSeleccionado)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Para consulta solo: Centro de Información o Desarrollo Académico',
-          ),
-          backgroundColor: AppColors.actionRed,
+      _mostrarErrorConsulta(
+        'Seleccione un lugar de la lista: Edificio B (Centro de Información) '
+        'o Edificio C-2 (Desarrollo Académico).',
+      );
+      return;
+    }
+
+    final excluidos = await VisitanteEnriquecimiento.nombresEnExclusion(
+      visitantes: [
+        VisitanteModel(
+          nombre: _nombreController.text.trim(),
+          apellidos: _apellidosController.text.trim(),
+          correo: _correoController.text.trim(),
         ),
+      ],
+      usarRutaVigilante: true,
+    );
+
+    if (!mounted) return;
+
+    if (excluidos.isNotEmpty) {
+      mostrarDialogoExclusionVisitante(
+        context,
+        nombresVisitantes: excluidos,
       );
       return;
     }
@@ -94,6 +115,40 @@ class _ConsultaViewState extends State<_ConsultaView> with VigilanteSessionMixin
 
     context.read<ConsultaBloc>().add(
       ConsultaSubmitted(consulta: consulta),
+    );
+  }
+
+  void _mostrarErrorConsulta(String mensaje) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: AppColors.baseSurface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
+        ),
+        title: const Text(
+          'No se pudo registrar',
+          style: TextStyle(
+            color: AppColors.actionRed,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        content: Text(
+          mensaje,
+          softWrap: true,
+          style: const TextStyle(
+            color: AppColors.onyxGrey,
+            fontSize: 14,
+            height: 1.35,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Entendido'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -120,63 +175,75 @@ class _ConsultaViewState extends State<_ConsultaView> with VigilanteSessionMixin
           showDialog(
             context: context,
             barrierDismissible: false,
-            builder: (_) => AlertDialog(
+            builder: (dialogContext) => AlertDialog(
               backgroundColor: AppColors.baseSurface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
               ),
               title: const Text(
                 'Visita registrada',
+                softWrap: true,
                 style: TextStyle(
                   color: AppColors.deepNavy,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.check_circle_rounded,
-                    color: AppColors.successGreen,
-                    size: 64,
+              content: SizedBox(
+                width: MediaQuery.sizeOf(dialogContext).width * 0.85,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: AppColors.successGreen,
+                        size: 64,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        resultado.mensaje,
+                        textAlign: TextAlign.center,
+                        softWrap: true,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppColors.onyxGrey,
+                          height: 1.35,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      _InfoResultado(
+                        etiqueta: 'Visitante',
+                        valor: resultado.nombreCompleto,
+                      ),
+                      _InfoResultado(
+                        etiqueta: 'Lugar de encuentro',
+                        valor: EdificiosCatalog.etiquetaUi(
+                          resultado.lugarDestino,
+                        ),
+                      ),
+                      _InfoResultado(
+                        etiqueta: 'Folio',
+                        valor: resultado.folio,
+                      ),
+                      if (resultado.codigoQr.isNotEmpty)
+                        _InfoResultado(
+                          etiqueta: 'Código QR',
+                          valor: resultado.codigoQr,
+                        ),
+                      const SizedBox(height: AppSpacing.sm),
+                      const Text(
+                        'El QR podrá usarse para registrar entrada y salida.',
+                        textAlign: TextAlign.center,
+                        softWrap: true,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.neutralGrey,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    resultado.mensaje,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppColors.onyxGrey,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _InfoResultado(
-                    etiqueta: 'Visitante',
-                    valor: resultado.nombreCompleto,
-                  ),
-                  _InfoResultado(
-                    etiqueta: 'Lugar de encuentro',
-                    valor: EdificiosCatalog.etiquetaUi(resultado.lugarDestino),
-                  ),
-                  _InfoResultado(
-                    etiqueta: 'Folio',
-                    valor: resultado.folio,
-                  ),
-                  if (resultado.codigoQr.isNotEmpty)
-                    _InfoResultado(
-                      etiqueta: 'Código QR',
-                      valor: resultado.codigoQr,
-                    ),
-                  const SizedBox(height: AppSpacing.sm),
-                  const Text(
-                    'El QR podrá usarse para registrar entrada y salida.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.neutralGrey,
-                    ),
-                  ),
-                ],
+                ),
               ),
               actions: [
                 TextButton(
@@ -207,12 +274,16 @@ class _ConsultaViewState extends State<_ConsultaView> with VigilanteSessionMixin
         }
 
         if (state is ConsultaError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.mensaje),
-              backgroundColor: AppColors.actionRed,
-            ),
-          );
+          if (mensajeIndicaExclusion(state.mensaje)) {
+            mostrarDialogoExclusionVisitante(
+              context,
+              nombresVisitantes: const [],
+              mensaje: state.mensaje,
+            );
+          } else {
+            _mostrarErrorConsulta(state.mensaje);
+          }
+          context.read<ConsultaBloc>().add(ConsultaReset());
         }
       },
       child: Scaffold(
@@ -267,20 +338,16 @@ class _ConsultaViewState extends State<_ConsultaView> with VigilanteSessionMixin
                       ),
                       validator: (value) {
                         final nombre = value?.trim() ?? '';
-
                         if (nombre.isEmpty) {
                           return 'El nombre es obligatorio';
                         }
-
                         if (nombre.length < 2) {
                           return 'El nombre debe tener al menos 2 caracteres';
                         }
-
                         return null;
                       },
                     ),
                     const SizedBox(height: AppSpacing.md),
-
                     TextFormField(
                       controller: _apellidosController,
                       textCapitalization: TextCapitalization.words,
@@ -290,20 +357,16 @@ class _ConsultaViewState extends State<_ConsultaView> with VigilanteSessionMixin
                       ),
                       validator: (value) {
                         final apellidos = value?.trim() ?? '';
-
                         if (apellidos.isEmpty) {
                           return 'Los apellidos son obligatorios';
                         }
-
                         if (apellidos.length < 2) {
                           return 'Los apellidos deben tener al menos 2 caracteres';
                         }
-
                         return null;
                       },
                     ),
                     const SizedBox(height: AppSpacing.md),
-
                     TextFormField(
                       controller: _correoController,
                       keyboardType: TextInputType.emailAddress,
@@ -312,21 +375,12 @@ class _ConsultaViewState extends State<_ConsultaView> with VigilanteSessionMixin
                         prefixIcon: Icon(Icons.email_outlined),
                       ),
                       validator: (value) {
-                        final correo = value?.trim() ?? '';
-
-                        if (correo.isEmpty) {
-                          return 'El correo es obligatorio';
+                        if (value == null || value.trim().isEmpty) {
+                          return CorreoVisitanteValidator.mensajeFormato;
                         }
-
-                        final regex = RegExp(
-                          r'^[\w\.-]+@[\w\.-]+\.\w+$',
+                        return CorreoVisitanteValidator.validarFormulario(
+                          value,
                         );
-
-                        if (!regex.hasMatch(correo)) {
-                          return 'Formato de correo inválido';
-                        }
-
-                        return null;
                       },
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -371,23 +425,26 @@ class _InfoResultado extends StatelessWidget {
     if (valor.trim().isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: Row(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '$etiqueta: ',
+            etiqueta,
             style: const TextStyle(
               fontWeight: FontWeight.w700,
               color: AppColors.deepNavy,
+              fontSize: 12,
             ),
           ),
-          Expanded(
-            child: Text(
-              valor,
-              style: const TextStyle(
-                color: AppColors.onyxGrey,
-              ),
+          const SizedBox(height: 2),
+          Text(
+            valor,
+            softWrap: true,
+            style: const TextStyle(
+              color: AppColors.onyxGrey,
+              fontSize: 14,
+              height: 1.35,
             ),
           ),
         ],

@@ -173,14 +173,7 @@ class ApiClient {
   }
 
   AppException _manejarCodigoHttp(int? codigo, [Response? response]) {
-    String? mensajeBackend;
-    try {
-      final body = response?.data;
-      if (body is Map) {
-        mensajeBackend = body['message'] as String?
-            ?? (body['errors'] as Map?)?.values.first?.toString();
-      }
-    } catch (_) {}
+    final mensajeBackend = _extraerMensajeError(response?.data);
 
     switch (codigo) {
       case 400:
@@ -215,6 +208,33 @@ class ApiClient {
           mensaje: mensajeBackend ?? 'Error del servidor. Intente más tarde',
         );
     }
+  }
+
+  /// Mensaje legible desde respuestas Laravel (`message` + `errors`).
+  static String? _extraerMensajeError(dynamic body) {
+    if (body is! Map) return null;
+
+    final map = Map<String, dynamic>.from(body);
+    final errores = map['errors'];
+
+    if (errores is Map) {
+      for (final valor in errores.values) {
+        if (valor is List && valor.isNotEmpty) {
+          final texto = valor.first?.toString().trim() ?? '';
+          if (texto.isNotEmpty) return texto;
+        }
+        if (valor is String && valor.trim().isNotEmpty) {
+          return valor.trim();
+        }
+      }
+    }
+
+    final mensaje = map['message']?.toString().trim();
+    if (mensaje != null && mensaje.isNotEmpty) {
+      return mensaje;
+    }
+
+    return null;
   }
 
   Future<void> _limpiarSesion() async {

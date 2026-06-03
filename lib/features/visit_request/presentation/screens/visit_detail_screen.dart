@@ -332,51 +332,70 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.baseSurface,
-      appBar: AppBar(
-        backgroundColor: AppColors.primaryCoral,
-        title: const Text(
-          'Detalle de solicitud',
-          style: TextStyle(color: AppColors.baseSurface),
-        ),
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: AppColors.baseSurface,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: FutureBuilder<_DetalleSolicitudData>(
-        future: _futureDetalle,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const LoadingWidget(
-              mensaje: 'Cargando detalle...',
-            );
-          }
+    return FutureBuilder<_DetalleSolicitudData>(
+      future: _futureDetalle,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Scaffold(
+            backgroundColor: AppColors.baseSurface,
+            appBar: AppBar(
+              backgroundColor: AppColors.primaryCoral,
+              title: const Text(
+                'Detalle de solicitud',
+                style: TextStyle(color: AppColors.baseSurface),
+              ),
+            ),
+            body: const LoadingWidget(mensaje: 'Cargando detalle...'),
+          );
+        }
 
-          if (snapshot.hasError) {
-            return ErrorMessageWidget(
+        if (snapshot.hasError) {
+          return Scaffold(
+            backgroundColor: AppColors.baseSurface,
+            appBar: AppBar(backgroundColor: AppColors.primaryCoral),
+            body: ErrorMessageWidget(
               mensaje: 'No fue posible cargar el detalle de la solicitud.',
               onReintentar: _recargar,
-            );
-          }
+            ),
+          );
+        }
 
-          final detalle = snapshot.data;
+        final detalle = snapshot.data;
 
-          if (detalle == null) {
-            return ErrorMessageWidget(
+        if (detalle == null) {
+          return Scaffold(
+            backgroundColor: AppColors.baseSurface,
+            appBar: AppBar(backgroundColor: AppColors.primaryCoral),
+            body: ErrorMessageWidget(
               mensaje: 'No se encontró la solicitud.',
               onReintentar: _recargar,
-            );
-          }
+            ),
+          );
+        }
 
           final solicitud = detalle.solicitud;
           final mostrarEnvioQr = detalle.puedeMostrarEnvioQr;
+          final mostrarBarraAcciones = mostrarEnvioQr ||
+              (detalle.mostrarAccionGestion &&
+                  (detalle.esCancelar || detalle.esEliminar));
 
-          return RefreshIndicator(
+          return Scaffold(
+            backgroundColor: AppColors.baseSurface,
+            appBar: AppBar(
+              backgroundColor: AppColors.primaryCoral,
+              title: const Text(
+                'Detalle de solicitud',
+                style: TextStyle(color: AppColors.baseSurface),
+              ),
+              leading: IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: AppColors.baseSurface,
+                ),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+            body: RefreshIndicator(
             onRefresh: _recargar,
             color: AppColors.primaryCoral,
             child: SingleChildScrollView(
@@ -385,157 +404,157 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _EncabezadoSolicitud(solicitud: solicitud),
-                  const SizedBox(height: AppSpacing.md),
-
-                  _SeccionDetalle(
-                    titulo: 'Información de la visita',
-                    icono: Icons.assignment_outlined,
-                    children: [
-                      _FilaDetalle(
-                        icono: Icons.confirmation_number_outlined,
-                        titulo: 'Folio',
-                        valor: solicitud.folio ?? 'Sin folio',
-                      ),
-                      _FilaDetalle(
-                        icono: Icons.category_outlined,
-                        titulo: 'Tipo de visita',
-                        valor: solicitud.tipoVisita,
-                      ),
-                      _FilaDetalle(
-                        icono: Icons.location_on_outlined,
-                        titulo: 'Lugar de encuentro',
-                        valor: EdificiosCatalog.etiquetaUi(solicitud.lugarDestino),
-                      ),
-                      _FilaDetalle(
-                        icono: Icons.calendar_today_outlined,
-                        titulo: 'Fecha y hora',
-                        valor: _formatearFecha(solicitud.fechaVisita),
-                      ),
-                      _FilaDetalle(
-                        icono: Icons.access_time_outlined,
-                        titulo: 'Tolerancia',
-                        valor:
-                        '${solicitud.toleranciaAntesMinutos} min antes / ${solicitud.toleranciaDespuesMinutos} min después',
-                      ),
-                      _FilaDetalle(
-                        icono: Icons.notes_outlined,
-                        titulo: 'Motivo',
-                        valor: solicitud.motivoVisita,
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: AppSpacing.md),
-
-                  _SeccionDetalle(
-                    titulo: solicitud.esGrupal
-                        ? 'Visitantes del grupo'
-                        : 'Visitante',
-                    icono: Icons.people_alt_outlined,
-                    children: solicitud.visitantes.isEmpty
-                        ? [
-                      const _FilaDetalle(
-                        icono: Icons.person_off_outlined,
-                        titulo: 'Visitantes',
-                        valor: 'No hay visitantes registrados',
-                      ),
-                    ]
-                        : solicitud.visitantes
-                        .asMap()
-                        .entries
-                        .map(
-                          (entry) => _VisitanteItem(
-                        indice: entry.key + 1,
-                        visitante: entry.value,
-                      ),
-                    )
-                        .toList(),
-                  ),
-
-                  const SizedBox(height: AppSpacing.md),
-
-                  if (mostrarEnvioQr) ...[
-                    _AvisoQrAutorizado(),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      '${AppStrings.enviosQrContador}: ${detalle.contadorEnvios}/${detalle.maxEnviosQr}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.neutralGrey,
-                      ),
-                    ),
-                    if (detalle.qr != null && !detalle.qr!.estaVigente)
-                      const Padding(
-                        padding: EdgeInsets.only(top: AppSpacing.xs),
-                        child: Text(
-                          'El QR no está vigente en este momento',
-                          style: TextStyle(
-                            fontSize: 12,
+                        _EncabezadoSolicitud(solicitud: solicitud),
+                        const SizedBox(height: AppSpacing.md),
+                        _SeccionDetalle(
+                          titulo: 'Información de la visita',
+                          icono: Icons.assignment_outlined,
+                          children: [
+                            _FilaDetalle(
+                              icono: Icons.confirmation_number_outlined,
+                              titulo: 'Folio',
+                              valor: solicitud.folio ?? 'Sin folio',
+                            ),
+                            _FilaDetalle(
+                              icono: Icons.category_outlined,
+                              titulo: 'Tipo de visita',
+                              valor: solicitud.tipoVisita,
+                            ),
+                            _FilaDetalle(
+                              icono: Icons.location_on_outlined,
+                              titulo: 'Lugar de encuentro',
+                              valor: EdificiosCatalog.etiquetaUi(
+                                solicitud.lugarDestino,
+                              ),
+                            ),
+                            _FilaDetalle(
+                              icono: Icons.calendar_today_outlined,
+                              titulo: 'Fecha y hora',
+                              valor: _formatearFecha(solicitud.fechaVisita),
+                            ),
+                            _FilaDetalle(
+                              icono: Icons.access_time_outlined,
+                              titulo: 'Tolerancia',
+                              valor:
+                                  '${solicitud.toleranciaAntesMinutos} min antes / ${solicitud.toleranciaDespuesMinutos} min después',
+                            ),
+                            _FilaDetalle(
+                              icono: Icons.notes_outlined,
+                              titulo: 'Motivo',
+                              valor: solicitud.motivoVisita,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        _SeccionDetalle(
+                          titulo: solicitud.esGrupal
+                              ? 'Visitantes del grupo'
+                              : 'Visitante',
+                          icono: Icons.people_alt_outlined,
+                          children: solicitud.visitantes.isEmpty
+                              ? [
+                                  const _FilaDetalle(
+                                    icono: Icons.person_off_outlined,
+                                    titulo: 'Visitantes',
+                                    valor: 'No hay visitantes registrados',
+                                  ),
+                                ]
+                              : solicitud.visitantes
+                                  .asMap()
+                                  .entries
+                                  .map(
+                                    (entry) => _VisitanteItem(
+                                      indice: entry.key + 1,
+                                      visitante: entry.value,
+                                    ),
+                                  )
+                                  .toList(),
+                        ),
+                        if (mostrarEnvioQr) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          _AvisoQrAutorizado(),
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                            '${AppStrings.enviosQrContador}: ${detalle.contadorEnvios}/${detalle.maxEnviosQr}',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.neutralGrey,
+                            ),
+                          ),
+                          if (detalle.qr != null && !detalle.qr!.estaVigente)
+                            const Padding(
+                              padding: EdgeInsets.only(top: AppSpacing.xs),
+                              child: Text(
+                                'El QR no está vigente en este momento',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.warningOrange,
+                                ),
+                              ),
+                            ),
+                          if (!QrEnvioTracker.puedeEnviar(detalle.contadorEnvios))
+                            const Padding(
+                              padding: EdgeInsets.only(top: AppSpacing.sm),
+                              child: Text(
+                                AppStrings.limiteReenvios,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.actionRed,
+                                ),
+                              ),
+                            ),
+                        ],
+                        if (detalle.avisoVisitaNoRealizada != null) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          _AvisoInformativo(
+                            icono: Icons.event_busy_outlined,
                             color: AppColors.warningOrange,
+                            mensaje: detalle.avisoVisitaNoRealizada!,
                           ),
-                        ),
-                      ),
-                    const SizedBox(height: AppSpacing.md),
-                    _BotonEnviarQr(
-                      enviando: _enviandoQr,
-                      habilitado: detalle.puedeEnviarEmail,
-                      textoBoton: detalle.contadorEnvios == 0
-                          ? 'Enviar QR al visitante'
-                          : 'Reenviar QR al visitante',
-                      onPressed: detalle.puedeEnviarEmail
-                          ? () => _enviarQrAlVisitante(detalle)
-                          : null,
-                    ),
-                    if (!QrEnvioTracker.puedeEnviar(detalle.contadorEnvios))
-                      const Padding(
-                        padding: EdgeInsets.only(top: AppSpacing.sm),
-                        child: Text(
-                          AppStrings.limiteReenvios,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.actionRed,
+                        ],
+                        if (detalle.mostrarAccionGestion &&
+                            !detalle.accionHabilitada &&
+                            detalle.avisoGestion != null) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          _AvisoInformativo(
+                            icono: Icons.info_outline_rounded,
+                            color: AppColors.steelBlue,
+                            mensaje: detalle.avisoGestion!,
                           ),
+                        ],
+                        if (solicitud.estado.toLowerCase() == 'pendiente') ...[
+                          const SizedBox(height: AppSpacing.md),
+                          _AvisoPendiente(),
+                        ],
+                        if (solicitud.estado.toLowerCase() == 'rechazada') ...[
+                          const SizedBox(height: AppSpacing.md),
+                          _AvisoRechazada(),
+                        ],
+                        if (solicitud.estado.toLowerCase() == 'cancelada') ...[
+                          const SizedBox(height: AppSpacing.md),
+                          _AvisoCancelada(),
+                        ],
+                        if (mostrarBarraAcciones) ...[
+                          const SizedBox(height: AppSpacing.lg),
+                          _BarraAccionesDetalle(
+                            detalle: detalle,
+                            enviandoQr: _enviandoQr,
+                            gestionando: _gestionandoSolicitud,
+                            onEnviarQr: () => _enviarQrAlVisitante(detalle),
+                            onGestionar: () => _gestionarSolicitud(detalle),
+                          ),
+                        ],
+                        SizedBox(
+                          height: MediaQuery.paddingOf(context).bottom +
+                              AppSpacing.md,
                         ),
-                      ),
-                  ],
-
-                  if (detalle.avisoVisitaNoRealizada != null) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    _AvisoInformativo(
-                      icono: Icons.event_busy_outlined,
-                      color: AppColors.warningOrange,
-                      mensaje: detalle.avisoVisitaNoRealizada!,
-                    ),
-                  ],
-
-                  if (detalle.mostrarAccionGestion &&
-                      (detalle.esCancelar || detalle.esEliminar)) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    _SeccionGestionSolicitud(
-                      procesando: _gestionandoSolicitud,
-                      esEliminar: detalle.esEliminar,
-                      habilitado: detalle.accionHabilitada,
-                      mensajeNoDisponible: detalle.avisoGestion,
-                      onAccion: () => _gestionarSolicitud(detalle),
-                    ),
-                  ],
-
-                  if (solicitud.estado.toLowerCase() == 'pendiente')
-                    _AvisoPendiente(),
-
-                  if (solicitud.estado.toLowerCase() == 'rechazada')
-                    _AvisoRechazada(),
-
-                  if (solicitud.estado.toLowerCase() == 'cancelada')
-                    _AvisoCancelada(),
                 ],
               ),
             ),
+            ),
           );
         },
-      ),
-    );
+      );
   }
 
   String _formatearFecha(DateTime fecha) {
@@ -836,18 +855,65 @@ class _VisitanteItem extends StatelessWidget {
   }
 }
 
-class _SeccionGestionSolicitud extends StatelessWidget {
+/// Acciones al final del detalle: envío de QR y cancelación/eliminación.
+class _BarraAccionesDetalle extends StatelessWidget {
+  final _DetalleSolicitudData detalle;
+  final bool enviandoQr;
+  final bool gestionando;
+  final VoidCallback onEnviarQr;
+  final VoidCallback onGestionar;
+
+  const _BarraAccionesDetalle({
+    required this.detalle,
+    required this.enviandoQr,
+    required this.gestionando,
+    required this.onEnviarQr,
+    required this.onGestionar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final mostrarQr = detalle.puedeMostrarEnvioQr;
+    final mostrarGestion = detalle.mostrarAccionGestion &&
+        (detalle.esCancelar || detalle.esEliminar);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (mostrarQr) ...[
+          _BotonEnviarQr(
+            enviando: enviandoQr,
+            habilitado: detalle.puedeEnviarEmail,
+            textoBoton: detalle.contadorEnvios == 0
+                ? 'Enviar QR al visitante'
+                : 'Reenviar QR al visitante',
+            onPressed: detalle.puedeEnviarEmail ? onEnviarQr : null,
+          ),
+          if (mostrarGestion) const SizedBox(height: AppSpacing.sm),
+        ],
+        if (mostrarGestion)
+          _BotonGestionSolicitud(
+            procesando: gestionando,
+            esEliminar: detalle.esEliminar,
+            habilitado: detalle.accionHabilitada,
+            onAccion: onGestionar,
+          ),
+      ],
+    );
+  }
+}
+
+class _BotonGestionSolicitud extends StatelessWidget {
   final bool procesando;
   final bool esEliminar;
   final bool habilitado;
-  final String? mensajeNoDisponible;
   final VoidCallback onAccion;
 
-  const _SeccionGestionSolicitud({
+  const _BotonGestionSolicitud({
     required this.procesando,
     required this.esEliminar,
     required this.habilitado,
-    required this.mensajeNoDisponible,
     required this.onAccion,
   });
 
@@ -855,46 +921,33 @@ class _SeccionGestionSolicitud extends StatelessWidget {
   Widget build(BuildContext context) {
     final puedePulsar = habilitado && !procesando;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: puedePulsar ? onAccion : null,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.actionRed,
-              disabledForegroundColor: AppColors.neutralGrey,
-              side: BorderSide(
-                color: puedePulsar
-                    ? AppColors.actionRed
-                    : AppColors.neutralGrey.withValues(alpha: 0.5),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-            ),
-            icon: procesando
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Icon(esEliminar ? Icons.delete_outline : Icons.cancel_outlined),
-            label: Text(
-              procesando
-                  ? (esEliminar ? 'Eliminando...' : 'Cancelando...')
-                  : (esEliminar ? 'Eliminar solicitud' : 'Cancelar solicitud'),
-            ),
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: puedePulsar ? onAccion : null,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.actionRed,
+          disabledForegroundColor: AppColors.neutralGrey,
+          side: BorderSide(
+            color: puedePulsar
+                ? AppColors.actionRed
+                : AppColors.neutralGrey.withValues(alpha: 0.5),
           ),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         ),
-        if (!habilitado && mensajeNoDisponible != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          _AvisoInformativo(
-            icono: Icons.info_outline_rounded,
-            color: AppColors.steelBlue,
-            mensaje: mensajeNoDisponible!,
-          ),
-        ],
-      ],
+        icon: procesando
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Icon(esEliminar ? Icons.delete_outline : Icons.cancel_outlined),
+        label: Text(
+          procesando
+              ? (esEliminar ? 'Eliminando...' : 'Cancelando...')
+              : (esEliminar ? 'Eliminar solicitud' : 'Cancelar solicitud'),
+        ),
+      ),
     );
   }
 }

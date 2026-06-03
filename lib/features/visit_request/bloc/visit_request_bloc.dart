@@ -11,6 +11,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../business/visit_request_validator.dart';
+import '../../../core/constants/app_strings.dart';
+import '../business/visitante_enriquecimiento.dart';
 import '../data/visit_request_model.dart';
 import '../data/visit_request_repository.dart';
 import '../../../core/errors/app_exceptions.dart';
@@ -165,6 +167,16 @@ class VisitRequestBloc extends Bloc<VisitRequestEvent, VisitRequestState> {
             .map((v) => v.correo)
             .toList();
         VisitRequestValidator.validarCorreosDuplicados(correos);
+      }
+
+      final excluidos = await VisitanteEnriquecimiento.nombresEnExclusion(
+        visitantes: event.solicitud.visitantes,
+      );
+      if (excluidos.isNotEmpty) {
+        emit(VisitRequestError(
+          mensaje: AppStrings.mensajeNoPermitidoExclusion(excluidos),
+        ));
+        return;
       }
 
       final resultado = await _repository.crearSolicitud(event.solicitud);

@@ -18,7 +18,9 @@ import '../../../../core/widgets/edificio_autocomplete_field.dart';
 import '../../../../core/widgets/loading_widget.dart';
 import '../../../../core/widgets/primary_button_widget.dart';
 import '../../bloc/visit_request_bloc.dart';
+import '../../business/visitante_enriquecimiento.dart';
 import '../../data/visit_request_model.dart';
+import '../dialogs/exclusion_visitante_dialog.dart';
 import '../widgets/visitante_form_widget.dart';
 
 class VisitRequestScreen extends StatefulWidget {
@@ -114,7 +116,7 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
     }
   }
 
-  void _onEnviarSolicitud() {
+  Future<void> _onEnviarSolicitud() async {
     if (!_formKey.currentState!.validate()) return;
 
     if (!EdificiosCatalog.esValorValido(_lugarSeleccionado)) {
@@ -201,6 +203,20 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
       ];
     }
 
+    final excluidos = await VisitanteEnriquecimiento.nombresEnExclusion(
+      visitantes: visitantes,
+    );
+
+    if (!mounted) return;
+
+    if (excluidos.isNotEmpty) {
+      mostrarDialogoExclusionVisitante(
+        context,
+        nombresVisitantes: excluidos,
+      );
+      return;
+    }
+
     final solicitud = VisitRequestModel(
       tipoVisita: _tipoVisita,
       esGrupal: _esGrupal,
@@ -246,12 +262,21 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
             ),
           );
         } else if (state is VisitRequestError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.mensaje),
-              backgroundColor: AppColors.actionRed,
-            ),
-          );
+          if (mensajeIndicaExclusion(state.mensaje)) {
+            mostrarDialogoExclusionVisitante(
+              context,
+              nombresVisitantes: const [],
+              mensaje: state.mensaje,
+            );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.mensaje),
+                backgroundColor: AppColors.actionRed,
+              ),
+            );
+          }
+          context.read<VisitRequestBloc>().add(VisitRequestReset());
         }
       },
       child: Scaffold(

@@ -157,6 +157,24 @@ class AppStrings {
       'Acceso denegado: visitante en lista de exclusión. No permitir ingreso';
   static const String errorValidacionExclusion =
       'No fue posible validar exclusión. Acceso denegado por precaución';
+  static const String avisoVisitanteEnExclusion =
+      'Este visitante está en la lista de exclusión. No puede registrarse ni crear solicitudes de visita.';
+  static const String tituloAvisoExclusion = 'Visitante no permitido';
+  static String mensajeSolicitudExclusion(List<String> nombres) =>
+      'No se puede crear la solicitud. Los siguientes visitantes están en lista de exclusión: ${nombres.join(', ')}.';
+
+  /// Mensaje antes de enviar la solicitud (Flutter + respaldo API).
+  static String mensajeNoPermitidoExclusion(List<String> nombres) {
+    if (nombres.isEmpty) {
+      return avisoVisitanteEnExclusion;
+    }
+    if (nombres.length == 1) {
+      return 'No se puede realizar la solicitud. A ${nombres.first} no se le '
+          'permite el acceso por estar en la lista de exclusión.';
+    }
+    return 'No se puede realizar la solicitud. Los siguientes visitantes no '
+        'tienen permitido el acceso: ${nombres.join(', ')}.';
+  }
   static const String exitoEntrada = 'Entrada registrada correctamente';
   static const String exitoSalida = 'Salida registrada correctamente';
   static const String flujoEstadosAutocompletados =

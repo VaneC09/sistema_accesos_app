@@ -63,6 +63,12 @@ class QrResultWidget extends StatelessWidget {
   String _motivoLegible() {
     final motivo = resultado.motivoRechazo?.toLowerCase().trim() ?? '';
 
+    // Mensaje genérico del backend — distinguir antes/después de vigencia
+    if (motivo.contains('expirado o aun no es valido') ||
+        motivo.contains('expirado o aún no es válido')) {
+      return _motivoSegunVigenciaQr();
+    }
+
     // QR no encontrado en el sistema
     if (motivo.contains('no encontrado') || motivo.contains('no existe')) {
       return 'El código QR no existe en el sistema o fue eliminado.';
@@ -118,9 +124,31 @@ class QrResultWidget extends StatelessWidget {
       return 'El código QR se encuentra inactivo. Contacte al administrador.';
     }
 
+    // Lista de exclusión
+    if (motivo.contains('exclusion') || motivo.contains('exclusión')) {
+      return resultado.motivoRechazo?.trim().isNotEmpty == true
+          ? _capitalizarPrimeraLetra(resultado.motivoRechazo!)
+          : 'El visitante se encuentra en la lista de exclusión y no puede ingresar.';
+    }
+
     // Solicitud pendiente — aún no ha sido autorizada
     if (motivo.contains('pendiente') || motivo.contains('sin autorizar')) {
       return 'La solicitud de visita aún no ha sido autorizada.';
+    }
+
+    if (motivo.contains('ventana de la visita ya vencio') ||
+        motivo.contains('ventana de la visita ya venció')) {
+      return 'La ventana de la visita ya venció.\nEl acceso por este QR ya no está permitido.';
+    }
+
+    if (motivo.contains('consulta ya finalizo') ||
+        motivo.contains('consulta ya finalizó')) {
+      return 'La consulta ya finalizó.\nRegistre una nueva visita de consulta si aplica.';
+    }
+
+    if (motivo.contains('consulta no esta activa') ||
+        motivo.contains('consulta no está activa')) {
+      return 'La visita de consulta no está activa para registrar entrada.';
     }
 
     // Acceso fuera del horario permitido
@@ -159,6 +187,27 @@ class QrResultWidget extends StatelessWidget {
     return t[0].toUpperCase() + t.substring(1);
   }
 
+  String _motivoSegunVigenciaQr() {
+    try {
+      final ahora = DateTime.now();
+      if (resultado.vigenciaInicio.isNotEmpty) {
+        final inicio = DateTime.parse(resultado.vigenciaInicio).toLocal();
+        if (ahora.isBefore(inicio)) {
+          return 'El acceso aún no está permitido.\n'
+              'Inicia a las ${_formatFechaHora(resultado.vigenciaInicio)} hrs.';
+        }
+      }
+      if (resultado.vigenciaFin.isNotEmpty) {
+        final fin = DateTime.parse(resultado.vigenciaFin).toLocal();
+        if (ahora.isAfter(fin)) {
+          return 'El tiempo de visita ha expirado.\n'
+              'Vigencia hasta: ${_formatFechaHora(resultado.vigenciaFin)} hrs.';
+        }
+      }
+    } catch (_) {}
+    return 'El acceso no está permitido en este momento.';
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool concedido  = resultado.accesoConcedido;
@@ -190,6 +239,7 @@ class QrResultWidget extends StatelessWidget {
                 ? QrScanMensajes.tituloExito(resultado)
                 : AppStrings.accesoDenegado,
             textAlign: TextAlign.center,
+            softWrap: true,
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -201,6 +251,7 @@ class QrResultWidget extends StatelessWidget {
             Text(
               subtituloExito,
               textAlign: TextAlign.center,
+              softWrap: true,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
@@ -209,9 +260,10 @@ class QrResultWidget extends StatelessWidget {
             ),
           ],
 
-          // ── Autocompletado de flujo (solo visitas, no eventos) ───────────
+          // ── Autocompletado (solo visitas con solicitante, no evento/consulta) ─
           if (concedido &&
               !resultado.esEvento &&
+              !resultado.esConsulta &&
               resultado.estadosAutocompletados.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -219,6 +271,7 @@ class QrResultWidget extends StatelessWidget {
                 resultado.estadosAutocompletados,
               ),
               textAlign: TextAlign.center,
+              softWrap: true,
               style: const TextStyle(
                 fontSize: 12,
                 color: AppColors.steelBlue,
@@ -289,7 +342,7 @@ class QrResultWidget extends StatelessWidget {
             ),
           ],
 
-          if (resultado.nombreSolicitante.isNotEmpty) ...[
+          if (!resultado.esConsulta && resultado.nombreSolicitante.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
             _seccion(
               icono: Icons.badge_rounded,
@@ -332,6 +385,7 @@ class QrResultWidget extends StatelessWidget {
                   Expanded(
                     child: Text(
                       _motivoLegible(),
+                      softWrap: true,
                       style: const TextStyle(
                         color: AppColors.actionRed,
                         fontSize: 13,
@@ -464,6 +518,7 @@ class QrResultWidget extends StatelessWidget {
             children: [
               Text(
                 titulo,
+                softWrap: true,
                 style: const TextStyle(
                   fontSize: 11,
                   color: AppColors.neutralGrey,
@@ -474,6 +529,7 @@ class QrResultWidget extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 contenido,
+                softWrap: true,
                 style: const TextStyle(
                   fontSize: 15,
                   color: AppColors.deepNavy,
