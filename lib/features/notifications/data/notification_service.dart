@@ -1,16 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : notification_service.dart
-// Módulo    : features/notifications/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-29
-// Versión   : 2.0.0
-// Descripción: Servicio de notificaciones push con Firebase + local — RF-023, RNF-04
-//
-// DEPENDENCIAS pubspec.yaml:
-//   firebase_core: ^3.x
-//   firebase_messaging: ^15.x
-//   flutter_local_notifications: ^17.x
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : notification_service.dart
+// Created on  : 29/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Firebase + local push notification service.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'dart:io';
@@ -24,13 +21,13 @@ import 'notification_model.dart';
 // import 'package:firebase_core/firebase_core.dart';
 // import 'package:firebase_messaging/firebase_messaging.dart';
 
-// ── Constantes de canal Android ───────────────────────────────────────────────
+// ── Android channel constants ────────────────────────────────────────────────
 
 const _kCanalId     = 'accesos_visitas_canal';
 const _kCanalNombre = 'Accesos y Visitas';
 const _kCanalDesc   = 'Notificaciones de control de acceso';
 
-// ── Handler de background (debe ser top-level) ────────────────────────────────
+// ── Background handler (must be top-level) ───────────────────────────────────
 // @pragma('vm:entry-point')
 // Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
 //   await Firebase.initializeApp();

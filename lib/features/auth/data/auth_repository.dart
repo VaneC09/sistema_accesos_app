@@ -1,12 +1,15 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : auth_repository.dart
-// Módulo    : features/auth/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Repositorio de autenticación — RF-009, RF-010, RF-011, RF-012
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : auth_repository.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Auth repository (RF-009–RF-012).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_exceptions.dart';
@@ -58,7 +61,7 @@ class AuthRepository {
     }
   }
 
-  /// Solo borra almacenamiento local (p. ej. tras 401 ya limpiado por ApiClient).
+  /// Clears local storage only (e.g. after 401 already cleared by ApiClient).
   Future<void> limpiarSesionLocal() async {
     await _limpiarSesion();
   }

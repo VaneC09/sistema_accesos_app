@@ -1,14 +1,16 @@
-import '../../../core/utils/api_response_helper.dart';
+// =============================================================================
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : authorization_model.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Authorization data models.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+// =============================================================================
 
-// =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : authorization_model.dart
-// Módulo    : features/visit_authorization/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Modelos de autorización de visitas — RF-019, RF-020
-// =============================================================================
+import '../../../core/utils/api_response_helper.dart';
 
 class AuthorizationModel {
   final int idSolicitud;

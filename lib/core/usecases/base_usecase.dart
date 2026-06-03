@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : base_usecase.dart
-// Módulo    : core/usecases
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Caso de uso base reutilizable — MPF-OMEGA-04 §6.1
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : base_usecase.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Reusable base use case (MPF §6.1).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 // Caso de uso con parámetros

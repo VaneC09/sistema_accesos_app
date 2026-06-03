@@ -1,15 +1,18 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : visit_request_validator.dart
-// Módulo    : features/visit_request/business
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Validaciones de negocio para solicitudes — RF-013, RF-014
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visit_request_validator.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Visit request business validation.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/validators/correo_visitante_validator.dart';
 
 class VisitRequestValidator {
   VisitRequestValidator._();
@@ -23,13 +26,11 @@ class VisitRequestValidator {
     }
   }
 
-  // Valida correo del visitante
+  // Valida correo del visitante (personal, no institucional)
   static void validarCorreo(String correo) {
-    final regex = RegExp(r'^[\w.-]+@[\w.-]+\.\w+$');
-    if (!regex.hasMatch(correo)) {
-      throw const ValidationException(
-        mensaje: AppStrings.errorCorreoInvalido,
-      );
+    final mensaje = CorreoVisitanteValidator.validarFormulario(correo);
+    if (mensaje != null) {
+      throw ValidationException(mensaje: mensaje);
     }
   }
 

@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : notification_exports.dart
-// Módulo    : features/notifications
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Barrel file del módulo notifications — MPF-OMEGA-04 §3.4
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : notification_exports.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Notifications module barrel.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 export 'bloc/notification_bloc.dart';

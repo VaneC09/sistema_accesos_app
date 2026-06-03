@@ -1,10 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : qr_result_widget.dart
-// Módulo    : features/access_control/presentation/extension_dialog.dart
-// Autor     : Omega Company
-// Fecha     : 2026-05-29
-// Versión   : 2.1.0
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : qr_result_widget.dart
+// Created on  : 29/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : QR scan result display widget.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -400,7 +403,7 @@ class QrResultWidget extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Notificacion enviada al anfitrion.'),
-            backgroundColor: Colors.green,
+            backgroundColor: AppColors.successGreen,
           ),
         );
       }
@@ -409,7 +412,7 @@ class QrResultWidget extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('No se pudo enviar la notificacion. Intenta de nuevo.'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.actionRed,
           ),
         );
       }

@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : autorizaciones_screen.dart
-// Módulo    : features/visit_authorization/presentation/screens
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Pantalla de solicitudes pendientes de autorización — RF-019
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : autorizaciones_screen.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Pending authorizations list screen.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';

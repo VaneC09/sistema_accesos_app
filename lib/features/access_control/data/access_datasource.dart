@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : access_datasource.dart
-// Módulo    : features/access_control/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-27
-// Versión   : 1.2.0
-// Descripción: Fuente de datos de control de acceso con persistencia de flujos — RF-022, RF-025
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : access_datasource.dart
+// Created on  : 27/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Access control API data source.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/connection/api_client.dart';
@@ -65,7 +67,7 @@ class AccessDatasource {
     return QrScanResultModel.fromJson(data);
   }
 
-  /// Escanea un código QR para validar el acceso.
+  /// Scans a QR code to validate access.
   Future<QrScanResultModel> escanearQr({
     required String codigoQr,
     required String telefono,
@@ -76,16 +78,16 @@ class AccessDatasource {
         telefono: telefono,
         area: area,
       );
-    AppLogger.info(_modulo, 'Escaneando QR — tel vigilante: ${payload['telefono']}');
+    AppLogger.infoDetalle(_modulo, 'Escaneando QR (vigilante)');
     final respuesta = await _apiClient.post(
       '/vigilante/escanear',
       datos: payload,
     );
-    AppLogger.info(_modulo, 'Respuesta raw escanear: ${respuesta.data}');
+    AppLogger.infoDetalle(_modulo, 'Respuesta escanear: ${respuesta.statusCode}');
     return _parsearResultadoEscanear(respuesta.data);
   }
 
-  /// Registro manual: misma ruta que escanear con código VIS-XXXX-XXXX.
+  /// Manual entry: same route as scan with VIS-XXXX-XXXX code.
   Future<QrScanResultModel> registroManual({
     required String codigoNumerico,
     required String telefono,
@@ -100,11 +102,14 @@ class AccessDatasource {
         area: area,
       ),
     );
-    AppLogger.info(_modulo, 'Respuesta raw registro manual: ${respuesta.data}');
+    AppLogger.infoDetalle(
+      _modulo,
+      'Respuesta registro manual: ${respuesta.statusCode}',
+    );
     return _parsearResultadoEscanear(respuesta.data);
   }
 
-  /// Obtiene la lista de visitas programadas para el día de hoy.
+  /// Fetches today scheduled visits list.
   Future<List<VisitaHoyModel>> obtenerVisitasHoy({
     required String telefono,
   }) async {
@@ -161,7 +166,7 @@ class AccessDatasource {
     }
   }
 
-  /// Confirma la entrada de una visita ya validada.
+  /// Confirms entry for an already validated visit.
   Future<Map<String, dynamic>?> registrarEntrada({
     required int idQr,
     required String telefono,
@@ -175,7 +180,7 @@ class AccessDatasource {
     );
   }
 
-  /// Confirma la salida de una visita ya validada.
+  /// Confirms exit for an already validated visit.
   Future<Map<String, dynamic>?> registrarSalida({
     required int idQr,
     required String telefono,
@@ -189,7 +194,7 @@ class AccessDatasource {
     );
   }
 
-  /// Notifica al anfitrión que el visitante llegó fuera de horario.
+  /// Notifies host that visitor arrived outside scheduled time.
   Future<void> solicitarExtension({required int idQr}) async {
     AppLogger.info(_modulo, 'Solicitando extensión de tiempo — id_qr: $idQr');
     await _apiClient.post(

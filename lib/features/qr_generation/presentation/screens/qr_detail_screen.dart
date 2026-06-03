@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : qr_detail_screen.dart
-// Módulo    : features/qr_generation/presentation/screens
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Pantalla de detalle y envío de QR — RF-021, RF-036, RF-038
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : qr_detail_screen.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : QR detail and send screen.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';

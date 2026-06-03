@@ -1,5 +1,13 @@
 // =============================================================================
-// Campo buscable de lugar de encuentro (edificio) — catálogo fijo
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : edificio_autocomplete_field.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Building autocomplete form field.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';

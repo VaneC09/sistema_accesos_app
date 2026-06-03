@@ -1,14 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : auth_bloc.dart
-// Módulo    : features/auth/bloc
-// Autor     : Omega Company
-// Fecha     : 2026-05-29
-// Versión   : 1.3.0
-// Descripción: Gestión de autenticación para todos los roles.
-//              Cambios:
-//                - Conserva flujo de vigilante con telefono, area y timer.
-//                - Agrega soporte para roles múltiples.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : auth_bloc.dart
+// Created on  : 29/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Authentication state for all roles.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'dart:async';
@@ -24,9 +23,10 @@ import '../business/vigilante_session_context.dart';
 import '../data/auth_repository.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
+import '../../../core/errors/bloc_error_helper.dart';
 import '../../../core/config/app_config.dart';
 
-// ── Eventos ──────────────────────────────────────────────────────────────────
+// ── Events ───────────────────────────────────────────────────────────────────
 abstract class AuthEvent extends Equatable {
   const AuthEvent();
 
@@ -68,7 +68,7 @@ class VerificarSesion extends AuthEvent {}
 
 class _VigilanteTick extends AuthEvent {}
 
-// ── Estados ──────────────────────────────────────────────────────────────────
+// ── States ───────────────────────────────────────────────────────────────────
 abstract class AuthState extends Equatable {
   const AuthState();
 
@@ -211,11 +211,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         idEmpleado: modelo.idEmpleado,
         idDepartamento: modelo.idDepartamento,
       ));
-    } on ValidationException catch (e) {
-      emit(AuthError(mensaje: e.mensaje));
     } on UnauthorizedException {
       _intentosFallidos++;
-
       if (_intentosFallidos >= _maxIntentos) {
         emit(AuthBlocked());
       } else {
@@ -223,12 +220,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           mensaje: 'Credenciales inválidas. Intente nuevamente',
         ));
       }
-    } on AppException catch (e) {
-      emit(AuthError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error inesperado: $e');
-      emit(const AuthError(
-        mensaje: 'Error inesperado. Contacte al administrador',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'login institucional');
+      emit(AuthError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto: 'No fue posible iniciar sesión. Intente nuevamente',
+        ),
       ));
     }
   }
@@ -269,10 +267,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       _arrancarTimer();
 
-      AppLogger.info(
-        _modulo,
-        'Vigilante identificado — ${event.area} | tel: ${event.telefono}',
-      );
+      AppLogger.info(_modulo, 'Vigilante identificado — área: ${event.area}');
 
       emit(AuthAuthenticated(
         rol: modelo.rol,
@@ -283,14 +278,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         idEmpleado: modelo.idEmpleado,
         idDepartamento: modelo.idDepartamento,
       ));
-    } on ValidationException catch (e) {
-      emit(AuthError(mensaje: e.mensaje));
-    } on AppException catch (e) {
-      emit(AuthError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error inesperado vigilante: $e');
-      emit(const AuthError(
-        mensaje: 'No fue posible registrar el acceso. Intente nuevamente',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'login vigilante');
+      emit(AuthError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto:
+              'No fue posible registrar el acceso. Intente nuevamente',
+        ),
       ));
     }
   }

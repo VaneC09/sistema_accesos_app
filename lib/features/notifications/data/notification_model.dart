@@ -1,10 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : notification_model.dart
-// Módulo    : features/notifications/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-29
-// Versión   : 1.1.0
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : notification_model.dart
+// Created on  : 29/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Notification data models.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 enum TipoNotificacion {
@@ -203,7 +206,7 @@ class NotificationModel {
 
   // ── Helpers de icono y color para usar en la UI ───────────────────────────
 
-  /// Icono representativo según el tipo de notificación
+  /// Representative icon by notification type
   String get iconoNombre {
     switch (tipo) {
       case TipoNotificacion.solicitudAutorizada:
@@ -237,10 +240,10 @@ class NotificationModel {
     }
   }
 
-  /// Indica si tiene enlace a solicitud o pantalla de visita (como en Laravel web).
+  /// Whether it links to request or visit screen (as in Laravel web).
   bool get requiereAccion => idSolicitud != null;
 
-  /// Etiqueta del enlace según tipo (alineado con notificaciones/index.blade.php).
+  /// Link label by type (aligned with notificaciones/index.blade.php).
   String get etiquetaAccion {
     switch (tipo) {
       case TipoNotificacion.nuevaSolicitudPendiente:

@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : consulta_repository.dart
-// Módulo    : features/visit_request/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-28
-// Versión   : 1.0.0
-// Descripción: Repositorio para visita espontánea de consulta — RF-014
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : consulta_repository.dart
+// Created on  : 28/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Walk-in consultation repository.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/errors/app_exceptions.dart';

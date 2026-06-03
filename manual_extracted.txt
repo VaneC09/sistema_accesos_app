@@ -1,0 +1,2936 @@
+﻿Â 
+â€œTecnologÃ­a que impulsa tu futuroâ€Â 
+Â 
+Manual deÂ ProgramaciÃ³n Flutter
+Â 
+Â 
+CÃ³digo:Â 
+MPF-OMEGA-05Â 
+VersiÃ³n:Â 
+1.0Â 
+Fecha de la versiÃ³n:Â 
+13/03/2026Â 
+Fecha de emisiÃ³n:Â 
+13/03/2026Â 
+Â 
+ElaborÃ³Â 
+RevisÃ³Â 
+AutorizÃ³Â 
+Â 
+Â 
+Â 
+Nombres de los responsablesÂ 
+Christropher Meneses ChÃ¡vez
+Yadhira Anadanely BenÃ­tez MillanÂ 
+Nombres de los responsablesÂ 
+Christopher Meneses ChÃ¡vezÂ 
+Jorge Alejandro MartÃ­nezÂ TorisÂ 
+Nombres de los responsablesÂ 
+Christopher Meneses ChÃ¡vezÂ 
+Â 
+Â 
+Â 
+VersiÃ³n actualÂ 
+Fecha de emisiÃ³nÂ 
+Fecha de revisiÃ³nÂ 
+EstadoÂ 
+24/05/2026Â 
+13/03/2026Â 
+VigenteÂ 
+VersiÃ³n actual
+Fecha de emisiÃ³n
+Fecha de revisiÃ³n
+Estado
+13/03/2026Â 
+13/03/2026Â 
+Vigente
+Ãndice de ContenidoTOC \o "1-3" \z \u \h
+1.IntroducciÃ³n del manual de programaciÃ³n PAGEREF _Toc224347072 \h 15
+1.1.Referencias Cruzadas PAGEREF _Toc224347073 \h 15
+1.2.Requisitos Previos de Software PAGEREF _Toc224347074 \h 16
+1.3.Framework Principal PAGEREF _Toc224347075 \h 16
+1.4.Lenguaje Base y Gestor de Dependencias PAGEREF _Toc224347076 \h 17
+1.5.Requisitos de Hardware y Sistema Operativo PAGEREF _Toc224347077 \h 20
+1.5.1.Entorno de Desarrollo PAGEREF _Toc224347078 \h 21
+2.Estructura del proyecto Flutter PAGEREF _Toc224347079 \h 23
+2.1.JerarquÃ­a de carpetas y archivos principales PAGEREF _Toc224347080 \h 23
+2.2.OrganizaciÃ³n y almacenamiento de archivos PAGEREF _Toc224347081 \h 23
+2.3.Estructura interna de /core PAGEREF _Toc224347082 \h 24
+2.4.Estructura interna de /features PAGEREF _Toc224347083 \h 25
+2.5.Lineamientos para module_name PAGEREF _Toc224347084 \h 25
+3.EstÃ¡ndares de Nomenclatura y Estilo de CÃ³digo PAGEREF _Toc224347085 \h 26
+3.1.Convenciones generales de codificaciÃ³n PAGEREF _Toc224347086 \h 26
+3.2.IdentificaciÃ³n de proyectos (prefijos) PAGEREF _Toc224347087 \h 29
+3.3.Nombres en Dart PAGEREF _Toc224347088 \h 30
+3.4.Nombres en Vistas PAGEREF _Toc224347089 \h 31
+3.5.Archivos barril (Barrel files) PAGEREF _Toc224347090 \h 32
+3.5.1.Estructura presentation/ PAGEREF _Toc224347091 \h 33
+4.EstÃ¡ndares de DocumentaciÃ³n PAGEREF _Toc224347092 \h 34
+4.1.Estructura y contenido de la cabecera de prÃ³logo en archivos PAGEREF _Toc224347093 \h 34
+4.2.Estilo de comentarios PAGEREF _Toc224347094 \h 36
+4.3.Versionado semÃ¡ntico PAGEREF _Toc224347095 \h 38
+4.4.GuÃ­a de redacciÃ³n para mensajes de error (UX Writing) PAGEREF _Toc224347096 \h 39
+5.Estructuras de Control y Practicas de ProgramaciÃ³n PAGEREF _Toc224347097 \h 41
+5.1.Condicionales (if, else, switch) PAGEREF _Toc224347098 \h 41
+5.2.Ciclos (for, foreach, while, do-while) PAGEREF _Toc224347099 \h 41
+5.3.AplicaciÃ³n en Flutter UI PAGEREF _Toc224347100 \h 42
+5.3.1.List.generate PAGEREF _Toc224347101 \h 42
+5.3.2.ListView.builder PAGEREF _Toc224347102 \h 43
+5.3.3.Uso de colecciones y funciones de alto orden en lugar de bucles manuales PAGEREF _Toc224347103 \h 44
+5.4.Reglas de estilo para anidamientos y claridad del cÃ³digo PAGEREF _Toc224347104 \h 45
+5.5.Funciones y Clases PAGEREF _Toc224347105 \h 45
+6.LÃ³gica de Dominio, Datos y Servicios PAGEREF _Toc224347106 \h 47
+6.1.Arquitectura MVVM en Flutter PAGEREF _Toc224347107 \h 47
+6.1.1.DefiniciÃ³n ArquitectÃ³nica PAGEREF _Toc224347108 \h 47
+6.2.Modelos y entidades de Datos PAGEREF _Toc224347109 \h 48
+6.2.1.Estructura Obligatoria PAGEREF _Toc224347110 \h 48
+6.2.2.Null Safety PAGEREF _Toc224347111 \h 48
+6.2.3.Inmutabilidad PAGEREF _Toc224347112 \h 49
+6.2.4.SerializaciÃ³n y DeserializaciÃ³n PAGEREF _Toc224347113 \h 49
+6.2.5.SeparaciÃ³n de Responsabilidades PAGEREF _Toc224347114 \h 49
+6.2.6.Validaciones Estructurales PAGEREF _Toc224347115 \h 50
+6.2.7.Evidencia y Control PAGEREF _Toc224347116 \h 50
+6.3.Manejo de Excepciones PAGEREF _Toc224347117 \h 50
+6.3.1.Principios Generales PAGEREF _Toc224347118 \h 51
+6.3.2.Excepciones Personalizadas PAGEREF _Toc224347119 \h 51
+6.3.3.Manejo por Capas PAGEREF _Toc224347120 \h 53
+6.3.4.Mensajes al Usuario PAGEREF _Toc224347121 \h 53
+6.3.5.Registro Obligatorio PAGEREF _Toc224347122 \h 53
+6.3.6.Control y AuditorÃ­a PAGEREF _Toc224347123 \h 53
+6.4.InternacionalizaciÃ³n (i18n) PAGEREF _Toc224347124 \h 54
+6.4.1.Alcance y polÃ­tica PAGEREF _Toc224347125 \h 54
+6.4.2.ConfiguraciÃ³n de l10n.yaml (oficial, sin synthetic-package) PAGEREF _Toc224347126 \h 55
+6.4.3.Nomenclatura snake_case PAGEREF _Toc224347127 \h 57
+6.4.4.Ejemplo de archivos .arb PAGEREF _Toc224347128 \h 57
+6.4.5.InicializaciÃ³n en la app PAGEREF _Toc224347129 \h 58
+6.4.6.Validaciones y Calidad PAGEREF _Toc224347130 \h 59
+6.4.7.AutomatizaciÃ³n y CI PAGEREF _Toc224347131 \h 60
+6.5.Cliente HTTP (Consumo de APIs) PAGEREF _Toc224347132 \h 61
+6.5.1.ConfiguraciÃ³n Centralizada PAGEREF _Toc224347133 \h 61
+6.5.2.ConfiguraciÃ³n Obligatoria PAGEREF _Toc224347134 \h 62
+6.5.3.Manejo de CÃ³digos HTTP PAGEREF _Toc224347135 \h 62
+6.5.4.Interceptores PAGEREF _Toc224347136 \h 62
+6.5.5.SeparaciÃ³n por Capas PAGEREF _Toc224347137 \h 63
+6.5.6.Contratos y Consistencia PAGEREF _Toc224347138 \h 63
+6.5.7.Evidencia y AuditorÃ­a PAGEREF _Toc224347139 \h 63
+6.6.GestiÃ³n de Errores y Logs PAGEREF _Toc224347140 \h 64
+6.6.1.Principios Generales PAGEREF _Toc224347141 \h 64
+6.6.2.Niveles de Registro PAGEREF _Toc224347142 \h 64
+6.6.3.UbicaciÃ³n y CentralizaciÃ³n PAGEREF _Toc224347143 \h 65
+6.6.4.Restricciones de Seguridad PAGEREF _Toc224347144 \h 65
+6.6.5.Entorno de ProducciÃ³n PAGEREF _Toc224347145 \h 65
+6.6.6.IntegraciÃ³n con Manejo de Excepciones PAGEREF _Toc224347146 \h 65
+6.6.7.Evidencia y AuditorÃ­a de logging PAGEREF _Toc224347147 \h 66
+6.7.Seguridad en el Cliente (Almacenamiento de Tokens) PAGEREF _Toc224347148 \h 66
+6.7.1.Tipos de Token PAGEREF _Toc224347149 \h 66
+6.7.2.Almacenamiento Seguro PAGEREF _Toc224347150 \h 66
+6.7.3.PolÃ­tica de ExpiraciÃ³n y RenovaciÃ³n PAGEREF _Toc224347151 \h 67
+6.7.4.Manejo de Respuestas 401 PAGEREF _Toc224347152 \h 67
+6.7.5.ComunicaciÃ³n Segura PAGEREF _Toc224347153 \h 67
+6.7.6.EliminaciÃ³n Segura PAGEREF _Toc224347154 \h 68
+6.7.7.Restricciones en Entornos Comprometidos PAGEREF _Toc224347155 \h 68
+7.Frontend EstÃ¡ndares PAGEREF _Toc224347156 \h 69
+7.1.DistribuciÃ³n de pantalla (MenÃºs, tablas, formularios). PAGEREF _Toc224347157 \h 69
+7.1.1.LÃ³gica de Espaciado Universal (Atomic Spacing) PAGEREF _Toc224347158 \h 69
+7.1.2.MenÃº principal PAGEREF _Toc224347159 \h 70
+7.1.2.1.Arquitectura y UbicaciÃ³n Adaptativa PAGEREF _Toc224347160 \h 70
+7.1.2.2.Estructura del MenÃº PAGEREF _Toc224347161 \h 70
+7.1.2.3.AplicaciÃ³n visual PAGEREF _Toc224347162 \h 71
+7.1.2.4.Espaciado e InteracciÃ³n PAGEREF _Toc224347163 \h 71
+7.1.3.Menu lateral (Drawer / NavigationDrawer o NavigationRail) PAGEREF _Toc224347164 \h 72
+7.1.3.1.TipografÃ­a PAGEREF _Toc224347165 \h 72
+7.1.4.Tablas (DataTables y listas estructuradas) PAGEREF _Toc224347166 \h 73
+7.1.4.1.Reglas de diseÃ±o para tablas PAGEREF _Toc224347167 \h 74
+7.1.5.Formularios PAGEREF _Toc224347168 \h 76
+7.1.5.1.Estructura General del Layout PAGEREF _Toc224347169 \h 76
+7.1.5.2.Contenedor del formulario PAGEREF _Toc224347170 \h 77
+7.1.5.3.Orden EstÃ¡ndar de Campos PAGEREF _Toc224347171 \h 77
+7.1.5.4.EstÃ¡ndar Visual de Inputs PAGEREF _Toc224347172 \h 78
+7.1.5.5.Botones de AcciÃ³n PAGEREF _Toc224347173 \h 78
+7.1.5.6.Estados del Formulario PAGEREF _Toc224347174 \h 79
+7.1.5.7.Reglas de diseÃ±o para formularios PAGEREF _Toc224347175 \h 79
+7.1.5.8.TamaÃ±o Uniforme de Inputs PAGEREF _Toc224347176 \h 81
+7.1.6.Comportamiento general PAGEREF _Toc224347177 \h 81
+7.1.6.1.ValidaciÃ³n de Datos PAGEREF _Toc224347178 \h 82
+7.1.6.2.ValidaciÃ³n antes del envÃ­o PAGEREF _Toc224347179 \h 82
+7.1.6.3.Estados del Formulario PAGEREF _Toc224347180 \h 82
+7.1.6.4.NavegaciÃ³n y Enfoque (Focus Management) PAGEREF _Toc224347181 \h 83
+7.1.6.5.Confirmaciones y Feedback (ComunicaciÃ³n) PAGEREF _Toc224347182 \h 83
+7.1.7.Zona segura (SafeArea) y vistas especiales. PAGEREF _Toc224347183 \h 84
+7.1.8.GestiÃ³n de Ãreas de IntrusiÃ³n (Safe Area) PAGEREF _Toc224347184 \h 84
+7.1.9.MÃ¡rgenes Seguros y Atomic Spacing PAGEREF _Toc224347185 \h 85
+7.1.10.Manejo del Teclado (Keyboard & Layout Overflow) PAGEREF _Toc224347186 \h 86
+7.1.11.Vistas especiales PAGEREF _Toc224347187 \h 86
+7.1.12.Reglas de diseÃ±o y composiciÃ³n PAGEREF _Toc224347188 \h 87
+7.1.13.Estados visuales PAGEREF _Toc224347189 \h 87
+7.2.Fuente / TipografÃ­a PAGEREF _Toc224347190 \h 88
+7.2.1.Reglas de uso tipogrÃ¡fico PAGEREF _Toc224347191 \h 89
+7.3.Iconos PAGEREF _Toc224347192 \h 90
+7.3.1.Reglas de ImplementaciÃ³n PAGEREF _Toc224347193 \h 90
+7.3.2.Nomenclatura de Archivos y Alias PAGEREF _Toc224347194 \h 90
+7.3.2.1.Reglas del sistema de alias PAGEREF _Toc224347195 \h 91
+7.3.3.CÃ³mo agregar un Ã­cono nuevo al catÃ¡logo (proceso de aprobaciÃ³n) PAGEREF _Toc224347196 \h 91
+7.3.4.CatÃ¡logo Extendido de Iconos EstÃ¡ndar PAGEREF _Toc224347197 \h 92
+7.3.5.Widget Institucional PAGEREF _Toc224347198 \h 104
+7.4.Tipos de Notificaciones PAGEREF _Toc224347199 \h 106
+7.4.1.Alertas Modales (DiÃ¡logos Material) PAGEREF _Toc224347200 \h 106
+7.4.2.Notificaciones Flotantes (SnackBar / MaterialBanner): PAGEREF _Toc224347201 \h 108
+7.4.3.Contenido Textual y Tono PAGEREF _Toc224347202 \h 109
+7.4.4.Reglas de Consistencia PAGEREF _Toc224347203 \h 109
+7.4.5.Â¿CuÃ¡ndo Usar Cada Tipo de NotificaciÃ³n? PAGEREF _Toc224347204 \h 110
+7.5.EstÃ¡ndar de TamaÃ±os para Componentes PAGEREF _Toc224347205 \h 110
+7.5.1.Botones y Acciones Principales PAGEREF _Toc224347206 \h 111
+7.5.1.1.JerarquÃ­a de botones PAGEREF _Toc224347207 \h 111
+7.5.1.2.Especificaciones de dimensiÃ³n y estilo PAGEREF _Toc224347208 \h 111
+7.5.1.3.Restricciones del texto del botÃ³n PAGEREF _Toc224347209 \h 112
+7.5.1.4.Lista de palabras aprobadas por tipo de botÃ³n PAGEREF _Toc224347210 \h 113
+7.5.2.Campos de Texto e Inputs PAGEREF _Toc224347211 \h 114
+7.5.3.Selectores, Toggles y Controles Binarios PAGEREF _Toc224347212 \h 114
+7.5.4.Tarjetas, Contenedores y Ãreas Informativas PAGEREF _Toc224347213 \h 115
+7.5.5.Avatares PAGEREF _Toc224347214 \h 115
+7.6.Mapeo de acciones y colores. PAGEREF _Toc224347215 \h 116
+7.6.1.Principios generales PAGEREF _Toc224347216 \h 120
+7.6.2.Paleta de colores institucional PAGEREF _Toc224347217 \h 121
+8.Proyectos Externos a OMEGA PAGEREF _Toc224347218 \h 122
+8.1.Uso de LibrerÃ­as y Dependencias Externas PAGEREF _Toc224347219 \h 123
+8.2.RevisiÃ³n TÃ©cnica de Componentes Externos PAGEREF _Toc224347220 \h 123
+8.3.Restricciones de Seguridad PAGEREF _Toc224347221 \h 124
+8.4.Control y AuditorÃ­a PAGEREF _Toc224347222 \h 124
+Historial Interno de Versiones PAGEREF _Toc224347223 \h 125
+Ãndice de tablas
+ TOC \h \z \c "Tabla" Tabla 1 - Referencias cruzadas con otros manuales del SGC PAGEREF _Toc224347224 \h 15
+Tabla 2 - LÃ­mites obligatorios de peso para recursos estÃ¡ticos (assets) PAGEREF _Toc224347225 \h 19
+Tabla 3 - Requisitos de hardware PAGEREF _Toc224347226 \h 20
+Tabla 4 - Estructura por Flutter PAGEREF _Toc224347227 \h 23
+Tabla 5 â€“ Directorio /lib PAGEREF _Toc224347228 \h 23
+Tabla 6 - Directorio /core PAGEREF _Toc224347229 \h 24
+Tabla 7 - Directorio features PAGEREF _Toc224347230 \h 25
+Tabla 8 - Lineamientos mÃ³dulos PAGEREF _Toc224347231 \h 26
+Tabla 9 - Prefijos PAGEREF _Toc224347232 \h 30
+Tabla 10 - Nombres en Dart PAGEREF _Toc224347233 \h 31
+Tabla 11 - Campos prologo PAGEREF _Toc224347234 \h 35
+Tabla 12 â€“ Versionado PAGEREF _Toc224347235 \h 39
+Tabla 13 - Estructura estÃ¡ndar de un mensaje de error PAGEREF _Toc224347236 \h 40
+Tabla 14 - Mensajes â€” correcto vs. Incorrecto PAGEREF _Toc224347237 \h 41
+Tabla 15 - Ejemplo condicionales PAGEREF _Toc224347238 \h 41
+Tabla 16 - Uso recomendado por tipo de ciclo PAGEREF _Toc224347239 \h 42
+Tabla 17 - Uso de colecciones PAGEREF _Toc224347240 \h 44
+Tabla 18 - Sufijos obligatorios de clases PAGEREF _Toc224347241 \h 46
+Tabla 19 â€“ Criterio de AgrupaciÃ³n PAGEREF _Toc224347242 \h 52
+Tabla 20 - Herramientas para proyectos PAGEREF _Toc224347243 \h 55
+Tabla 21 - Archivo I10n.yaml en flutter PAGEREF _Toc224347244 \h 56
+Tabla 22 - Uso de nomenclatura PAGEREF _Toc224347245 \h 57
+Tabla 23 - Reglas de gestiÃ³n de Strings en UI PAGEREF _Toc224347246 \h 60
+Tabla 24 - Atomic spacing PAGEREF _Toc224347247 \h 69
+Tabla 25 - Adaptabilidad componentes de navegacion en diferentes dispositivos PAGEREF _Toc224347248 \h 70
+Tabla 26 - ImplementaciÃ³n de navegaciÃ³n segÃºn dispositivo PAGEREF _Toc224347249 \h 70
+Tabla 27 - EstÃ¡ndares visuales del menÃº principal y menÃº lateral PAGEREF _Toc224347250 \h 71
+Tabla 28 - Reglas de espaciado e interacciÃ³n del menÃº PAGEREF _Toc224347251 \h 72
+Tabla 29 - Especificaciones de dimensiÃ³n y espaciado del menÃº lateral PAGEREF _Toc224347252 \h 72
+Tabla 30 - JerarquÃ­a tipogrÃ¡fica del menÃº PAGEREF _Toc224347253 \h 72
+Tabla 31 - Componente base y uso PAGEREF _Toc224347254 \h 73
+Tabla 32 - JerarquÃ­a de capas para contenedores de tabla PAGEREF _Toc224347255 \h 74
+Tabla 33 - ParÃ¡metros de espaciado estructural PAGEREF _Toc224347256 \h 74
+Tabla 34 - JerarquÃ­a tipogrÃ¡fica en tablas PAGEREF _Toc224347257 \h 74
+Tabla 35 - AlineaciÃ³n de datos en tablas PAGEREF _Toc224347258 \h 75
+Tabla 36 - Espaciado estructural en formularios PAGEREF _Toc224347259 \h 77
+Tabla 37 - JerarquÃ­a tipogrÃ¡fica para tÃ­tulos de secciÃ³n PAGEREF _Toc224347260 \h 78
+Tabla 38 - TipografÃ­a aplicada a los campos del formulario PAGEREF _Toc224347261 \h 78
+Tabla 39 - Estados y comportamiento del formulario PAGEREF _Toc224347262 \h 79
+Tabla 40 - Espaciado entre elementos del formulario PAGEREF _Toc224347263 \h 80
+Tabla 41 - Estados visuales de campos de formulario PAGEREF _Toc224347264 \h 81
+Tabla 42 - Dimensiones y espaciado estÃ¡ndar de inputs PAGEREF _Toc224347265 \h 81
+Tabla 43 - propiedades de deshabilitaciÃ³n de botones e inputs PAGEREF _Toc224347266 \h 83
+Tabla 44 - ConfiguraciÃ³n de acciones del teclado para navegaciÃ³n de formularios PAGEREF _Toc224347267 \h 83
+Tabla 45 - EstÃ¡ndares de confirmaciÃ³n y retroalimentaciÃ³n PAGEREF _Toc224347268 \h 84
+Tabla 46 - Especificaciones de protecciÃ³n de contenido y zonas seguras PAGEREF _Toc224347269 \h 85
+Tabla 47 - Tipos de vistas especiales y propÃ³sitos de implementaciÃ³n PAGEREF _Toc224347270 \h 86
+Tabla 48 - Espaciado estandar Safe Area PAGEREF _Toc224347271 \h 87
+Tabla 49 - Tabla maestra de tipografÃ­a PAGEREF _Toc224347272 \h 89
+Tabla 50 - Especificaciones de librerÃ­a y estilo de iconos. PAGEREF _Toc224347273 \h 90
+Tabla 51 - Iconos para Usuarios y Roles PAGEREF _Toc224347274 \h 94
+Tabla 52 - Iconos de Acciones (CRUD y comunes) PAGEREF _Toc224347275 \h 95
+Tabla 53 - Iconos para Estados, Alertas y Notificaciones PAGEREF _Toc224347276 \h 97
+Tabla 54 - Iconos para Archivos y Directorios PAGEREF _Toc224347277 \h 98
+Tabla 55 - Iconos para Procesos, ConfiguraciÃ³n y Carga PAGEREF _Toc224347278 \h 99
+Tabla 56 - Iconos para NavegaciÃ³n e Interfaz PAGEREF _Toc224347279 \h 100
+Tabla 57 - Iconos para ComunicaciÃ³n PAGEREF _Toc224347280 \h 101
+Tabla 58 - Iconos para Listas, Ordenamiento y Filtros PAGEREF _Toc224347281 \h 102
+Tabla 59 - Iconos para Acceso y Seguridad PAGEREF _Toc224347282 \h 103
+Tabla 60 - uso correcto del componente de iconos PAGEREF _Toc224347283 \h 105
+Tabla 61 - Reglas de color para iconos segÃºn el fondo PAGEREF _Toc224347284 \h 106
+Tabla 62 - Especificaciones de tipos de notificaciones y alertas. PAGEREF _Toc224347285 \h 107
+Tabla 63 - Reglas de uso:  Flotantes PAGEREF _Toc224347286 \h 108
+Tabla 64 - EstÃ¡ndares de redacciÃ³n PAGEREF _Toc224347287 \h 109
+Tabla 65 - Criterios de uso para alertas modales y flotantes. PAGEREF _Toc224347288 \h 110
+Tabla 66 - JerarquÃ­a de botones: tipos, uso y colores obligatorios PAGEREF _Toc224347289 \h 111
+Tabla 67 -DimensiÃ³n , estilo y constantes de referencia para botones PAGEREF _Toc224347290 \h 112
+Tabla 68 - Palabras aprobadas para el texto de botones por tipo de jerarquÃ­a PAGEREF _Toc224347291 \h 113
+Tabla 69 - Estados visuales y comportamiento de botones en Flutter PAGEREF _Toc224347292 \h 114
+Tabla 70 - DefiniciÃ³n de la semÃ¡ntica del color por tipo de acciÃ³n. PAGEREF _Toc224347293 \h 116
+Tabla 71 - Matriz de mapeo cromÃ¡tico y niveles del sistema. PAGEREF _Toc224347294 \h 117
+Tabla 72 - ClasificaciÃ³n de botones por jerarquÃ­a y uso funcional. PAGEREF _Toc224347295 \h 118
+Tabla 73 - Tabla de colores para estados de iconos. PAGEREF _Toc224347296 \h 118
+Tabla 74 - Especificaciones cromÃ¡ticas para estados de Input en formularios. PAGEREF _Toc224347297 \h 119
+Tabla 75 - Colores y capas de tablas PAGEREF _Toc224347298 \h 119
+Tabla 76 - Especificaciones tipogrÃ¡ficas y cromÃ¡ticas para vistas especiales PAGEREF _Toc224347299 \h 120
+Tabla 77 - Paleta de colores PAGEREF _Toc224347300 \h 122
+Ãndice de figuras
+ TOC \h \z \c "Figura" Figura 1 - Ejemplo de Muestra Comentario excedido PAGEREF _Toc224348371 \h 27
+Figura 2 - Ejemplo de llave de apertura - Clases y MÃ©todos PAGEREF _Toc224348372 \h 28
+Figura 3 - Llave de apertura - Estructuras de Control PAGEREF _Toc224348373 \h 28
+Figura 4 - Ejemplo de Llave de cierre PAGEREF _Toc224348374 \h 29
+Figura 5 - Ejemplo de Identificadores â€“ uso correcto PAGEREF _Toc224348375 \h 29
+Figura 6 - Ejemplo de nomenclatura Dart PAGEREF _Toc224348376 \h 31
+Figura 7 - Ejemplo de auth_exports.dart PAGEREF _Toc224348377 \h 32
+Figura 8 - Ejemplo de comparativa con y sin barrel PAGEREF _Toc224348378 \h 33
+Figura 9 - Ejemplo de Estructura presentation â€“ Ã¡rbol de carpetas PAGEREF _Toc224348379 \h 34
+Figura 10 - Ejemplo de Cabecera PAGEREF _Toc224348380 \h 35
+Figura 11 - Ejemplo de Cabecera llena PAGEREF _Toc224348381 \h 36
+Figura 12 - Ejemplo de Comentarios de lÃ­nea Ãºnica PAGEREF _Toc224348382 \h 36
+Figura 13 - Ejemplo Comentarios Bloque PAGEREF _Toc224348383 \h 37
+Figura 14 - Ejemplo Comentarios DocumentaciÃ³n PAGEREF _Toc224348384 \h 37
+Figura 15 - TODO y FIXME PAGEREF _Toc224348385 \h 38
+Figura 16 - Sintaxis List.generate PAGEREF _Toc224348386 \h 43
+Figura 17 - Sintaxis List.builder PAGEREF _Toc224348387 \h 43
+Figura 18 - Ejemplo funciones de alto orden PAGEREF _Toc224348388 \h 44
+Figura 19 - ejemplo no recomendado para funciones de alto orde PAGEREF _Toc224348389 \h 45
+Figura 20 - ejemplo de estilo de anidamiento del cÃ³digo PAGEREF _Toc224348390 \h 45
+Figura 21 - Archivo l10n.yaml PAGEREF _Toc224348391 \h 56
+Figura 22 - ConfiguraciÃ³n de MaterialApp para internacionalizaciÃ³n. PAGEREF _Toc224348392 \h 59
+Figura 23 - Script de verificaciÃ³n PAGEREF _Toc224348393 \h 61
+Figura 24 - Flujo para API PAGEREF _Toc224348394 \h 63
+Figura 25 - DefiniciÃ³n de rutas para el registro centralizado. PAGEREF _Toc224348395 \h 65
+Figura 25 - manejo de logs en /core PAGEREF _Toc224348396 \h 65
+Figura 26 - Truncar contenido largo de una tabla PAGEREF _Toc224348397 \h 75
+Figura 27 â€“ Arquitectura 2 archivos PAGEREF _Toc224348398 \h 104
+Figura 28 - Catalogo alias PAGEREF _Toc224348399 \h 104
+Figura 29 - Widget institucional PAGEREF _Toc224348400 \h 105
+IntroducciÃ³n del manual de programaciÃ³n
+Referencias CruzadasÂ 
+Para su aplicaciÃ³n,Â seÂ deberÃ¡nÂ consultar los siguientes manuales del SGC de OMEGAÂ Solutions:Â 
+Manual
+CÃ³digo
+RelaciÃ³n con este manual
+Manual de CalidadÂ 
+MC-OMEGA-01Â 
+EstÃ¡ndares generales de documentaciÃ³n, formatos, control documental y gestiÃ³n de versiones aplicables a todos los entregables.Â 
+Manual de Base de DatosÂ 
+MB-OMEGA-03Â 
+Lineamientos para el diseÃ±o, nomenclatura y administraciÃ³n de la base de datos del sistema desarrollado.Â 
+Manual de DesarrolloÂ 
+MD-OMEGA-02
+MetodologÃ­a Espiral que rige el proceso de desarrollo, formatos de requerimientos (DE-01, DE-02), diagramas UML y estÃ¡ndares de entrega que deben alinearse con el cÃ³digo Flutter producido.
+Manual de ProgramaciÃ³n LaravelÂ 
+MPL-OMEGA-05Â 
+EstÃ¡ndares de codificaciÃ³n para el desarrollo de la capa web yÂ backendÂ del sistema.Â 
+Tabla  SEQ Tabla \* ARABIC 1 - Referencias cruzadas con otros manuales del SGC
+Requisitos Previos de Software
+OMEGA Solutions establece los requisitos tÃ©cnicos para el desarrollo de aplicaciones mÃ³viles basadas en Flutter con el objetivo de garantizar uniformidad tecnolÃ³gica, compatibilidad entre entornos y control de versiones conforme al Sistema de GestiÃ³n de Calidad.
+El cumplimiento de los requisitos definidos en este apartado es obligatorio para todo el personal tÃ©cnico involucrado en el desarrollo de soluciones Flutter.
+Framework Principal
+EstÃ¡ndar Institucional
+OMEGA establece como framework oficial para desarrollo mÃ³vil:
+Flutter (Stable Channel)
+VersiÃ³n mÃ­nima obligatoria
+Se deberÃ¡ utilizar:
+Se deberÃ¡ utilizar la versiÃ³n estable de Flutter aprobada para el proyecto por el LÃ­der de Ãrea.
+No se permitirÃ¡ el uso de versiones Beta o Dev en entornos productivos.
+La versiÃ³n autorizada deberÃ¡ documentarse en:
+pubspec.yaml
+Minuta tÃ©cnica correspondiente (CA-01)
+Historial del repositorio
+Lineamientos obligatorios
+Se deberÃ¡ ejecutar Flutter doctor antes de iniciar cualquier proyecto.
+No se permitirÃ¡ desarrollo en versiones distintas dentro del mismo equipo.
+La versiÃ³n deberÃ¡ mantenerse sincronizada mediante control interno definido por el Ã¡rea tÃ©cnica.
+Restricciones
+No se permitirÃ¡ mezclar versiones del SDK de Flutter dentro del mismo proyecto o equipo de desarrollo.
+No se permitirÃ¡ modificar archivos generados automÃ¡ticamente sin justificaciÃ³n tÃ©cnica documentada.
+Lenguaje Base y Gestor de Dependencias
+Lenguaje Base
+OMEGA establece como lenguaje oficial:
+Dart (Null Safety habilitado obligatoriamente)
+Reglas obligatorias
+Todo proyecto deberÃ¡ tener null safety activado.
+No se permitirÃ¡ cÃ³digo legacy sin null safety.
+El uso de dynamic debe evitarse en la lÃ³gica de negocio y estructuras internas del sistema. Se permite su uso Ãºnicamente cuando sea requerido por el lenguaje o librerÃ­as externas.
+Gestor de Dependencias
+Se utilizarÃ¡ exclusivamente:
+Pub (pub.dev)
+Lineamientos de dependencias
+Toda dependencia deberÃ¡ declararse en pubspec.yaml.
+No se permitirÃ¡ utilizar librerÃ­as externas que no estÃ©n registradas o controladas dentro del repositorio institucional del proyecto.
+Las versiones deberÃ¡n fijarse usando restricciones semÃ¡nticas (ej. ^1.2.0).
+No se permitirÃ¡ actualizar dependencias sin validar impacto tÃ©cnico.
+Control y AuditorÃ­a
+Las dependencias deberÃ¡n revisarse en cada iteraciÃ³n.
+Se deberÃ¡ verificar compatibilidad y vulnerabilidades.
+Cualquier actualizaciÃ³n mayor deberÃ¡ documentarse en control de cambios.
+Restricciones de peso y tamaÃ±o de archivos (Assets)
+Para garantizar el rendimiento, tiempo de carga y experiencia del usuario en todos los dispositivos objetivo, se establecen los siguientes lÃ­mites obligatorios de peso para los recursos estÃ¡ticos incluidos en la aplicaciÃ³n:
+Tipo de archivo
+Formato permitido
+LÃ­mite mÃ¡ximo
+ObservaciÃ³n
+ImÃ¡genes rasterizadas (UI general) 
+WebP (preferido), PNG, JPG 
+150 KB por imagen 
+Usar WebP siempre que sea posible. JPG solo para fotografÃ­as. PNG solo para transparencias. 
+ImÃ¡genes de fondo (splash / banners) 
+WebP, PNG 
+300 KB por imagen 
+Las imÃ¡genes de fondo de pantalla completa no deben superar este lÃ­mite incluyendo variante 2x y 3x. 
+Ãconos personalizados (SVG) 
+SVG optimizado 
+4 KB por archivo 
+Sin metadatos innecesarios. Usar herramienta SVGO antes de incluir. 
+Ãconos en rasterizado (PNG) 
+PNG con transparencia 
+10 KB por archivo 
+Solo cuando no se disponga de variante SVG. 
+TipografÃ­as personalizadas 
+TTF, OTF, WOFF2 
+100 KB por variante de peso 
+Solo para activos en el bundle. Si la fuente excede el peso, debe usarse carga dinÃ¡mica.
+Google Fonts
+N/A (Paquete)
+Sin lÃ­mite en bundle
+Preferir siempre carga vÃ­a paquete google_fonts para evitar el aumento del tamaÃ±o del APK/IPA.
+Archivos de localizaciÃ³n (.arb) 
+JSON (ARB) 
+50 KB por archivo de idioma 
+Mantener solo los strings utilizados activamente. Eliminar claves obsoletas. 
+Bundle total de la app (APK/IPA) 
+APK / IPA 
+50 MB sin activos multimedia 
+Si el bundle supera este lÃ­mite, revisar dependencias no utilizadas con Flutter analyze. 
+Bundle con activos multimedia 
+APK / IPA 
+100 MB mÃ¡ximo 
+Requiere aprobaciÃ³n del LÃ­der de Ãrea. Documentar justificaciÃ³n en minuta CA-01.
+Tabla  SEQ Tabla \* ARABIC 2 - LÃ­mites obligatorios de peso para recursos estÃ¡ticos (assets)
+Reglas adicionales de optimizaciÃ³n obligatoria
+Toda imagen mayor a 150 KB que se incluya en la aplicaciÃ³n deberÃ¡ justificarse documentalmente y someterse a revisiÃ³n tÃ©cnica.
+Los archivos de fuente no deben incluir variantes de peso que no se utilicen en el sistema tipogrÃ¡fico definido.
+Durante la revisiÃ³n tÃ©cnica (auditorÃ­a) se verificarÃ¡ el peso del bundle compilado. Superar los lÃ­mites definidos sin justificaciÃ³n documentada constituirÃ¡ desviaciÃ³n tÃ©cnica.
+Requisitos de Hardware y Sistema Operativo
+OMEGA Solutions establece los requisitos mÃ­nimos de hardware y sistema operativo para garantizar un entorno de desarrollo estable, eficiente y compatible con el framework institucional.
+Componente
+Requisito mÃ­nimo
+Requisito Recomendado
+RAM
+8 GB
+16 GB
+Almacenamiento
+20 GB libres
+50 GB libres
+Procesador
+64 bits, 4 nÃºcleos
+64 bits, 6+ nÃºcleos
+virtualizaciÃ³n
+Habilitada en BIOS
+Obligatoria
+ El incumplimiento de estos requisitos podrÃ¡ generar inestabilidad en la compilaciÃ³n, errores en emulaciÃ³n o bajo rendimiento durante el desarrollo.
+Tabla  SEQ Tabla \* ARABIC 3 - Requisitos de hardware
+Sistema Operativo compatible
+Se autoriza el uso de:
+Windows 10 o superior (64 bits).
+macOS versiÃ³n compatible con Xcode vigente.
+Linux (distribuciones LTS compatibles con Flutter, por ejemplo Ubuntu LTS).
+No se permitirÃ¡:
+Sistemas operativos desactualizados.
+Versiones sin soporte oficial.
+Entornos modificados que comprometan estabilidad.
+Requisitos adicionales para iOS
+Para desarrollo y compilaciÃ³n iOS es obligatorio:
+macOS
+Xcode instalado y actualizado
+Cuenta de desarrollador configurada (cuando aplique)
+Control y verificaciÃ³n
+Previo al inicio del proyecto:
+Cada desarrollador deberÃ¡ validar compatibilidad mediante flutter doctor.
+El lÃ­der tÃ©cnico podrÃ¡ solicitar evidencia de configuraciÃ³n correcta.
+Cualquier incidencia tÃ©cnica deberÃ¡ documentarse en la minuta tÃ©cnica correspondiente (CA-01).
+Entorno de Desarrollo
+IDE Oficial
+OMEGA autoriza los siguientes entornos:
+Visual Studio Code
+Android Studio
+No se permitirÃ¡ el uso de editores que no cuenten con soporte oficial compatibles con Flutter SDK y Dart SDK.
+ConfiguraciÃ³n mÃ­nima obligatoria
+Cada desarrollador deberÃ¡ contar con:
+Flutter SDK instalado correctamente.
+Dart SDK integrado.
+Emulador Android o simulador iOS funcional.
+Acceso al repositorio institucional del proyecto.
+Git instalado y configurado.
+Control de Versiones
+Se deberÃ¡ utilizar:
+Git como sistema obligatorio de control de versiones
+Reglas:
+No se permitirÃ¡ desarrollo sin repositorio.
+No se permitirÃ¡ trabajo fuera de ramas controladas.
+El repositorio oficial deberÃ¡ alojarse en la plataforma institucional aprobada por OMEGA (ej. GitHub, GitLab o equivalente).
+Seguridad del Entorno
+No se permitirÃ¡ almacenar credenciales en texto plano.
+No se permitirÃ¡ subir archivos .env o archivos que contengan credenciales al repositorio institucional.
+Se deberÃ¡n respetar las polÃ­ticas de acceso definidas en el SGC .
+Evidencia Documental
+Como respaldo del cumplimiento:
+Captura de Flutter doc
+Registro de versiÃ³n del SDK
+ConfiguraciÃ³n inicial documentada en minuta tÃ©cnica
+Registro en carpeta oficial del proyecto conforme a estructura institucional 
+Estructura del proyecto Flutter
+JerarquÃ­a de carpetas y archivos principales
+Flutter genera de forma automÃ¡tica una estructura de carpetas estÃ¡ndar al crear un nuevo proyecto. La estructura generada por Flutter incluye los siguientes directorios de alto nivel:
+Directorio / Archivo
+DescripciÃ³n
+/lib 
+Todo el cÃ³digo fuente de la aplicaciÃ³n .
+/lib/main.dart 
+Punto de entrada general de la aplicaciÃ³n. 
+/test 
+Pruebas unitarias y de integraciÃ³n. 
+/pubspec.yaml 
+DeclaraciÃ³n de dependencias y metadatos del proyecto. 
+/android/ios/web 
+CÃ³digo especÃ­fico de plataforma (no modificar sin justificaciÃ³n).
+Tabla  SEQ Tabla \* ARABIC 4 - Estructura por Flutter
+OrganizaciÃ³n y almacenamiento de archivos
+Carpeta
+PropÃ³sito
+/lib/core
+Elementos reutilizables y configuraciÃ³n global del sistema.
+/lib/features
+MÃ³dulos funcionales independientes de la aplicaciÃ³n.
+/lib/main.dart
+InicializaciÃ³n del entorno y ejecuciÃ³n del sistema.
+ El directorio /lib contendrÃ¡ las siguientes carpetas y archivos principales:
+Tabla  SEQ Tabla \* ARABIC 5 â€“ Directorio /lib
+Estructura interna de /core
+/core
+Los elementos centralizados en /core deben segmentarse bajo la siguiente estructura: 
+Subdirectorio
+Contenido
+config/
+Archivos de configuraciÃ³n general, inicializaciÃ³n de rutas, parÃ¡metros de entorno y ajustes globales.
+connection/
+Clases encargadas de gestionar conexiones a servicios externos, APIs o bases de datos.
+constants/
+DefiniciÃ³n de valores fijos como colores, fuentes, textos, tamaÃ±os y estilos corporativos.
+errors/
+Estructuras para el manejo centralizado de errores, validaciones y excepciones del sistema.
+theme/
+DefiniciÃ³n de temas visuales, modo claro/oscuro, esquemas de color y tipografÃ­a.
+usecases/
+Casos de uso de carÃ¡cter general que puedan ser utilizados por distintos mÃ³dulos.
+widgets/
+Componentes visuales reutilizables a nivel global: botones, tarjetas, contenedores, indicadores.
+Tabla  SEQ Tabla \* ARABIC 6 - Directorio /core
+ Estructura interna de /features
+/features
+Cada mÃ³dulo funcional del sistema debe estar contenido dentro de la carpeta /features, mantenerse desacoplado de otros mÃ³dulos y comunicarse Ãºnicamente mediante interfaces o servicios definidos.
+Subcarpeta
+DescripciÃ³n
+business/
+LÃ³gica de negocio del mÃ³dulo: controladores, validadores y procesos internos.
+data/
+Modelos de datos, repositorios, servicios y adaptadores que gestionan la informaciÃ³n del mÃ³dulo.
+presentation/
+Elementos visuales del mÃ³dulo: screens, widgets y dialogs.
+bloc/
+Gestores de estado (Blocs, Cubits o Providers).
+Tabla  SEQ Tabla \* ARABIC 7 - Directorio features
+Lineamientos para module_name
+El nombre de cada mÃ³dulo dentro de /features debe respetar las siguientes reglas:
+El nombre se escribirÃ¡ en minÃºsculas utilizando nomenclatura snake_case para separar palabras.
+Debe ser breve, descriptivo y representativo de la funcionalidad principal que agrupa.
+Los nombres de mÃ³dulos deben mantenerse en inglÃ©s y reflejar una acciÃ³n, entidad o proceso funcional del sistema.
+Cada mÃ³dulo debe poseer un nombre Ãºnico dentro de /features.
+Ejemplos vÃ¡lidos:
+Nombre de mÃ³dulo
+Funcionalidad representada
+auth
+AutenticaciÃ³n y gestiÃ³n de sesiÃ³n.
+user_management
+AdministraciÃ³n de usuarios.
+product_catalog
+CatÃ¡logo de productos.
+order_tracking
+Seguimiento de pedidos.
+Tabla  SEQ Tabla \* ARABIC 8 - Lineamientos mÃ³dulos
+EstÃ¡ndares de Nomenclatura y Estilo de CÃ³digo
+Se definen las reglas de nomenclatura y el estilo de cÃ³digo para los proyectos desarrollados en OMEGA. Este documento incluye lineamientos para archivos, clases, variables, rutas y convenciones generales, con el objetivo de mantener uniformidad y claridad en todos los sistemas desarrollados con Flutter.
+Al nombrar cualquier elemento (archivo, clase, variable, versiÃ³n, commit o carpeta), se deben aplicar los siguientes criterios objetivos:
+Descriptivo: el nombre debe comunicar por sÃ­ solo quÃ© hace o quÃ© contiene el elemento, sin necesidad de leer su interior.
+EspecÃ­fico: evitar nombres genÃ©ricos como "data", "helper2", "nuevo", "temp" o "final". 
+En el idioma correcto: el cÃ³digo fuente y los nombres tÃ©cnicos (clases, variables, mÃ©todos) deben estar en inglÃ©s. Los comentarios, mensajes de error para usuarios y documentaciÃ³n tÃ©cnica deben estar en espaÃ±ol.
+Sin ambigÃ¼edad: un mismo nombre no debe poder interpretarse de dos formas distintas dentro del proyecto.
+Convenciones generales de codificaciÃ³n
+Idioma: Todo el cÃ³digo fuente (clases, variables, mÃ©todos y constantes) deberÃ¡ escribirse en espaÃ±ol, siguiendo las convenciones oficiales de Dart.Los comentarios y documentaciÃ³n interna podrÃ¡n redactarse en espaÃ±ol para facilitar la comprensiÃ³n del equipo.
+La sangrÃ­a del cÃ³digo deberÃ¡ realizarse utilizando espacios (2 espacios por nivel) conforme al estÃ¡ndar oficial de Dart.
+Longitud de las lÃ­neas de cÃ³digo: Todo el cÃ³digo fuente deberÃ¡ limitarse a un mÃ¡ximo de 120 caracteres por lÃ­nea. 
+Excepciones permitidas:
+Cadenas literales extensas (strings): consultas SQL, mensajes de error o fragmentos HTML/JSON incrustados.
+Rutas, URLs o imports: cuando su divisiÃ³n afecte el funcionamiento o interpretaciÃ³n correcta del cÃ³digo.
+Comentarios y docblocks: se procurarÃ¡ mantenerlos en 120 caracteres; sin embargo, ejemplos de cÃ³digo, comandos de consola o salidas de programas podrÃ¡n superar el lÃ­mite.
+CÃ³digo autogenerado: archivos producidos automÃ¡ticamente por frameworks quedan exceptuados.
+Cuando una lÃ­nea exceda el lÃ­mite y no aplique una excepciÃ³n, deberÃ¡ justificarse mediante un comentario en la misma lÃ­nea o al inicio del bloque:
+Figura  SEQ Figura \* ARABIC 1 - Ejemplo de Muestra Comentario excedido
+Uso de llaves de inicio de cÃ³digo
+Llave de apertura - Clases y MÃ©todos
+La llave de apertura { debe colocarse en la lÃ­nea inmediata inferior a la declaraciÃ³n, alineada verticalmente con el inicio de la misma.
+Figura  SEQ Figura \* ARABIC 2 - Ejemplo de llave de apertura - Clases y MÃ©todos
+Llave de apertura - Estructuras de Control
+Para sentencias if, else, for, while, do-while y switch: la llave de apertura { se coloca en la misma lÃ­nea que la declaraciÃ³n de la estructura de control (estilo K&R). Las llaves son siempre obligatorias, incluso si el cuerpo es de una sola lÃ­nea.
+Figura  SEQ Figura \* ARABIC 3 - Llave de apertura - Estructuras de Control
+Llave de cierre
+La llave de cierre } debe colocarse en una nueva lÃ­nea inmediatamente despuÃ©s de terminar el bloque de cÃ³digo, manteniendo el mismo nivel de sangrÃ­a que la lÃ­nea donde se abriÃ³ el bloque (class, method, if, for, etc.).
+Figura  SEQ Figura \* ARABIC 4 - Ejemplo de Llave de cierre
+IdentificaciÃ³n de proyectos (prefijos)
+Cada sistema desarrollado en OMEGA debe contar con un cÃ³digo clave estandarizado compuesto por dos elementos:
+Cada sistema deberÃ¡ identificarse mediante un prefijo Ãºnico de proyecto (<PROJ>) compuesto por entre 2 y 4 caracteres en mayÃºsculas.
+Identifica al proyecto de forma breve y Ãºnica dentro del ecosistema OMEGA.
+Ejemplos: 
+OMG = Core OMEGA
+INV = Inventario
+RPT = Reportes
+Regla: Estas claves se usarÃ¡n en Application ID (Android), Bundle ID (iOS), nombre del paquete Dart (pubspec.yaml) y configuraciones de entorno (.env).
+Figura  SEQ Figura \* ARABIC 5 - Ejemplo de Identificadores â€“ uso correcto
+<PROJ>
+Slug
+Paquete Dart
+DescripciÃ³n
+OMG
+omg
+omg_core
+LibrerÃ­a compartida OMEGA
+CUS
+cus-app
+cus_app
+App de gestiÃ³n
+INV
+inv-mobile
+inv_mobile
+MÃ³dulo de inventario mÃ³vil
+RPT
+rpt-dashboard
+rpt_dashboard
+Panel de reportes
+Tabla  SEQ Tabla \* ARABIC 9 - Prefijos
+Nombres en Dart
+Dart distingue varios estilos de escritura segÃºn el tipo de identificador. La siguiente tabla resume las convenciones obligatorias en todos los proyectos OMEGA, alineadas con Effective Dart: Style.
+Tipo de identificador
+Estilo
+Ejemplos
+Tipos (Clases, ViewModels, Mixins, Typedefs)
+PascalCase
+User, LoginViewModel, AuthService, OnTapCallback
+Variables y Constantes
+camelCase
+userName, totalPrice, defaultPageSize
+MÃ©todos y Funciones
+camelCase
+getUserList(), calculateTotal()
+Booleanos
+is / has / can + camelCase
+isActive, hasErrors, canProceed
+Archivos (.dart) y Directorios
+snake_case
+user_profile.dart, core_utils/
+Recursos (Assets, Ãconos, ImÃ¡genes)
+snake_case
+logo_omega.png, usuario_agregar.svg
+Tabla  SEQ Tabla \* ARABIC 10 - Nombres en Dart
+Figura  SEQ Figura \* ARABIC 6 - Ejemplo de nomenclatura Dart
+Nombres en Vistas
+Las pantallas (screens) y componentes visuales (widgets) de Flutter siguen convenciones de nombre que comunican el dominio, la funciÃ³n y el tipo del artefacto de manera clara y consistente.
+Archivos y carpetas: Nomenclatura snake_case, sin espacios ni mayÃºsculas. Deben guardarse dentro de su carpeta correspondiente dentro de presentation/ (ver  REF _Ref224336080 \w \h 3.4  REF _Ref224336091 \h Archivos barril Barrel files)
+Archivos de screens: login_screen.dart, product_list_screen.dart
+Archivos de widgets: user_card_widget.dart, price_tag_widget.dart
+Clases de Screens: Nomenclatura PascalCase con sufijo Screen para pantallas completas.
+Ejemplos: LoginScreen, ProductListScreen, OrderDetailScreen
+Clases de Widgets: Nomenclatura PascalCase. todos los componentes definidos como widgets reutilizables deben incluir el sufijo Widget en el nombre de su clase 
+Ejemplos: CustomButtonWidget
+Variables y propiedades: Nomenclatura camelCase.
+Ejemplos: userName, orderTotal, selectedProduct
+Props (parÃ¡metros de constructor): camelCase en la definiciÃ³n de la clase; en el uso del widget se pasan con la misma nomenclatura camelCase.
+DefiniciÃ³n: final String userId;   â†’   Uso: UserCard(userId: user.id)
+Archivos barril (Barrel files)
+Reglas generales:
+Todo mÃ³dulo dentro de /features y cada submÃ³dulo dentro de /core deberÃ¡ contar con su propio archivo de exportaciÃ³n modular.
+Los archivos barrel deberÃ¡n contener exclusivamente instrucciones export..
+Cada archivo deberÃ¡ exportar exclusivamente los elementos que pertenezcan al mismo mÃ³dulo. 
+Nomenclatura: <module_name>_exports.dart
+Figura  SEQ Figura \* ARABIC 7 - Ejemplo de auth_exports.dart
+Beneficio en imports externos al mÃ³dulo:
+Figura  SEQ Figura \* ARABIC 8 - Ejemplo de comparativa con y sin barrel
+Estructura presentation/
+Dentro de presentation/ se establecen tres divisiones obligatorias para todos los mÃ³dulos de los proyectos OMEGA:
+screens/: Vistas principales o pantallas completas que representan una funcionalidad del mÃ³dulo. Equivalen a las rutas navegables de la app.
+widgets/: Componentes visuales reutilizables dentro del mismo mÃ³dulo. No representan pantallas completas; son partes de una pantalla.
+dialogs/: Ventanas emergentes, confirmaciones, alertas, bottom sheets y modales pertenecientes al mÃ³dulo.
+bloc/: BLoC o Cubit local a la capa de presentaciÃ³n del mÃ³dulo. Gestiona el estado de las screens y widgets de ese feature. Si el estado es compartido entre mÃ³dulos, se mueve a una capa superior (business/ o un mÃ³dulo core).
+Figura  SEQ Figura \* ARABIC 9 - Ejemplo de Estructura presentation â€“ Ã¡rbol de carpetas
+EstÃ¡ndares de DocumentaciÃ³n
+Este capÃ­tulo define las reglas que deberÃ¡n aplicarse en todos los proyectos OMEGA para la documentaciÃ³n del cÃ³digo fuente, la gestiÃ³n de versiones y la redacciÃ³n de mensajes de error orientados al usuario final.
+Estructura y contenido de la cabecera de prÃ³logo en archivos
+Todo archivo creado manualmente (controllers, models, services, screens, widgets, helpers) deberÃ¡ iniciar con una cabecera de prÃ³logo en forma de comentario de bloque, colocada inmediatamente antes de cualquier declaraciÃ³n import o class, siguiendo el formato estÃ¡ndar OMEGA.
+Campos obligatorios:
+Campo
+DescripciÃ³n
+Company
+Nombre de la empresa: OMEGA
+Project
+CÃ³digo corto del proyecto (<PROJ>) seguido del nombre
+File
+Nombre del archivo con su extensiÃ³n
+Created on
+Fecha de creaciÃ³n en formato dd/mm/yyyy
+Created by
+Nombre completo del desarrollador creador
+Reviewed by
+Nombre del revisor o QA que aprobÃ³ el archivo
+Changelog
+Historial de cambios: ID, fecha, autor y descripciÃ³n breve
+Tabla  SEQ Tabla \* ARABIC 11 - Campos prologo
+Formato estÃ¡ndar de cabecera:
+Figura  SEQ Figura \* ARABIC 10 - Ejemplo de Cabecera 
+Ejemplo aplicado â€” AuthController:
+Figura  SEQ Figura \* ARABIC 11 - Ejemplo de Cabecera llena
+Estilo de comentarios
+Los comentarios deberÃ¡n alinearse con la lÃ­nea de cÃ³digo a la que hacen referencia, colocarse encima de dicha lÃ­nea y limitarse a un mÃ¡ximo de 12py0 caracteres por lÃ­nea. OMEGA define tres tipos de comentarios con propÃ³sitos distintos:
+Comentarios de lÃ­nea Ãºnica ( // )
+Para aclaraciones breves o anotaciones puntuales sobre una expresiÃ³n o sentencia. El comentario se escribe en inglÃ©s, una lÃ­nea arriba del cÃ³digo que explica.
+Figura  SEQ Figura \* ARABIC 12 - Ejemplo de Comentarios de lÃ­nea Ãºnica
+Comentarios de bloque ( /* ... */ )
+Para explicar secciones de cÃ³digo extensas, decisiones de arquitectura o contexto necesario para entender un bloque completo.
+Figura  SEQ Figura \* ARABIC 13 - Ejemplo Comentarios Bloque
+Comentarios de documentaciÃ³n ( /// â€” comentarios)
+3740153790950Figura  SEQ Figura \* ARABIC 14 - Ejemplo Comentarios DocumentaciÃ³n
+Figura  SEQ Figura \* ARABIC 14 - Ejemplo Comentarios DocumentaciÃ³n
+center1095682Obligatorios en clases, mÃ©todos pÃºblicos y widgets. Se utilizan para generar documentaciÃ³n automÃ¡tica mediante dartdoc o IDEs. La primera lÃ­nea debe ser una frase corta en presente (mÃ¡x. 100 chars). Si se necesita mÃ¡s detalle, se agrega despuÃ©s de una lÃ­nea en blanco.
+Anotaciones especiales: TODO y FIXME
+// TODO: [Nombre] â€” DescripciÃ³n una tarea pendiente que debe implementarse en el futuro. Si existe un issue o ticket asociado, debe agregarse como referencia .
+// FIXME: [Nombre] â€” Indica Un error o problema conocido en el cÃ³digo que requiere correcciÃ³n, junto con una breve explicaciÃ³n de su impacto.
+Figura  SEQ Figura \* ARABIC 15 - TODO y FIXME
+Versionado semÃ¡ntico
+Todos los proyectos OMEGA deberÃ¡n seguir el esquema de Versionado SemÃ¡ntico (SemVer 2.0.0 â€” https://semver.org) para comunicar el alcance y el impacto de cada cambio de forma estandarizada.
+MAJOR.MINOR.PATCH
+Segmento
+Cuando incrementar
+Ejemplo
+MAJOR
+Cambios incompatibles con versiones anteriores (breaking changes)
+1.0.0 â†’ 2.0.0
+MINOR
+Nueva funcionalidad compatible con versiones anteriores
+1.2.0 â†’ 1.3.0
+PATCH
+Correcciones de errores o mejoras menores sin nuevas funcionalidades
+1.2.3 â†’ 1.2.4
+Tabla  SEQ Tabla \* ARABIC 12 â€“ Versionado
+Ejemplos de versiones
+1.0.0 â€” Primera versiÃ³n estable publicada.
+1.1.0 â€” Se agrega el mÃ³dulo de notificaciones sin romper compatibilidad.
+1.1.5 â€” CorrecciÃ³n de errores en el mÃ³dulo de autenticaciÃ³n.
+2.0.0 â€” Cambio mayor (ej. migraciÃ³n de Flutter 3.19 a Flutter 3.24, cambio de arquitectura).
+Registro en pubspec.yaml y CHANGELOG
+La versiÃ³n se define en pubspec.yaml. Para distribuciÃ³n en tiendas, el nÃºmero de build se agrega con el operador + (pubspec.yaml acepta el formato MAJOR.MINOR.PATCH+BUILD).
+GuÃ­a de redacciÃ³n para mensajes de error (UX Writing)
+Esta guÃ­a establece los principios y estructura que deben seguir todos los mensajes de error visibles al usuario final en aplicaciones OMEGA.
+Principios generales
+Claro: El usuario entiende quÃ© ocurriÃ³ sin necesitar conocimiento tÃ©cnico. Nada de stack traces, cÃ³digos HTTP o nombres de clase en la UI.
+Accionable: Siempre que sea posible, el mensaje indica quÃ© puede hacer el usuario para resolver el problema.
+EmpÃ¡tico: El mensaje no culpa al usuario; usa un tono humano, neutral y tranquilizador.
+Conciso: El tÃ­tulo va al grano en mÃ¡ximo 60 caracteres; el detalle opcional se agrega en un subtexto de mÃ¡ximo 120 caracteres.
+Elemento
+DescripciÃ³n
+TÃ­tulo
+Frase corta que describe el problema. MÃ¡x. 60 caracteres. Sin puntuaciÃ³n final.
+Subtexto
+ExplicaciÃ³n adicional y/o acciÃ³n sugerida. MÃ¡x. 120 caracteres. Opcional.
+CTA
+BotÃ³n con verbo de acciÃ³n claro: Reintentar, Ir al inicio, Iniciar sesiÃ³n.
+Tabla  SEQ Tabla \* ARABIC 13 - Estructura estÃ¡ndar de un mensaje de error
+SituaciÃ³n
+Incorrecto
+Correcto
+Sin conexiÃ³n
+Network error
+Sin conexiÃ³n a Internet Revisa tu red y vuelve a intentarlo.
+SesiÃ³n expirada
+401 Unauthorized â€” Token expired
+Tu sesiÃ³n ha expirado Inicia sesiÃ³n de nuevo para continuar.
+Error genÃ©rico
+Unexpected error occurred
+Algo saliÃ³ mal Ya trabajamos en ello. Intenta mÃ¡s tarde.
+Campo vacÃ­o
+Field cannot be null
+Ingresa tu correo electrÃ³nico Este campo es obligatorio.
+Tiempo agotado
+TimeoutException after 30000ms
+La solicitud tardÃ³ demasiado Verifica tu conexiÃ³n y reintenta.
+Sin resultados
+Empty list returned by server
+Sin resultados Prueba con otros filtros de bÃºsqueda.
+Sin permiso
+403 Forbidden â€” access denied
+No tienes acceso a esta secciÃ³n Contacta al administrador si crees que es un error.
+Tabla  SEQ Tabla \* ARABIC 14 - Mensajes â€” correcto vs. Incorrecto
+Estructuras de Control y Practicas de ProgramaciÃ³n
+Se establece los lineamientos para el uso de estructuras de control en los proyectos
+Condicionales (if, else, switch)
+Todo bloque condicional deberÃ¡ escribirse con llaves {} obligatorias, incluso si contiene una sola instrucciÃ³n, para prevenir bugs al agregar lÃ­neas adicionales.
+Las condiciones deben ser claras y cortas; evitar expresiones booleanas demasiado complejas.
+Cuando existan mÃºltiples alternativas, se recomienda el uso de switch cuando mÃºltiples condiciones evalÃºan un mismo valor discreto.
+Correcto
+if (isActive) {   doSomething(); }
+switch (status) {   case 'ok': ...   case 'error': ... }
+final label = isAdmin ? 'Admin' : 'User';
+Tabla  SEQ Tabla \* ARABIC 15 - Ejemplo condicionales
+Ciclos (for, foreach, while, do-while)
+El ciclo for-in es el recomendado para recorrer colecciones.
+El ciclo for debe reservarse solo para Ã­ndices numÃ©ricos explÃ­citos.
+while y do-while Ãºnicamente en casos excepcionales donde la condiciÃ³n de salida sea dinÃ¡mica.
+Todo ciclo debe incluir condiciones de salida claras para evitar iteraciones infinitas.
+Todo bloque deberÃ¡ escribirse con llaves {} obligatorias.
+Tipo de ciclo
+Cuando se debe usar
+forEach
+Recorrer colecciones (listas, sets, maps)
+for (index)
+Cuando se necesita el Ã­ndice numÃ©rico explÃ­citamente
+while
+Casos excepcionales con condiciÃ³n dinÃ¡mica de salida
+do-while
+Cuando se necesita ejecutar el bloque al menos una vez
+Tabla  SEQ Tabla \* ARABIC 16 - Uso recomendado por tipo de ciclo
+AplicaciÃ³n en Flutter UI
+List.generate
+El mÃ©todo List.generate se utiliza cuando se conoce previamente el nÃºmero de elementos a generar. Es preferible cuando se construyen listas de widgets a partir de un rango numÃ©rico conocido.
+Sintaxis estÃ¡ndar:
+List<Widget> items = List.generate(
+  count,
+  (index) => ListTile(
+    title: Text('Item $index'),
+  ),
+);
+List<Widget> items = List.generate(
+  count,
+  (index) => ListTile(
+    title: Text('Item $index'),
+  ),
+);
+Figura  SEQ Figura \* ARABIC 16 - Sintaxis List.generate
+ListView.builder
+ListView.builder es el constructor recomendado para listas con datos dinÃ¡micos o de longitud desconocida. Construye los widgets bajo demanda (lazy loading), mejorando el rendimiento.
+Sintaxis estÃ¡ndar:
+ListView.builder(
+  itemCount: items.length,
+  itemBuilder: (context, index) {
+    return ListTile(
+      title: Text(items[index].name),
+    );
+  },
+)
+ListView.builder(
+  itemCount: items.length,
+  itemBuilder: (context, index) {
+    return ListTile(
+      title: Text(items[index].name),
+    );
+  },
+)
+Figura  SEQ Figura \* ARABIC 17 - Sintaxis List.builder
+Uso de colecciones y funciones de alto orden en lugar de bucles manuales
+Las colecciones (listas, conjuntos o mapas) deben manipularse preferentemente mediante funciones de alto orden. 
+FunciÃ³n
+Uso
+map()
+Transformar cada elemento de una colecciÃ³n
+where()
+Filtrar elementos segÃºn una condiciÃ³n
+reduce()
+Agregar/acumular todos los elementos en un valor
+forEach()
+Ejecutar una acciÃ³n por cada elemento
+any()
+Verificar si al menos un elemento cumple una condiciÃ³n
+every()
+Verificar si todos los elementos cumplen una condiciÃ³n
+toList()
+Convertir el resultado de map/where a una lista
+Tabla  SEQ Tabla \* ARABIC 17 - Uso de colecciones
+Estas funciones ofrecen una sintaxis mÃ¡s limpia, eficiente y expresiva que los bucles manuales, reduciendo el riesgo de errores y mejorando la legibilidad.
+Ejemplo recomendado:
+// Recomendado: funciones de alto orden
+final activeUsers = users.where((u) => u.isActive).toList();
+final names = users.map((u) => u.name).toList();
+// Recomendado: funciones de alto orden
+final activeUsers = users.where((u) => u.isActive).toList();
+final names = users.map((u) => u.name).toList();
+Figura  SEQ Figura \* ARABIC 18 - Ejemplo funciones de alto orden
+Ejemplo no recomendado: 
+// Evitar: Mayor cantidad de lÃ­neas y lÃ³gica manual
+final activeUsers = [];
+for (var u in users) {
+  if (u.isActive) {
+    activeUsers.add(u);
+  }
+}
+// Evitar: Mayor cantidad de lÃ­neas y lÃ³gica manual
+final activeUsers = [];
+for (var u in users) {
+  if (u.isActive) {
+    activeUsers.add(u);
+  }
+}
+Figura  SEQ Figura \* ARABIC 19 - ejemplo no recomendado para funciones de alto orde
+Reglas de estilo para anidamientos y claridad del cÃ³digo
+No se permiten anidamientos de mÃ¡s de tres niveles.
+Aplicar early return para simplificar funciones.
+Usar guard clauses en lugar de condicionales anidados.
+Ejemplo 
+// Correcto: early return (guard clauses)
+Future<void> processOrder(Order? order) async {
+  if (order == null) return;
+  if (!order.isValid) return;
+  if (order.items.isEmpty) return;
+  await _orderRepository.save(order);
+}
+// Correcto: early return (guard clauses)
+Future<void> processOrder(Order? order) async {
+  if (order == null) return;
+  if (!order.isValid) return;
+  if (order.items.isEmpty) return;
+  await _orderRepository.save(order);
+}
+Figura  SEQ Figura \* ARABIC 20 - ejemplo de estilo de anidamiento del cÃ³digo
+Funciones y Clases
+Reglas para funciones
+Responsabilidad Ãºnica: cada funciÃ³n debe realizar una sola tarea.
+Valores de retorno: preferir retornos explÃ­citos (no null silencioso).
+Tipado: todas las funciones deben especificar tipos de parÃ¡metros y valores de retorno (Dart soporta tipado estÃ¡tico).
+Tipo de componente
+Sufijo requerido
+Ejemplo
+Servicio
+Service
+AuthService
+Modelo
+Model
+UserModel
+Entidad
+Entity
+UserEntity
+Vista / Pantalla
+Screen
+HomeScreen
+Widget reutilizable
+Widget
+UserCardWidget
+ViewModel
+ViewModel
+UserViewModel
+Repositorio
+Repository
+UserRepository
+DiÃ¡logo
+Dialog
+ConfirmDialog
+Caso de uso
+UseCase
+RegisterUseCase
+Helper / Util
+Helper / Utils
+DateHelper / StringUtils
+ExcepciÃ³n / Error
+Exception / Error
+ServerException / ValidationError
+Validador
+Validator
+InputValidator
+Tema / Estilo
+Theme / Style
+AppTheme
+Tabla  SEQ Tabla \* ARABIC 18 - Sufijos obligatorios de clases
+Reglas para clases
+Principio SRP (Single Responsibility): cada clase debe tener una sola responsabilidad clara.
+Visibilidad: los atributos deben ser private o protected; evitar public salvo justificaciÃ³n documentada.
+DocumentaciÃ³n: toda clase y mÃ©todo pÃºblico debe incluir comentarios de documentaciÃ³n (///).
+LÃ³gica de Dominio, Datos y Servicios
+La lÃ³gica de dominio, la gestiÃ³n de datos y la comunicaciÃ³n con servicios externos constituyen el nÃºcleo funcional de las aplicaciones desarrolladas por OMEGA Solutions.
+Este capÃ­tulo establece las disposiciones tÃ©cnicas obligatorias para la implementaciÃ³n estructural del backend mÃ³vil en Flutter.
+Todas las implementaciones deberÃ¡n ajustarse estrictamente a lo definido en este apartado.
+Arquitectura MVVM en Flutter
+OMEGA Solutions adapta el patrÃ³n arquitectÃ³nico Model-View-ViewModel (MVVM) como estÃ¡ndar institucional obligatorio para el desarrollo de aplicaciones Flutter. Toda funcionalidad implementada deberÃ¡ estructurarse conforme a este patrÃ³n. 
+No se permitirÃ¡ la implementaciÃ³n de arquitecturas alternativas sin autorizaciÃ³n formal del LÃ­der de Ãrea.
+DefiniciÃ³n ArquitectÃ³nica
+La arquitectura deberÃ¡ dividirse en tres capas claramente diferenciadas:
+Model
+Representa estructuras de datos.
+Contiene atributos y mÃ©todos de serializaciÃ³n.
+No debe contener lÃ³gica de presentaciÃ³n ni lÃ³gica de negocio.
+View
+Contiene exclusivamente estructura visual.
+No debe ejecutar lÃ³gica de negocio.
+No debe realizar llamadas HTTP directas.
+ViewModel
+Gestiona la lÃ³gica de negocio.
+Controla el estado de la vista.
+Orquesta la comunicaciÃ³n con la capa de datos.
+Modelos y entidades de Datos
+Los modelos y entidades de datos deberÃ¡n representar de manera estructurada la informaciÃ³n utilizada por la aplicaciÃ³n. 
+Estructura Obligatoria
+Los modelos deberÃ¡n:
+Declararse, como clases independientes.
+Ubicarse dentro de la carpeta /data/ del mÃ³dulo correspondiente.
+Representar una Ãºnica entidad lÃ³gica del dominio.
+Mantener coherencia con el diseÃ±o estructural definido en el DE-03 (cuando aplique).
+No se permitirÃ¡:
+Definir mÃºltiples entidades dentro de un mismo archivo sin justificaciÃ³n.
+Ubicar modelos fuera de la capa correspondiente.
+Crear estructuras anÃ³nimas para representar datos persistentes.
+Null Safety
+Todo modelo deberÃ¡ implementarse con Null Safety habilitado.
+No se permitirÃ¡:
+Uso indiscriminado del operador !.
+DeclaraciÃ³n de variables nulas sin justificaciÃ³n tÃ©cnica.
+DesactivaciÃ³n de null safety en el proyecto.
+La integridad estructural del modelo deberÃ¡ estar garantizada desde su definiciÃ³n.
+Inmutabilidad
+Se recomienda que los modelos sean inmutables cuando representen entidades de dominio.
+Cuando aplique, los atributos deberÃ¡n declararse como final.
+No se permitirÃ¡:
+Modificar directamente propiedades crÃ­ticas despuÃ©s de su inicializaciÃ³n.
+Alterar estructuras sin control de estado.
+SerializaciÃ³n y DeserializaciÃ³n
+Todo modelo que interactÃºe con servicios externos deberÃ¡ implementar:
+MÃ©todo fromJson(Map<String, dynamic>)
+MÃ©todo toJson()
+La serializaciÃ³n deberÃ¡:
+Validar tipos de datos.
+Garantizar correspondencia con el contrato del API.
+Manejar valores opcionales de forma controlada.
+No se permitirÃ¡:
+Mapear datos directamente en la View.
+Realizar parsing informal dentro del ViewModel.
+SeparaciÃ³n de Responsabilidades
+El modelo no deberÃ¡ contener:
+LÃ³gica de negocio.
+LÃ³gica de presentaciÃ³n.
+Llamadas a servicios.
+Acceso directo a almacenamiento local.
+El modelo representa estructura de datos, no comportamiento funcional del sistema.
+Validaciones Estructurales
+Las validaciones relacionadas con reglas de negocio no deberÃ¡n implementarse dentro del modelo.
+Las validaciones estructurales permitidas se limitan a:
+VerificaciÃ³n de tipos.
+ConversiÃ³n segura de datos.
+Manejo controlado de valores nulos.
+Evidencia y Control
+Para efectos de revisiÃ³n tÃ©cnica:
+La estructura del modelo deberÃ¡ coincidir con el contrato del servicio consumido.
+El cÃ³digo fuente constituye evidencia verificable.
+Las modificaciones estructurales deberÃ¡n registrarse conforme al proceso de control de cambios institucional.
+El incumplimiento de estas disposiciones podrÃ¡ considerarse desviaciÃ³n tÃ©cnica en auditorÃ­a interna.
+Manejo de Excepciones
+El manejo de excepciones deberÃ¡ implementarse de manera estructurada, centralizada y controlada en todos los mÃ³dulos de la aplicaciÃ³n.
+No se permitirÃ¡ la gestiÃ³n improvisada o dispersa de errores dentro del sistema.
+Principios Generales
+El sistema deberÃ¡:
+Capturar errores en la capa correspondiente.
+Propagar excepciones de forma controlada.
+Evitar exponer mensajes tÃ©cnicos al usuario final.
+Garantizar consistencia en el tratamiento de fallos.
+No se permitirÃ¡:
+Uso indiscriminado de try-catch sin propÃ³sito definido.
+Silenciar errores sin registro.
+Retornar null como sustituto de un fallo no controlado.
+Excepciones Personalizadas
+Se deberÃ¡n definir excepciones personalizadas dentro de la carpeta:
+/core/errors/
+Cada excepciÃ³n debe representar una categorÃ­a de fallo claramente delimitada. La clasificaciÃ³n debe ser suficientemente descriptiva para abarcar todos los fallos del mismo tipo sin necesidad de crear una excepciÃ³n por cada mensaje de error individual. 
+El criterio de agrupaciÃ³n es la capa de origen y la naturaleza del fallo:
+CategorÃ­a
+Alcance (quÃ© situaciones cubre)
+Ejemplo de clase
+Errores de red y conectividad
+Cubre cualquier fallo originado en la capa de transporte: timeout, sin conexiÃ³n, DNS no resuelto, TLS invÃ¡lido. No importa el mÃ©todo HTTP ni la ruta.
+NetworkException
+Errores de servidor (5xx)
+Cubre todas las respuestas de error de la capa de infraestructura remota: servidor caÃ­do, error interno, servicio no disponible, sobrecarga.
+ServerException
+Errores de validaciÃ³n de negocio
+Cubre todos los fallos de reglas de negocio o formato detectados en cliente antes de enviar la solicitud, o devueltos por el servidor como 400/422.
+ValidationException
+Errores de autenticaciÃ³n y sesiÃ³n
+Cubre cualquier fallo relacionado con identidad: token expirado, credenciales invÃ¡lidas, sesiÃ³n cerrada, autorizaciÃ³n denegada (401/403).
+AuthException
+Errores de dominio propios del mÃ³dulo
+Cubre fallos especÃ­ficos de la lÃ³gica del mÃ³dulo que no corresponden a las categorÃ­as anteriores. Se crea una por mÃ³dulo solo si es necesario.
+OrderException, InventoryException
+Tabla  SEQ Tabla \* ARABIC 19 â€“ Criterio de AgrupaciÃ³n
+No se permitirÃ¡:
+Utilizar Ãºnicamente Exception genÃ©rica.
+Lanzar errores sin clasificaciÃ³n.
+Manejo por Capas
+El manejo de errores deberÃ¡ respetar la arquitectura definida:
+Data Layer: Detecta errores tÃ©cnicos (timeout, 500, parsing).
+Repository: Traduce errores tÃ©cnicos en errores de dominio.
+ViewModel: Gestiona el estado de error para la vista.
+View: Solo muestra mensajes controlados.
+La View no deberÃ¡ contener bloques de manejo tÃ©cnico.
+Mensajes al Usuario
+Los mensajes visibles en interfaz deberÃ¡n:
+Ser claros.
+No incluir informaciÃ³n tÃ©cnica sensible.
+No exponer stack traces.
+No revelar estructura interna del sistema.
+La transformaciÃ³n de excepciones tÃ©cnicas en mensajes amigables deberÃ¡ realizarse en el ViewModel o capa intermedia designada.
+Registro Obligatorio
+Todo error relevante deberÃ¡ registrarse conforme a lo establecido en el apartado 6.6 GestiÃ³n de Errores y Logs.
+No se permitirÃ¡:
+Omitir registro de errores crÃ­ticos.
+Eliminar informaciÃ³n antes de su registro.
+Control y AuditorÃ­a
+Durante revisiÃ³n tÃ©cnica se verificarÃ¡:
+Existencia de excepciones personalizadas.
+Manejo estructurado por capas.
+Ausencia de lÃ³gica tÃ©cnica en la View.
+Coherencia entre tipo de error y respuesta del sistema.
+InternacionalizaciÃ³n (i18n)
+Todos los proyectos desarrollados en Flutter se implementara un sistema de internacionalizaciÃ³n (i18n) utilizando las herramientas oficiales del framework.
+Alcance y polÃ­tica
+DeberÃ¡n soportar internacionalizaciÃ³n mediante las herramientas oficiales del framework:
+flutter_localizations
+intl
+GeneraciÃ³n automÃ¡tica de clases con gen_l10n usando archivo de configuraciÃ³n l10n.yaml.
+La configuraciÃ³n deberÃ¡ realizarse sin synthetic-package (bandera deprecada), generando las clases en lib/l10n/.
+Queda prohibido utilizar paquetes de terceros para i18n sin autorizaciÃ³n 
+Herramienta
+FunciÃ³n
+flutter_localizations
+Habilita el soporte de idiomas nativo de Flutter (fechas, nÃºmeros, mensajes del sistema)
+intl
+Manejo de formatos de texto, fechas y nÃºmeros de forma localizada
+gen_l10n
+GeneraciÃ³n automÃ¡tica de clases de localizaciÃ³n a partir de archivos .arb
+l10n.yaml
+Archivo de configuraciÃ³n que controla la generaciÃ³n de cÃ³digo de localizaciÃ³n
+Tabla  SEQ Tabla \* ARABIC 20 - Herramientas para proyectos
+ConfiguraciÃ³n de l10n.yaml (oficial, sin synthetic-package)
+El archivo l10n.yaml define la forma en que Flutter generarÃ¡ los archivos de localizaciÃ³n a partir de los recursos .arb (Application Resource Bundle). Debe colocarse en la raÃ­z del proyecto.
+ParÃ¡metro
+Valor
+DescripciÃ³n
+arb-dir 
+lib/l10n 
+UbicaciÃ³n de los archivos fuente .arb 
+template-arb-file 
+app_en.arb 
+Define el archivo base para la generaciÃ³n de llaves. 
+output-dir 
+lib/l10n/generated 
+Carpeta donde se guardarÃ¡ el cÃ³digo Dart generado. 
+output-class 
+AppLocalizations 
+Nombre de la clase generada para acceder a las traducciones. 
+synthetic-package: false 
+false 
+Desactiva la importaciÃ³n implÃ­cita, permitiendo control explÃ­cito sobre las localizaciones. 
+untranslated-messages-file 
+false 
+Guarda un registro de las claves pendientes de traducciÃ³n.
+Tabla  SEQ Tabla \* ARABIC 21 - Archivo I10n.yaml en flutter
+Los archivos de recursos de idioma (.arb) deben ubicarse en lib/l10n/. Debido a que la configuraciÃ³n utiliza synthetic-package: false, el cÃ³digo Dart resultante se almacenarÃ¡ fÃ­sicamente en el proyecto bajo la ruta lib/l10n/generated/.
+Archivo l10n.yaml (colocar en la raÃ­z del proyecto):
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+output-dir: lib/l10n
+synthetic-package: false
+nullable-getter: false
+untranslated-messages-file: lib/l10n/_untranslated.txt
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+output-dir: lib/l10n
+synthetic-package: false
+nullable-getter: false
+untranslated-messages-file: lib/l10n/_untranslated.txt
+Figura  SEQ Figura \* ARABIC 21 - Archivo l10n.yaml
+synthetic-package:
+Al utilizar synthetic-package: false, la importaciÃ³n en los archivos de la UI debe hacerse de forma explÃ­cita apuntando a la carpeta generada: 
+import 'package:nombre_del_proyecto/l10n/generated/app_localizations.dart';
+Regla de Repositorio: 
+Se recomienda agregar la ruta lib/l10n/generated/ al archivo .gitignore para evitar conflictos de versiones entre desarrolladores, ya que este cÃ³digo se regenera localmente con el comando flutter gen-l10n.
+Nomenclatura snake_case
+Usar nomenclatura snake_case y agrupar por contexto funcional.
+Contexto
+Prefijo recomendado
+Ejemplo de llave
+Pantallas
+home_, login_, etc.
+home_title, login_subtitle
+Acciones
+action_
+action_save, action_cancel
+Errores
+error_
+error_network, error_unauthorized
+Formularios
+form_
+form_email_label, form_email_hint
+Mensajes generales
+msg_
+msg_success, msg_loading
+Placeholders / ParÃ¡metros
+Nombre semÃ¡ntico en minÃºscula
+greeting_user: 'Hola, {userName}'
+Tabla  SEQ Tabla \* ARABIC 22 - Uso de nomenclatura
+PluralizaciÃ³n (Intl)
+Usar count como placeholder estÃ¡ndar para pluralizaciÃ³n.
+Evitar concatenaciones de cadenas; usar ICU plural rules.
+Ejemplo de archivos .arb
+Los archivos .arb viven en lib/l10n y el cÃ³digo generado se almacena en lib/l10n/generated. Para los archivos .arb es importante especificar el idioma poniendo dos o tres siglas (ej. en = English, es = EspaÃ±ol).
+app_en.arb (archivo base en inglÃ©s):
+{
+  "@@locale": "en",
+  "home_title": "Welcome",
+  "@home_title": { "description": "Main screen title" },
+  "action_save": "Save",
+  "action_cancel": "Cancel",
+  "error_network": "Network error. Please try again.",
+  "form_email_label": "Email address",
+  "greeting_user": "Hello, {userName}",
+  "@greeting_user": {
+    "placeholders": {
+      "userName": { "type": "String" }
+    }
+  }
+}
+{
+  "@@locale": "en",
+  "home_title": "Welcome",
+  "@home_title": { "description": "Main screen title" },
+  "action_save": "Save",
+  "action_cancel": "Cancel",
+  "error_network": "Network error. Please try again.",
+  "form_email_label": "Email address",
+  "greeting_user": "Hello, {userName}",
+  "@greeting_user": {
+    "placeholders": {
+      "userName": { "type": "String" }
+    }
+  }
+}
+Figura 22 - Ejemplo archivo .arb en inglÃ©s
+InicializaciÃ³n en la app
+Configurar MaterialApp con los delegates y locales soportados del cÃ³digo generado:
+import 'package:flutter_localizations/flutter_localizations.dart'; 
+import 'package:my_app/l10n/app_localizations.dart'; 
+MaterialApp( 
+  localizationsDelegates: [ 
+    AppLocalizations.delegate, 
+    GlobalMaterialLocalizations.delegate, 
+    GlobalWidgetsLocalizations.delegate, 
+    GlobalCupertinoLocalizations.delegate, 
+  ], 
+  supportedLocales: AppLocalizations.supportedLocales, 
+  // ... resto de configuraciÃ³n 
+) 
+import 'package:flutter_localizations/flutter_localizations.dart'; 
+import 'package:my_app/l10n/app_localizations.dart'; 
+MaterialApp( 
+  localizationsDelegates: [ 
+    AppLocalizations.delegate, 
+    GlobalMaterialLocalizations.delegate, 
+    GlobalWidgetsLocalizations.delegate, 
+    GlobalCupertinoLocalizations.delegate, 
+  ], 
+  supportedLocales: AppLocalizations.supportedLocales, 
+  // ... resto de configuraciÃ³n 
+) 
+Figura  SEQ Figura \* ARABIC 22 - ConfiguraciÃ³n de MaterialApp para internacionalizaciÃ³n.
+Validaciones y Calidad
+En esta secciÃ³n se definen las reglas que deben aplicarse al manejo de cadenas dentro de la interfaz de usuario.
+Regla
+DescripciÃ³n
+Nota
+Sin strings hardcodeados
+Toda cadena visible en UI debe referenciarse desde el archivo .arb.
+ExcepciÃ³n: textos dinÃ¡micos de servidor o logs tÃ©cnicos
+Integridad de llaves
+El archivo template (app_en.arb) define la base; todos los archivos de idioma deben replicar sus llaves
+Validar cobertura automÃ¡tica en CI/CD para detectar faltantes.
+Placeholders semÃ¡nticos
+Usar nombres descriptivos: {userName} en lugar de {arg0}.
+Seguir convenciÃ³n camelCase y definir tipo esperado (texto, nÃºmero).
+PluralizaciÃ³n y gÃ©nero
+Uso estricto de reglas ICU (plural, select) para variaciones gramaticales.
+No usar concatenaciones manuales de strings.
+Direccionalidad (RTL)
+El texto debe renderizarse respetando el locale activo
+Uso de Directionality para compatibilidad futura con otros mercados.
+Tabla  SEQ Tabla \* ARABIC 23 - Reglas de gestiÃ³n de Strings en UI
+AutomatizaciÃ³n y CI
+El generador de localizaciÃ³n corre automÃ¡ticamente con flutter build o flutter run. Para detectar traducciones faltantes en el pipeline:
+Ejecutar flutter gen-l10n o flutter build para disparar la generaciÃ³n.
+Verificar si lib/l10n/_untranslated.txt existe y tiene contenido.
+Si tiene contenido â†’ fallar el pipeline (hay claves sin traducir).
+Si estÃ¡ vacÃ­o o no existe â†’ todas las traducciones estÃ¡n completas.
+Script de verificaciÃ³n (bash):
+flutter gen-l10n
+if [ -s lib/l10n/_untranslated.txt ]; then
+  echo "ERROR: Hay claves sin traducir:"
+  cat lib/l10n/_untranslated.txt
+  exit 1
+else
+  echo "OK: Todas las traducciones estÃ¡n completas."
+flutter gen-l10n
+if [ -s lib/l10n/_untranslated.txt ]; then
+  echo "ERROR: Hay claves sin traducir:"
+  cat lib/l10n/_untranslated.txt
+  exit 1
+else
+  echo "OK: Todas las traducciones estÃ¡n completas."
+Figura  SEQ Figura \* ARABIC 23 - Script de verificaciÃ³n
+Cliente HTTP (Consumo de APIs)
+El consumo de servicios externos deberÃ¡ realizarse exclusivamente a travÃ©s de un cliente HTTP centralizado y controlado.
+No se permitirÃ¡ la implementaciÃ³n de llamadas HTTP directas desde la View ni desde componentes no autorizados.
+ConfiguraciÃ³n Centralizada
+El cliente HTTP deberÃ¡:
+Definirse en la capa /core/connection/ o equivalente.
+Configurarse una Ãºnica vez por aplicaciÃ³n.
+Ser inyectado mediante el mecanismo de dependencias establecido.
+No se permitirÃ¡:
+Instanciar clientes HTTP dentro de Widgets.
+Crear mÃºltiples configuraciones paralelas sin justificaciÃ³n tÃ©cnica.
+Definir endpoints directamente en la View.
+ConfiguraciÃ³n Obligatoria
+El cliente deberÃ¡ incluir como mÃ­nimo:
+Base URL definida por entorno.
+Tiempo mÃ¡ximo de espera (timeout) configurado.
+Encabezados obligatorios (Content-Type, Authorization cuando aplique).
+Manejo estructurado de respuestas.
+Los valores sensibles no deberÃ¡n declararse en texto plano dentro del cÃ³digo fuente.
+Manejo de CÃ³digos HTTP
+La capa de datos deberÃ¡ gestionar explÃ­citamente los siguientes cÃ³digos:
+200â€“299: Respuesta exitosa.
+400: Error de solicitud.
+401: No autorizado.
+403: Prohibido.
+404: No encontrado.
+500+: Error de servidor.
+No se permitirÃ¡:
+Ignorar cÃ³digos de error.
+Considerar cualquier respuesta como exitosa sin validaciÃ³n.
+Mapear directamente respuestas sin verificaciÃ³n de estado.
+Interceptores
+Cuando se utilice una librerÃ­a que lo permita, deberÃ¡n implementarse interceptores para:
+Inyectar tokens de autenticaciÃ³n.
+Registrar errores.
+Manejar expiraciÃ³n de sesiÃ³n.
+Centralizar manejo de excepciones.
+No se permitirÃ¡ duplicar lÃ³gica de encabezados en mÃºltiples mÃ©todos.
+SeparaciÃ³n por Capas
+El flujo autorizado para consumo de API serÃ¡:
+View â†’ ViewModel â†’ Repository â†’ DataSource â†’ HTTP Client
+Figura  SEQ Figura \* ARABIC 24 - Flujo para API
+La View no podrÃ¡ realizar llamadas HTTP directas.
+El ViewModel no deberÃ¡ conocer detalles de infraestructura de red.
+Contratos y Consistencia
+Todo modelo utilizado para consumo de API deberÃ¡:
+Coincidir con el contrato del servicio.
+Implementar serializaciÃ³n formal.
+Validar estructura antes de su uso.
+Cualquier modificaciÃ³n en el contrato del servicio deberÃ¡ registrarse conforme al proceso de control de cambios institucional.
+Evidencia y AuditorÃ­a
+Para efectos de revisiÃ³n tÃ©cnica se verificarÃ¡:
+Existencia de configuraciÃ³n centralizada.
+Manejo explÃ­cito de cÃ³digos HTTP.
+Uso de interceptores cuando aplique.
+Ausencia de llamadas HTTP en la capa de presentaciÃ³n.
+El incumplimiento podrÃ¡ clasificarse como desviaciÃ³n tÃ©cnica mayor.
+GestiÃ³n de Errores y Logs
+La aplicaciÃ³n deberÃ¡ implementar un sistema estructurado de registro de eventos y errores con el fin de garantizar trazabilidad tÃ©cnica, diagnÃ³stico de fallos y control operativo.
+No se permitirÃ¡ la generaciÃ³n de registros informales o dispersos dentro del sistema.
+Principios Generales
+El sistema de logging deberÃ¡:
+Centralizar el registro de eventos.
+Clasificar los mensajes por nivel.
+Evitar exposiciÃ³n de informaciÃ³n sensible.
+Diferenciar comportamiento entre entorno de desarrollo y producciÃ³n.
+No se permitirÃ¡:
+Uso indiscriminado de print().
+Registro de informaciÃ³n crÃ­tica sin clasificaciÃ³n.
+EliminaciÃ³n manual de logs sin control.
+Niveles de Registro
+El sistema deberÃ¡ contemplar, como mÃ­nimo, los siguientes niveles:
+INFO: Eventos operativos normales.
+WARNING: Situaciones anÃ³malas no crÃ­ticas.
+ERROR: Fallos controlados que afectan funcionalidad.
+CRITICAL: Fallos que comprometen estabilidad o seguridad.
+Cada registro deberÃ¡ indicar:
+Fecha y hora.
+Nivel de severidad.
+MÃ³dulo de origen.
+DescripciÃ³n del evento.
+UbicaciÃ³n y CentralizaciÃ³n
+El manejo de logs deberÃ¡ implementarse en una capa centralizada, preferentemente dentro de:
+/core/errors/  o  /core/logging/
+Figura  SEQ FIgura \* ARABIC 25 - DefiniciÃ³n de rutas para el registro centralizado.
+Figura  SEQ Figura \* ARABIC 25 - manejo de logs en /core
+No se permitirÃ¡ duplicar lÃ³gica de registro en mÃºltiples mÃ³dulos.
+Restricciones de Seguridad
+Queda estrictamente prohibido registrar:
+Tokens de autenticaciÃ³n.
+ContraseÃ±as.
+Datos personales sensibles.
+InformaciÃ³n financiera.
+Claves privadas.
+Los logs no deberÃ¡n exponer informaciÃ³n que comprometa la seguridad del sistema.
+Entorno de ProducciÃ³n
+En producciÃ³n:
+No se deberÃ¡n mostrar mensajes tÃ©cnicos al usuario.
+Los logs crÃ­ticos deberÃ¡n registrarse sin exponer detalles internos.
+El nivel de verbosidad deberÃ¡ reducirse respecto al entorno de desarrollo.
+IntegraciÃ³n con Manejo de Excepciones
+Todo error capturado conforme al apartado 6.3 deberÃ¡:
+Registrarse con el nivel correspondiente.
+Propagarse de forma controlada.
+Mantener coherencia entre tipo de excepciÃ³n y registro generado.
+Evidencia y AuditorÃ­a de logging
+Durante revisiÃ³n tÃ©cnica se verificarÃ¡:
+Existencia de sistema centralizado de logs.
+ClasificaciÃ³n correcta por niveles.
+Ausencia de datos sensibles en registros.
+DiferenciaciÃ³n entre entorno de desarrollo y producciÃ³n.
+La ausencia de control de logging podrÃ¡ clasificarse como desviaciÃ³n tÃ©cnica.
+Seguridad en el Cliente (Almacenamiento de Tokens)
+La gestiÃ³n de autenticaciÃ³n y almacenamiento de credenciales deberÃ¡ implementarse bajo criterios estrictos de seguridad, garantizando confidencialidad, integridad y control de sesiÃ³n.
+El almacenamiento inseguro de tokens constituye una desviaciÃ³n tÃ©cnica mayor.
+Tipos de Token
+La aplicaciÃ³n deberÃ¡ diferenciar explÃ­citamente entre:
+Access Token: Token de corta duraciÃ³n utilizado para autenticaciÃ³n en solicitudes.
+Refresh Token: Token de mayor duraciÃ³n utilizado exclusivamente para renovaciÃ³n de sesiÃ³n.
+No se permitirÃ¡:
+Utilizar el Refresh Token para autenticaciÃ³n directa.
+Almacenamiento Seguro
+Los tokens deberÃ¡n almacenarse exclusivamente mediante mecanismos seguros del sistema operativo:
+Android Keystore
+iOS Keychain
+Soluciones equivalentes basadas en cifrado nativo
+PolÃ­tica de ExpiraciÃ³n y RenovaciÃ³n
+La aplicaciÃ³n deberÃ¡:
+Detectar expiraciÃ³n del Access Token.
+Implementar renovaciÃ³n automÃ¡tica mediante Refresh Token cuando aplique.
+Invalidar sesiÃ³n ante falla de renovaciÃ³n.
+Forzar autenticaciÃ³n cuando el Refresh Token haya expirado o sea invÃ¡lido.
+Manejo de Respuestas 401
+Ante respuesta HTTP 401:
+Intentar renovaciÃ³n controlada (una sola vez).
+Si la renovaciÃ³n falla, eliminar credenciales.
+Redirigir al flujo de autenticaciÃ³n.
+Registrar evento conforme al apartado 6.6.
+ComunicaciÃ³n Segura
+La transmisiÃ³n de tokens deberÃ¡ realizarse exclusivamente mediante:
+HTTPS obligatorio.
+Encabezado Authorization.
+Certificados vÃ¡lidos emitidos por autoridad confiable.
+Cuando el nivel del proyecto lo permita, se recomienda implementar validaciÃ³n adicional del certificado del servidor (certificate pinning).
+No se permitirÃ¡:
+EnvÃ­o de tokens por parÃ¡metros URL.
+ComunicaciÃ³n sin cifrado TLS.
+EliminaciÃ³n Segura
+En proceso de invalidaciÃ³n:
+Eliminar Access Token.
+Eliminar Refresh Token.
+Limpiar estado interno de autenticaciÃ³n.
+Reiniciar variables de sesiÃ³n.
+No deberÃ¡ permanecer informaciÃ³n residual en memoria.
+Restricciones en Entornos Comprometidos
+Cuando tÃ©cnicamente sea posible, la aplicaciÃ³n deberÃ¡:
+Detectar entornos rooteados o jailbreak.
+Restringir operaciones crÃ­ticas si el entorno es considerado inseguro.
+En caso de detecciÃ³n, el comportamiento deberÃ¡ definirse conforme a polÃ­tica de riesgo del proyecto.
+Evidencia y AuditorÃ­a de Seguridad de AutenticaciÃ³n
+Durante revisiÃ³n tÃ©cnica se verificarÃ¡:
+Uso de almacenamiento seguro.
+SeparaciÃ³n Access / Refresh Token.
+Manejo controlado de expiraciÃ³n.
+Ausencia de credenciales en logs.
+EliminaciÃ³n correcta en logout.
+Uso exclusivo de HTTPS.
+Frontend EstÃ¡ndares
+DistribuciÃ³n de pantalla (MenÃºs, tablas, formularios).
+LÃ³gica de Espaciado Universal (Atomic Spacing)
+Toda la interfaz utiliza una escala base de 8 puntos.No se permiten medidas arbitrarias.
+Variable
+Valor (dp/px)
+Multiplicador
+Uso
+space_xs
+8dp
+1x
+SeparaciÃ³n mÃ­nima entre iconos y texto.
+space_sm
+16dp
+2x
+Gutter (Margen) en mÃ³viles y paddings internos.
+space_md
+24dp
+3x
+SeparaciÃ³n entre componentes principales.
+space_lg
+32dp
+4x
+Gutter en tablets y secciones amplias.
+space_xl
+40dp
+5x
+SeparaciÃ³n entre bloques de contenido.
+Space_xxl
+48dp
+6x
+Espaciado amplio entre grupos de interfaz.
+Tabla  SEQ Tabla \* ARABIC 24 - Atomic spacing
+ImplementaciÃ³n en Flutter: Crear una clase constante AppSpacing. Esta clase centralizarÃ¡ los valores de la tabla anterior para la definiciÃ³n de widgets SizedBox, Padding y Margins, asegurando la integridad del sistema de 8pt en todo el proyecto
+Adaptabilidad 
+Dispositivo
+Componente de navegaciÃ³n
+Uso
+MÃ³vil (<600dp)
+NavigationDrawer
+Opciones secundarias y de baja frecuencia
+Tablet / Web (â‰¥600dp)
+NavigationRail
+NavegaciÃ³n persistente sin bloquear contenido
+La selecciÃ³n de componentes de navegaciÃ³n y distribuciÃ³n visual depende del tamaÃ±o de pantalla, garantizando consistencia de experiencia entre dispositivos.
+Tabla  SEQ Tabla \* ARABIC 25 - Adaptabilidad componentes de navegacion en diferentes dispositivos
+MenÃº principal  
+Arquitectura y UbicaciÃ³n Adaptativa
+La navegaciÃ³n principal se adapta automÃ¡ticamente segÃºn el tamaÃ±o de pantalla.
+Dispositivo
+ImplementaciÃ³n
+Mobile (<600dp)
+NavigationBar (Material 3) inferior
+Tablet / Desktop
+NavigationRail
+Tabla  SEQ Tabla \* ARABIC 26 - ImplementaciÃ³n de navegaciÃ³n segÃºn dispositivo
+En mÃ³vil, el menÃº debe ubicarse en la parte inferior para optimizar ergonomÃ­a del pulgar.
+Solo debe existir una navegaciÃ³n primaria visible por pantalla.
+Estructura del MenÃº
+Cada elemento del menÃº debe contener:
+Icono (Material Icons Rounded)
+Etiqueta textual
+Estado visual activo/inactivo
+AplicaciÃ³n visual
+Este estÃ¡ndar tambiÃ©n aplica para el menÃº lateral
+Elemento de Interfaz
+Token de Color
+CÃ³digo Hexadecimal
+Uso y AplicaciÃ³n
+Fondo de MenÃº
+Nivel 0 â€” Base Surface
+#FFFDFC
+Contenedor principal de navegaciÃ³n
+Ãtem Inactivo
+Nivel TipogrÃ¡fico 2
+#595959
+Texto e iconos no seleccionados
+Ãtem Seleccionado
+Primary Coral
+#F28B66
+Color del icono y texto activo
+Indicador Activo
+Subtle Warm
+#FAEFED
+Fondo de la cÃ¡psula/botÃ³n seleccionado
+Separadores
+Nivel 1 â€” Surface
+#EBE1DF
+LÃ­neas divisorias de secciones
+Tabla  SEQ Tabla \* ARABIC 27 - EstÃ¡ndares visuales del menÃº principal y menÃº lateral 
+Espaciado e InteracciÃ³n
+El menÃº debe respetar la escala de espaciado global.
+Propiedad
+Regla
+Ãrea tÃ¡ctil mÃ­nima
+space_xl por Ã­tem
+SeparaciÃ³n iconoâ€“texto
+space_xs
+SeparaciÃ³n entre Ã­tems
+space_md
+Tabla  SEQ Tabla \* ARABIC 28 - Reglas de espaciado e interacciÃ³n del menÃº
+Menu lateral (Drawer / NavigationDrawer o NavigationRail) 
+El MenÃº Lateral implementa la navegaciÃ³n secundaria definida en la secciÃ³n 7.1 DistribuciÃ³n de pantalla, destinada a accesos administrativos, configuraciones y navegaciÃ³n profunda sin interferir con el flujo principal del usuario.
+Todas las medidas siguen la LÃ³gica de Espaciado Universal (8pt).
+Elemento
+EstÃ¡ndar
+Ancho NavigationRail
+72â€“80dp
+Padding interno Drawer
+space_sm (16dp)
+SeparaciÃ³n respecto al contenido
+space_lg (32dp)
+Ãrea tÃ¡ctil mÃ­nima
+space_xl (48dp)
+Tabla  SEQ Tabla \* ARABIC 29 - Especificaciones de dimensiÃ³n y espaciado del menÃº lateral
+El espaciado debe utilizar exclusivamente las constantes definidas en AppSpacing.
+TipografÃ­a
+Elemento
+Nivel tipogrÃ¡fico
+ImplementaciÃ³n
+TÃ­tulos o secciones
+Nivel 2 (Heading)
+ImplementaciÃ³n
+Opciones del menÃº
+AcciÃ³n (Nivel Intermedio)
+Montserrat Medium
+Tabla  SEQ Tabla \* ARABIC 30 - JerarquÃ­a tipogrÃ¡fica del menÃº
+IconografÃ­a: Etiquetas visibles solo cuando el ancho de pantalla lo permita. Estado activo claramente resaltado mediante Color Nivel 2 (AcciÃ³n primaria) definido en la tabla Colores y Capas.
+Drawer / NavigationDrawer: Panel lateral que se despliega desde el borde izquierdo de la pantalla. Cierre mediante:gesto swipe toque fuera del panel (scrim)
+El Scrim: Capa de oscurecimiento en #000000 con una opacidad del 40%.
+Tablas (DataTables y listas estructuradas)  
+La arquitectura tÃ©cnica y estructura base que debe utilizarse para la visualizaciÃ³n de datos tabulares dentro de las aplicaciones:
+Tipo de informaciÃ³n
+Componente requerido
+Uso recomendado
+Datos comparativos (â‰¥3 columnas)
+DataTable
+Tablas pequeÃ±as o medianas
+Grandes volÃºmenes de datos
+PaginatedDataTable
+Tablas extensas con paginaciÃ³n
+InformaciÃ³n simple o descriptiva
+ListView.builder + ListTile
+Listas dinÃ¡micas
+Tabla  SEQ Tabla \* ARABIC 31 - Componente base y uso
+Cuando el nÃºmero de registros sea elevado, se recomienda utilizar PaginatedDataTable para mejorar el rendimiento y facilitar la navegaciÃ³n entre conjuntos de datos extensos.
+Reglas generales
+Toda tabla debe permitir lectura horizontal sin romper el layout.
+Las tablas extensas deben soportar desplazamiento horizontal. 
+Elemento
+Nivel aplicado
+Contenedor de tabla
+Nivel 1 â€” Superficie
+Fondo general
+Nivel 0 â€” Base
+Tabla  SEQ Tabla \* ARABIC 32 - JerarquÃ­a de capas para contenedores de tabla
+Para datos que no requieren comparaciÃ³n de mÃ¡s de 2 columnas, el estÃ¡ndar dicta el uso de ListView.builder utilizando el widget ListTile.
+ImplementaciÃ³n de Espaciado (Atomic Spacing)
+Propiedad
+Valor
+HeadingRowHeight
+48dp (6x)
+DataRowHeight
+56dp (7x)
+HorizontalMargin
+space_sm (16dp - 2x)
+Tabla  SEQ Tabla \* ARABIC 33 - ParÃ¡metros de espaciado estructural
+Reglas de diseÃ±o para tablas  
+Estas reglas definen la presentaciÃ³n visual y comportamiento UX aplicado sobre los componentes del apartado anterior.
+JerarquÃ­a tipogrÃ¡fica y alineaciÃ³n
+La tipografÃ­a se controla desde el sistema institucional.
+Elemento
+Nivel tipogrÃ¡fico
+Encabezados
+Nivel TipogrÃ¡fico 2
+Contenido
+Nivel TipogrÃ¡fico 3
+Tabla  SEQ Tabla \* ARABIC 34 - JerarquÃ­a tipogrÃ¡fica en tablas
+AlineaciÃ³n de datos:
+Tipo de dato
+AlineaciÃ³n
+Texto / nombres
+Izquierda
+ NÃºmeros / precios / fechas
+Derecha
+Tabla  SEQ Tabla \* ARABIC 35 - AlineaciÃ³n de datos en tablas
+Manejo de desbordamiento: Las celdas no deben expandirse verticalmente de forma indefinida.
+Se debe truncar contenido largo mediante:
+Text(
+  value,
+  maxLines: 1,
+  overflow: TextOverflow.ellipsis,
+)
+Figura  SEQ Figura \* ARABIC 26 - Truncar contenido largo de una tabla
+Indicadores de Estado (Badges)
+Si una columna representa un estado (ej. "Aprobado", "Pendiente"), no se debe mostrar solo texto.
+Se debe envolver el texto, implementaciÃ³n estÃ¡ndar en un Container con BorderRadius.circular(12), fondo sutil en Cloud Blue (#D2ECF7), texto en Inter Regular en Deep Navy (#233B54).
+4. Feedback de InteracciÃ³n
+SelecciÃ³n: Al mantener presionada una fila, esta debe cambiar su color de fondo a #FAEFED para confirmar la acciÃ³n al usuario (Indica acciÃ³n activa).
+IconografÃ­a de AcciÃ³n: Si la tabla permite editar o eliminar, los iconos deben seguir el estÃ¡ndar global.
+5. Regla de "Carga de Datos"
+Mientras la tabla obtiene informaciÃ³n del servidor, no se debe mostrar una pantalla en blanco. Se deben renderizar Skeletons (rectÃ¡ngulos con efecto de brillo) que respeten los colores #FAEFED y #EBE1DF y mantengan la misma distribuciÃ³n de las filas reales.
+Formularios  
+Este apartado define el estÃ¡ndar unificado para la captura, validaciÃ³n y envÃ­o de informaciÃ³n dentro de todas las aplicaciones.
+Estructura General del Layout
+Todo formulario debe seguir la siguiente jerarquÃ­a estructural:
+Scaffold
+ â””â”€â”€ SingleChildScrollView
+      â””â”€â”€ Padding
+           â””â”€â”€ Form
+                â””â”€â”€ Card / Container
+                     â””â”€â”€ Column
+Todo formulario debe implementarse utilizando el widget Form, lo cual permite validar y gestionar el estado de los campos de manera centralizada.
+Los campos de entrada deberÃ¡n implementarse preferentemente utilizando TextFormField, el cual permite integrar validaciones directamente dentro del sistema de formularios.
+Reglas 
+El formulario siempre debe ser desplazable (SingleChildScrollView) para evitar overflow al abrir el teclado.
+Los campos deben organizarse en disposiciÃ³n vertical utilizando Column o widgets equivalentes.
+No se permitirÃ¡ layouts complejos en mÃ³vil (ej. mÃºltiples columnas).
+Contenedor del formulario
+Aplicando la jerarquÃ­a visual:
+Fondo general: Nivel 0 â€” Fondo principal
+Bordes redondeados suaves.
+Contenedor formulario: SeparaciÃ³n Nivel 1 â€” Contenedores
+AplicaciÃ³n de atomic apacing
+Los formularios deben respetar la escala de 8 puntos.
+Elemento
+Espaciado
+Padding externo
+space_sm (16dp)
+SeparaciÃ³n entre campos
+space_md (24dp)
+Espacio label â†’ input
+space_xs (8dp)
+SeparaciÃ³n entre secciones
+space_lg (32dp)
+Tabla  SEQ Tabla \* ARABIC 36 - Espaciado estructural en formularios
+Orden EstÃ¡ndar de Campos
+Para mantener coherencia entre aplicaciones, los campos deben seguir este flujo lÃ³gico:
+InformaciÃ³n principal
+InformaciÃ³n secundaria
+Opciones o configuraciones
+Observaciones (opcionales)
+Acciones (botones)
+Este orden no debe alterarse salvo justificaciÃ³n funcional.
+AgrupaciÃ³n de campos
+Cuando existan mÃºltiples secciones:
+Cada grupo debe separarse mediante space_lg
+Puede incluir un tÃ­tulo de secciÃ³n.
+Elemento
+Nivel tipogrÃ¡fico
+TÃ­tulo de secciÃ³n
+Nivel TipogrÃ¡fico 2
+Campos
+Nivel TipogrÃ¡fico 3
+Tabla  SEQ Tabla \* ARABIC 37 - JerarquÃ­a tipogrÃ¡fica para tÃ­tulos de secciÃ³n
+EstÃ¡ndar Visual de Inputs
+Estados del campo (OutlineInputBorder): Los inputs deben heredar estilos desde el sistema global.
+TipografÃ­a
+Elemento
+Nivel tipogrÃ¡fico
+Label
+Nivel TipogrÃ¡fico 4
+Texto ingresado
+Nivel TipogrÃ¡fico 3
+Mensajes de error
+Nivel TipogrÃ¡fico 5
+Tabla  SEQ Tabla \* ARABIC 38 - TipografÃ­a aplicada a los campos del formulario
+Botones de AcciÃ³n
+Los formularios deben incluir acciones claras y consistentes. Ubicados siempre al final del formulario. En mÃ³vil deben ocupar ancho completo.
+Comportamiento y UX (Reglas de ImplementaciÃ³n)
+ValidaciÃ³n: ValidaciÃ³n inmediata al perder foco (onChanged o validator). Mensajes claros debajo del campo.
+Antes de enviar un formulario se deberÃ¡ ejecutar FormState.validate() para verificar que todos los campos cumplan las reglas definidas.
+PrevenciÃ³n de Duplicidad: Al procesar el envÃ­o, se debe deshabilitar el botÃ³n y mostrar un CircularProgressIndicator y bloquear pantalla para evitar mÃºltiples clics.
+Estados del Formulario
+Todo formulario debe contemplar:
+Estado
+Comportamiento esperado
+Inicial
+Campos editables
+Error
+Mensajes visibles por campo
+Cargando
+InteracciÃ³n bloqueada
+Ã‰xito
+ConfirmaciÃ³n visible
+Tabla  SEQ Tabla \* ARABIC 39 - Estados y comportamiento del formulario
+Reglas de diseÃ±o para formularios  
+TamaÃ±o mÃ­nimo de campos interactivos
+Todos los elementos interactivos del formulario deberÃ¡n cumplir con un tamaÃ±o mÃ­nimo de Ã¡rea tÃ¡ctil de 48dp, conforme a las recomendaciones de accesibilidad mÃ³vil.
+Esto incluye:
+Campos de entrada (TextFormField)
+Botones de acciÃ³n (ElevatedButton, OutlinedButton, etc.)
+Selectores y controles interactivos
+Esto garantiza que los elementos sean fÃ¡cilmente seleccionables en pantallas tÃ¡ctiles.
+Espaciado entre campos
+La separaciÃ³n vertical entre campos deberÃ¡ respetar el sistema de espaciado definido en la secciÃ³n Atomic Spacing.
+Reglas recomendadas:
+Elemento
+Espaciado
+SeparaciÃ³n entre campos
+space_sm(16dp)
+SeparaciÃ³n entre secciones del formulario
+space_sm(24dp)
+SeparaciÃ³n entre formulario y botones
+space_sm(32dp)
+Tabla  SEQ Tabla \* ARABIC 40 - Espaciado entre elementos del formulario
+Estados visuales de los campos
+Los campos del formulario deberÃ¡n mostrar claramente los siguientes estados:
+Estado
+Comportamiento
+Normal
+Campo editable sin errores
+Focus
+Borde o resaltado indicando que el campo esta activo 
+Error
+Mensaje de error visible debajo del campo
+Disabled
+Campo no editable con apariencia atenuada
+Tabla  SEQ Tabla \* ARABIC 41 - Estados visuales de campos de formulario
+Los mensajes de error deberÃ¡n mostrarse directamente debajo del campo correspondiente.
+TamaÃ±o Uniforme de Inputs
+Para garantizar consistencia visual y precisiÃ³n tÃ¡ctil, todos los formularios deben utilizar exclusivamente las constantes definidas en la clase AppSpacing.
+Elemento
+Valor estÃ¡ndar
+Constante AppSpacing
+Altura mÃ­nima Input
+48dp
+AppSpacing.xl
+Label â†’ Campo
+8dp
+AppSpacing.xs
+Campo â†’ Campo
+24dp
+AppSpacing.md
+SeparaciÃ³n entre secciones
+32dp
+AppSpacing.lg
+Tabla  SEQ Tabla \* ARABIC 42 - Dimensiones y espaciado estÃ¡ndar de inputs
+Comportamiento general  
+Este apartado define las reglas visuales, tipogrÃ¡ficas y de interacciÃ³n obligatorias para la construcciÃ³n de formularios dentro del sistema.
+ValidaciÃ³n de Datos 
+Todos los formularios deben implementar un modelo de validaciÃ³n hÃ­brido.
+ValidaciÃ³n en tiempo real
+Se debe utilizar AutovalidateMode.onUserInteraction.
+Debe validar:
+formato de correo electrÃ³nico,
+longitud mÃ­nima,
+campos obligatorios,
+formatos numÃ©ricos bÃ¡sicos.
+La validaciÃ³n debe ejecutarse al interactuar o perder foco (FocusNode).
+Los mensajes de error deben seguir el Nivel TipogrÃ¡fico 5 definido en la jerarquÃ­a tipogrÃ¡fica global.
+ValidaciÃ³n antes del envÃ­o
+Al presionar el botÃ³n primario se debe ejecutar FormState.validate().
+Si existe al menos un error:
+el envÃ­o debe cancelarse,
+todos los errores deben mostrarse simultÃ¡neamente.
+Estados del Formulario 
+Durante cualquier operaciÃ³n de envÃ­o al servidor, el formulario debe entrar en Modo Bloqueado.
+Indicador de carga
+El botÃ³n primario debe mostrar un CircularProgressIndicator.
+Color: Base Surface (Nivel 0).
+TamaÃ±o proporcional al botÃ³n
+DeshabilitaciÃ³n del botÃ³n
+El botÃ³n principal debe quedar inactivo (onPressed: null).
+Bloqueo de inputs
+Todos los campos deben cambiar a:
+enabled: false o readOnly: true.
+Estado
+EstÃ¡ndar aplicado
+Borde
+Nivel 1 â€” Contenedor
+InteracciÃ³n
+Deshabilitada
+Tabla  SEQ Tabla \* ARABIC 43 - propiedades de deshabilitaciÃ³n de botones e inputs
+NavegaciÃ³n y Enfoque (Focus Management)
+El formulario debe gestionar automÃ¡ticamente el flujo de entrada del usuario.
+Enfoque inicial
+El primer campo editable debe recibir foco automÃ¡tico mediante:
+Autofocus: true o FocusNode.
+Acciones del teclado
+Tipo de campo
+ConfiguraciÃ³n
+Campos intermedios
+TextInputAction.next
+Ãšltimo campo
+TextInputAction.done
+Tabla  SEQ Tabla \* ARABIC 44 - ConfiguraciÃ³n de acciones del teclado para navegaciÃ³n de formularios
+Confirmaciones y Feedback (ComunicaciÃ³n)
+Toda acciÃ³n crÃ­tica o finalizaciÃ³n de proceso debe generar retroalimentaciÃ³n visual.
+Evento
+Componente
+EstÃ¡ndar aplicado
+Color
+EliminaciÃ³n (acciÃ³n crÃ­tica)
+AlertDialog
+Fondo: Base Surface + Texto: Action Red
+#FFFDFC / #D77552
+ConfirmaciÃ³n
+BotÃ³n de acciÃ³n crÃ­tica
+Color Action Red
+#D77552
+Guardado exitoso
+SnackBar
+Fondo: Heading Sky + Texto: Base Surface
+#9ABBC9 / #FFFDFC
+DuraciÃ³n SnackBar
+â€”
+2â€“3 segundos
+â€”
+Tabla  SEQ Tabla \* ARABIC 45 - EstÃ¡ndares de confirmaciÃ³n y retroalimentaciÃ³n
+Zona segura (SafeArea) y vistas especiales.
+Este estÃ¡ndar define cÃ³mo las aplicaciones deben adaptarse a las interrupciones fÃ­sicas y lÃ³gicas de los dispositivos mÃ³viles modernos, garantizando que el contenido permanezca visible, accesible y libre de conflictos con elementos del sistema operativo.
+SafeArea se utilizarÃ¡ Ãºnicamente en:
+pantallas completas sin Scaffold
+vistas personalizadas
+layouts fullscreen
+GestiÃ³n de Ãreas de IntrusiÃ³n (Safe Area)
+Uso de SafeArea: Toda pantalla debe estar envuelta en un widget SafeArea() o implementar una soluciÃ³n que respete los MediaQuery.padding.
+ProtecciÃ³n de Contenido: NingÃºn elemento interactivo puede ubicarse dentro de: notch o cÃ¡mara frontal, barra de estado, indicadores de gestos del sistema, zonas inferiores de navegaciÃ³n del dispositivo. Esto incluye especialmente:
+Encabezados tipogrÃ¡ficos.
+Botones primarios.
+Campos de formulario.
+Elementos tÃ¡ctiles.
+Fondos e ImÃ¡genes: Solo se permite que fondos decorativos se extiendan hasta los bordes fÃ­sicos si no contienen informaciÃ³n crÃ­tica o elementos de interacciÃ³n.
+MÃ¡rgenes Seguros y Atomic Spacing
+Reglas obligatorias
+Elemento
+Espaciado requerido
+Constante
+Margen lateral mÃ­nimo
+16dp
+space_s
+Margen inferior con acciones
+24dp
+space_md
+Tabla  SEQ Tabla \* ARABIC 46 - Especificaciones de protecciÃ³n de contenido y zonas seguras
+Ejemplo: SizedBox(height: AppSpacing.md) 
+Elementos Interactivos y Posicionamiento
+Todos los elementos tÃ¡ctiles deben mantenerse dentro del Ã¡rea visible segura.
+EstÃ¡ndares
+Distancia mÃ­nima inferior: 24dp.
+Distancia lateral mÃ­nima: 16dp.
+FloatingActionButton debe mantener padding de 16dp respecto a bordes.
+Los botones primarios nunca deben coincidir con la zona de gestos del sistema.
+Manejo del Teclado (Keyboard & Layout Overflow)
+Scroll Obligatorio: Todas las vistas con formularios deben implementarse usando SingleChildScrollView o ListView.
+ConfiguraciÃ³n del Scaffold: Se debe asegurar que resizeToAvoidBottomInset: true estÃ© habilitado para que el layout se ajuste automÃ¡ticamente al aparecer el teclado.
+Enfoque y Visibilidad: El campo activo debe permanecer visible. Se recomienda el uso de FocusNode para asegurar que la pantalla se desplace automÃ¡ticamente si el input queda cubierto por el teclado virtual.
+Padding DinÃ¡mico: Se recomienda: 
+SizedBox(height: AppSpacing.sm)
+Adicional al final de los formularios para que el botÃ³n de acciÃ³n principal no quede pegado al borde superior del teclado.
+Vistas especiales
+Las aplicaciones deberÃ¡n implementar, como mÃ­nimo, los siguientes tipos de vista: 
+Tipo de Vista
+PropÃ³sito
+Estado vacÃ­o (Empty State)
+Informar que no existen datos disponibles
+Cargando (Loading State)
+Indicar procesamiento o carga de informaciÃ³n
+Error de sistema
+Mostrar fallos de red o servidor
+Sin conexiÃ³n
+Informar pÃ©rdida de conectividad
+Acceso restringido
+Indicar falta de permisos
+OperaciÃ³n exitosa
+Confirmar finalizaciÃ³n correcta de un proceso
+Tabla  SEQ Tabla \* ARABIC 47 - Tipos de vistas especiales y propÃ³sitos de implementaciÃ³n
+Estructura estÃ¡ndar
+IlustraciÃ³n o icono representativo
+TÃ­tulo principal
+DescripciÃ³n breve
+AcciÃ³n primaria (opcional)
+Reglas de diseÃ±o y composiciÃ³n
+Las vistas especiales deben cumplir las siguientes reglas obligatorias:
+El contenido debe centrarse horizontalmente.
+Se recomienda centrado vertical cuando la altura disponible lo permita.
+Toda vista debe estar protegida mediante SafeArea().
+Los mÃ¡rgenes deben respetar el sistema de espaciado definido en AppSpacing.
+No se permite colocar elementos interactivos dentro de Ã¡reas de intrusiÃ³n del sistema (notch, barras o gestos).
+Espaciado estÃ¡ndar
+Elemento
+Espaciado
+Variable
+Icono â†’ TÃ­tulo
+16dp
+space_sm
+TÃ­tulo â†’ DescripciÃ³n
+8dp
+space_xs
+DescripciÃ³n â†’ AcciÃ³n
+24dp
+space_md
+Tabla  SEQ Tabla \* ARABIC 48 - Espaciado estandar Safe Area
+Estados visuales
+Estado de carga (Loading)
+Debe utilizar CircularProgressIndicator.
+El indicador debe mostrarse centrado.
+Color del indicador: Color Nivel 2 (AcciÃ³n primaria).
+No se deben mostrar mensajes de error durante la carga.
+Estado vacÃ­o (Empty State)
+Debe incluir:
+Mensaje claro y contextual.
+Lenguaje orientado a acciÃ³n.
+BotÃ³n opcional para crear o actualizar contenido.
+Estado de error
+Debe mostrar explicaciÃ³n comprensible para el usuario.
+Evitar cÃ³digos tÃ©cnicos o mensajes del sistema.
+Color de elementos crÃ­ticos: #D77552.
+Acciones y retroalimentaciÃ³n
+Cuando exista una acciÃ³n disponible:
+Debe utilizarse exclusivamente el BotÃ³n Primario.
+Solo puede existir una acciÃ³n principal visible.
+Acciones secundarias deben evitarse para reducir carga cognitiva.
+Fuente / TipografÃ­a
+A continuaciÃ³n, establecen las diferentes caracterÃ­sticas de acuerdo con el nivel o rol que tenga la tipografÃ­a. Las cuÃ¡les serÃ¡n controladas desde el ThemeData. No se permiten estilos manuales en widgets individuales.
+Nivel / Rol
+Fuente
+px
+Peso
+Color (Hex)
+Uso Principal
+Display / H1
+Montserrat
+32
+SemiBold (700)
+#233B54
+TÃ­tulos de pantalla principal.
+H2 / Nivel 1
+Montserrat
+24
+SemiBold (600)
+#233B54
+SubtÃ­tulos de secciÃ³n y menÃºs.
+H3 / Nivel 2
+Montserrat
+20
+SemiBold (600)
+#405A75
+Encabezados de tarjetas y tablas.
+AcciÃ³n
+Montserrat
+14
+SemiBold (500)
+#F28B66
+Texto en botones y links.
+Body Large / Nivel 3
+Inter
+16
+Regular (400)
+#303030
+Cuerpo de texto (Lectura principal).
+Body / Nivel 4
+Inter
+14
+Medium (500)
+#405A75
+Labels de formularios y apoyo.
+Caption Error
+Inter
+12
+Regular (400)
+#D77552
+Errores, asteriscos y fallos.
+Caption Success
+Inter
+12
+Regular (400)
+#10B981
+Mensajes de Ã©xito y confirmaciÃ³n.
+Tabla  SEQ Tabla \* ARABIC 49 - Tabla maestra de tipografÃ­a
+Reglas de uso tipogrÃ¡fico
+Queda prohibido mezclar fuentes distintas a Montserrat e Inter dentro de la misma vista o componente.
+El interlineado (line-height) mÃ­nimo debe ser de 1.5 veces el tamaÃ±o de la fuente para textos de cuerpo, con el fin de mejorar la legibilidad.
+Los colores semÃ¡nticos (rojo, verde, Ã¡mbar) deben utilizarse Ãºnicamente para comunicar estados del sistema.
+Iconos
+En todos los proyectos se unifica el uso de iconos para consistencia visual y funcional.
+LibrerÃ­a oficial
+Material Icons â€” Rounded style (Google Material Design)
+TamaÃ±o estÃ¡ndar
+24 dp (3Ã— unidad base) â€” aplica en botones, listas, formularios, tablas y navegaciÃ³n
+Estilo exclusivo
+Solo variante Rounded. Prohibido mezclar con Outlined, Sharp o TwoTone.
+Tabla  SEQ Tabla \* ARABIC 50 - Especificaciones de librerÃ­a y estilo de iconos.
+Reglas de ImplementaciÃ³n
+Biblioteca base â€” Material Icons Rounded: Todos los Ã­conos deben provenir exclusivamente del set Material Icons en variante Rounded. Queda prohibido utilizar variantes diferentes para evitar disparidad visual entre pantallas.
+Sistema de Alias: Se define un catÃ¡logo centralizado en lib/core/icons/app_icons.dart donde se mapean los Ã­conos a nombres semÃ¡nticos
+Widget especializado AppIcon: Para insertar Ã­conos en cualquier componente se usa el widget institucional. Recibe el alias y resuelve internamente el IconData correspondiente.
+Archivo de configuraciÃ³n app_icons.dart: Todos los alias y su mapeo se registran en lib/core/icons/app_icons.dart. Prohibido crear alias fuera de este archivo.
+Nomenclatura de Archivos y Alias
+A continuaciÃ³n, se establecen dos reglas de nomenclatura obligatorias:
+Archivos FÃ­sicos (Assets): Todo archivo SVG debe nombrarse estrictamente en snake_case (ej. usuario_agregar.svg), cumpliendo con el estÃ¡ndar de recursos de Flutter definido en la  REF _Ref224312891 \h  \* MERGEFORMAT Tabla 8
+Alias de ProgramaciÃ³n (Dart): La referencia dentro del cÃ³digo (clase AppIcons) debe transformarse a camelCase (ej. usuarioAgregar).
+Reglas del sistema de alias
+NingÃºn Ã­cono carecerÃ¡ de alias; todos los Ã­conos permitidos estÃ¡n listados con un alias Ãºnico. 
+Los alias se definen en espaÃ±ol, usando camelCase, cortos y representativos (ej.: editar, usuarioAgregar). 
+ProhibiciÃ³n tÃ©cnica: EstÃ¡ estrictamente prohibido usar Icon(Icons.xxx) directamente en los widgets o vistas. Se debe usar el widget especializado AppIcon referenciando el alias correspondiente. 
+Todo Ã­cono nuevo debe agregarse primero al catÃ¡logo antes de usarse en cualquier pantalla.
+CÃ³mo agregar un Ã­cono nuevo al catÃ¡logo (proceso de aprobaciÃ³n)
+Cuando se requiere un Ã­cono que no existe en el catÃ¡logo actual, se debe seguir el proceso de aprobaciÃ³n obligatorio antes de utilizarlo en cualquier vista:
+1. VerificaciÃ³n previa: Revisar el catÃ¡logo en app_icons.dart. Si ya existe un Ã­cono con la misma funciÃ³n semÃ¡ntica, se debe usar ese. No se permite crear aliases duplicados con distintos nombres para la misma acciÃ³n.
+2. SelecciÃ³n del Ã­cono candidato: Identificar el IconData de la biblioteca Material Icons (variante Rounded Ãºnicamente). Si no existe en Material Icons Rounded, escalar a paso 6.
+3. DefiniciÃ³n del alias: Proponer un nombre en espaÃ±ol, camelCase, mÃ¡ximo 15 caracteres, que describa la acciÃ³n o concepto (no el Ã­cono en sÃ­). Ejemplo correcto: "reporteMensual". Ejemplo incorrecto: "cuadradoConLineas".
+4. Solicitud formal: Registrar la solicitud en la minuta tÃ©cnica (CA-01) indicando: alias propuesto, IconData candidato, pantalla y contexto de uso, justificaciÃ³n de por quÃ© ningÃºn Ã­cono existente lo cubre.
+5. AprobaciÃ³n del LÃ­der de Ãrea: El LÃ­der de Ãrea tiene un plazo de 2 dÃ­as hÃ¡biles para aprobar o rechazar. Si aprueba, el alias se agrega en app_icons.dart con un comentario que documente la fecha y el aprobador. Si rechaza, se indicarÃ¡ el Ã­cono alternativo existente a usar.
+6. Ãcono personalizado (solo si Material Icons no lo cubre): Si el Ã­cono requerido no existe en la biblioteca oficial, se puede proponer un recurso SVG personalizado. Requisitos mÃ­nimos para aprobaciÃ³n:
+Formato: SVG optimizado (sin metadatos innecesarios, sin capas de relleno extra).
+TamaÃ±o de viewport: 24 Ã— 24 dp.
+Peso del archivo SVG: mÃ¡ximo 4 KB por Ã­cono.
+Estilo visual: trazo uniforme de 2 dp, esquinas redondeadas consistentes con Material Rounded.
+Entrega: El SVG debe colocarse en assets/icons/ con nombre en snake_case que coincida con el alias. Ejemplo: reporte_mensual.svg.
+Licencia: Creative Commons 0 (dominio pÃºblico) o licencia comercial verificable. No se aceptan Ã­conos de autorÃ­a desconocida.
+7. Registro final: Una vez aprobado (ya sea Material o SVG personalizado), el alias y su mapeo se registran en app_icons.dart. El Ã­cono solo puede usarse en pantallas despuÃ©s de este paso.
+CatÃ¡logo Extendido de Iconos EstÃ¡ndar
+El catÃ¡logo se organiza por dominio temÃ¡tico. Todos los alias deben utilizarse al desarrollar interfaces, garantizando que no se introduzcan Ã­conos fuera del estÃ¡ndar establecido.
+Alias
+IconData (Material Rounded)
+DescripciÃ³n / Uso
+Icono
+user
+Icons.person_rounded
+Usuario genÃ©rico (perfil individual, cuenta)
+userCircle
+Icons.account_circle_rounded
+Usuario con marco circular (perfil destacado)
+userAdd
+Icons.person_add_rounded
+Agregar nuevo usuario (botÃ³n "Nuevo usuario")
+userTie
+Icons.manage_accounts_rounded
+Usuario administrativo / perfil de administrador
+Tabla  SEQ Tabla \* ARABIC 51 - Iconos para Usuarios y Roles
+add / create
+Icons.add_rounded
+AÃ±adir/crear nuevo elemento (sÃ­mbolo "+")
+edit
+Icons.edit_rounded
+Editar o modificar (Ã­cono lÃ¡piz)
+delete
+Icons.delete_rounded
+Eliminar/Borrar (papelera de reciclaje)
+view
+Icons.visibility_rounded
+Ver/mostrar detalles (ojo abierto)
+save
+Icons.save_rounded
+Guardar cambios
+cancel
+Icons.close_rounded
+Cancelar o cerrar (equis "X")
+send
+Icons.send_rounded
+Enviar (formulario o mensaje)
+download
+Icons.download_rounded
+Descargar archivo o dato
+upload
+Icons.upload_rounded
+Subir/Cargar archivo al sistema
+search
+Icons.search_rounded
+Buscar/filtrar (Ã­cono lupa)
+refresh
+Icons.refresh_rounded
+Recargar/Actualizar contenido (flechas circulares)
+Tabla  SEQ Tabla \* ARABIC 52 - Iconos de Acciones (CRUD y comunes)
+Alias
+IconData (Material Rounded)
+DescripciÃ³n / Uso
+success
+Icons.check_circle_rounded
+Estado satisfactorio, correcto o activo
+error
+Icons.cancel_rounded
+Error, fallo o estado inactivo
+warning
+Icons.warning_rounded
+Advertencia o precauciÃ³n
+info
+Icons.info_rounded
+InformaciÃ³n adicional (sÃ­mbolo "i")
+pending
+Icons.schedule_rounded
+En espera o pendiente (reloj/tiempo)
+notification
+Icons.notifications_rounded
+NotificaciÃ³n/alerta nueva (campana)
+notificationOff
+Icons.notifications_off_rounded
+Notificaciones desactivadas o silenciadas
+Tabla  SEQ Tabla \* ARABIC 53 - Iconos para Estados, Alertas y Notificaciones
+Alias
+IconData (Material Rounded)
+DescripciÃ³n / Uso
+file
+Icons.insert_drive_file_rounded
+Archivo genÃ©rico (documento)
+filePdf
+Icons.picture_as_pdf_rounded
+Archivo PDF
+fileWord
+Icons.description_rounded
+Archivo de Word (.doc/.docx)
+fileExcel
+Icons.table_chart_rounded
+Archivo de Excel (.xls/.xlsx)
+fileImage
+Icons.image_rounded
+Archivo de imagen (jpg, png, etc.)
+folder
+Icons.folder_rounded
+Carpeta o directorio cerrado
+folderOpen
+Icons.folder_open_rounded
+Carpeta abierta (mostrando contenido)
+attachment
+Icons.attach_file_rounded
+Archivo adjunto / clip
+Tabla  SEQ Tabla \* ARABIC 54 - Iconos para Archivos y Directorios
+Alias
+IconData (Material Rounded)
+DescripciÃ³n / Uso
+loading
+Icons.hourglass_empty_rounded
+Cargando/procesando (animar con AnimationController)
+settings
+Icons.settings_rounded
+ConfiguraciÃ³n/ajustes (engranaje)
+process
+Icons.sync_rounded
+Proceso en ejecuciÃ³n o automÃ¡tico
+sync
+Icons.cloud_sync_rounded
+Sincronizar (alternativo de refresh)
+Tabla  SEQ Tabla \* ARABIC 55 - Iconos para Procesos, ConfiguraciÃ³n y Carga
+Alias
+IconData (Material Rounded)
+DescripciÃ³n / Uso
+home
+Icons.home_rounded
+Inicio/Home (regresar a pÃ¡gina principal)
+dashboard
+Icons.dashboard_rounded
+Tablero/Panel principal
+menu
+Icons.menu_rounded
+MenÃº (Ã­cono hamburguesa, tres lÃ­neas)
+back
+Icons.arrow_back_rounded
+Volver o retroceder (flecha izquierda)
+forward
+Icons.arrow_forward_rounded
+Adelante/avanzar (flecha derecha)
+up
+Icons.arrow_upward_rounded
+Desplazamiento hacia arriba
+down
+Icons.arrow_downward_rounded
+Desplazamiento hacia abajo
+8262631210
+close
+Icons.close_rounded
+Cerrar diÃ¡logo/ventana (equis X)
+externalLink
+Icons.open_in_new_rounded
+Enlace externo (abrir nueva pestaÃ±a)
+Tabla  SEQ Tabla \* ARABIC 56 - Iconos para NavegaciÃ³n e Interfaz
+Alias
+IconData (Material Rounded)
+DescripciÃ³n / Uso
+Icono
+email
+Icons.email_rounded
+Correo electrÃ³nico/mensaje (sobre cerrado)
+phone
+Icons.phone_rounded
+TelÃ©fono o llamada telefÃ³nica
+chat
+Icons.chat_rounded
+Chat o comentarios (burbujas de diÃ¡logo)
+support
+Icons.support_rounded
+Soporte/ayuda (indicar asistencia)
+help
+Icons.help_rounded
+Ayuda/Pregunta (signo de interrogaciÃ³n)
+Tabla  SEQ Tabla \* ARABIC 57 - Iconos para ComunicaciÃ³n
+Alias
+IconData (Material Rounded)
+DescripciÃ³n / Uso
+Icono
+list
+Icons.list_rounded
+Lista de Ã­tems genÃ©rica
+filter
+Icons.filter_list_rounded
+Filtrar contenido (embudo)
+sort
+Icons.sort_rounded
+Ordenar/ordenamiento genÃ©rico
+sortUp
+Icons.arrow_upward_rounded
+Orden ascendente (flecha arriba)
+sortDown
+Icons.arrow_downward_rounded
+Orden descendente (flecha abajo)
+checkList
+Icons.checklist_rounded
+Lista de verificaciÃ³n/tareas
+Tabla  SEQ Tabla \* ARABIC 58 - Iconos para Listas, Ordenamiento y Filtros
+Alias
+IconData (Material Rounded)
+DescripciÃ³n / Uso
+Icono
+login
+Icons.login_rounded
+Iniciar sesiÃ³n/Entrar
+logout
+Icons.logout_rounded
+Cerrar sesiÃ³n/Salir
+lock
+Icons.lock_rounded
+Bloqueado/seguro (candado cerrado)
+unlock
+Icons.lock_open_rounded
+Desbloqueado (candado abierto)
+key
+Icons.vpn_key_rounded
+Llave/credenciales (clave o acceso especial)
+shield
+Icons.shield_rounded
+Seguridad/protecciÃ³n (escudo)
+Tabla  SEQ Tabla \* ARABIC 59 - Iconos para Acceso y Seguridad
+Widget Institucional
+La arquitectura del sistema de Ã­conos OMEGA se compone de dos archivos centralizados en lib/core/icons/:
+app_icons.dart â€” CatÃ¡logo de alias â†’ IconData
+app_icon.dart â€” Widget institucional AppIcon
+Figura  SEQ FIgura \* ARABIC 27 â€“ Arquitectura 2 archivos
+CatÃ¡logo de alias (app_icons.dart)
+Figura  SEQ FIgura \* ARABIC 28 - Catalogo alias
+Widget institucional (app_icon.dart)
+Figura  SEQ FIgura \* ARABIC 29 - Widget institucional
+Uso correcto vs. incorrecto
+Correcto
+Incorrecto
+const AppIcon(name: AppIconName.edit)
+Icon(Icons.edit_rounded)  
+Tabla  SEQ Tabla \* ARABIC 60 - uso correcto del componente de iconos
+El color de los Ã­conos depende directamente del tipo de superficie o fondo sobre el que se encuentran, como se muestra a continuaciÃ³n:
+Superficie / Fondo
+Color Fondo
+Color Ãcono
+Regla
+Sidebar / encabezados primarios
+#1F2937
+#FFFFFF / #9CA3AF
+Blancos activos; gris medio inactivos
+Fondo secundario (Coral)
+#F28B66
+#FFFFFF
+Siempre blanco para contraste suficiente
+Fondo terciario (Ã­ndigo oscuro)
+#31316A
+#F2F4F6
+Gris muy claro (gray-100)
+Fondos claros (Base Surface)
+#FFFDFC
+#F28B66 / #303030
+Primary Coral para activos; Onyx Grey para estados informativos.
+Deshabilitados / decorativos
+n/a
+#6B7280
+Gris-600; no para acciones principales
+BotÃ³n Ã©xito (verde)
+#10B981
+#FFFFFF
+Blanco; nunca verde sobre verde
+BotÃ³n peligro 
+#D77552
+#FFFFFF
+Blanco; nunca rojo sobre rojo
+BotÃ³n advertencia (Ã¡mbar)
+#FFAE91
+#303030
+Gris muy oscuro (gray-900); el blanco pierde visibilidad
+BotÃ³n informativo (azul)
+#1E90FF
+#FFFFFF
+Blanco; nunca azul sobre azul
+Tabla  SEQ Tabla \* ARABIC 61 - Reglas de color para iconos segÃºn el fondo
+Tipos de Notificaciones
+Las notificaciones se dividen en dos categorÃ­as: Alertas Modales (DiÃ¡logos Material) y Notificaciones Flotantes (SnackBar / MaterialBanner).
+Alertas Modales (DiÃ¡logos Material)
+Se utilizan para mensajes que requieren la interacciÃ³n directa del usuario. Su funciÃ³n principal es detener temporalmente el flujo de trabajo hasta que el usuario confirme o cancele la acciÃ³n.
+Tipo
+Color (Hex)
+BotÃ³n estÃ¡ndar
+Uso normativo
+Basic Alert
+#517399
+"Aceptar"
+Mensajes informativos simples. No para confirmaciones ni errores.
+Info Alert
+#1E90FF
+"Entendido"
+Avisos o recordatorios sin impacto crÃ­tico.
+Success Alert
+#10B981
+"Aceptar"
+Operaciones finalizadas exitosamente. No para feedback trivial.
+Danger Alert
+#D77552
+"Reintentar" / "Cerrar"
+Errores graves que requieren acciÃ³n. No para validaciones de campo.
+Warning Alert
+#FFAE91
+"Revisar"
+Advertencias o riesgos moderados antes de continuar.
+Question Alert
+#D77552
+"Confirmar" + "Cancelar"
+Obligatoria en acciones irreversibles (ej.: eliminar un registro).
+Tabla  SEQ Tabla \* ARABIC 62 - Especificaciones de tipos de notificaciones y alertas.
+Reglas de uso â€” DiÃ¡logos
+El mensaje no debe exceder los 120 caracteres.
+Solo una alerta modal activa a la vez.
+Los textos deben cumplir con la guÃ­a de microcopy (secciÃ³n -.-).
+Las acciones confirmadas mediante diÃ¡logo deben registrar el evento y ejecutar la acciÃ³n correspondiente.
+Accesibilidad: los diÃ¡logos deben capturar el foco y permitir lectura por lectores de pantalla.
+Notificaciones Flotantes (SnackBar / MaterialBanner):
+Se utilizan para mensajes breves y automÃ¡ticos, sin interrumpir el flujo del usuario. Se activan al finalizar procesos o para informar resultados rÃ¡pidos.
+MaterialBanner (superior) â€” para avisos en la parte superior de pantalla.
+SnackBar (inferior) â€” para avisos en la parte inferior de pantalla.
+Tipo
+Color
+Widget Flutter
+DuraciÃ³n
+Uso
+Top Left â€” Info
+#1E90FF
+MaterialBanner
+4â€“5 seg
+Avisos neutrales o informaciÃ³n no crÃ­tica
+Top Right â€” Danger
+#D77552
+MaterialBanner
+5â€“6 seg
+Errores de operaciÃ³n no bloqueantes
+Bottom Left â€” Warning
+# FFAE91
+SnackBar
+5 seg
+Advertencias leves, datos incompletos
+Bottom Right â€” Primary
+#1F2937
+SnackBar
+3â€“4 seg
+Confirmaciones rÃ¡pidas, info del sistema
+Tabla  SEQ Tabla \* ARABIC 63 - Reglas de uso:  Flotantes
+No mostrar mÃ¡s de una notificaciÃ³n flotante al mismo tiempo.
+No utilizar notificaciones flotantes para confirmaciones destructivas; usar diÃ¡logo modal.
+Mantener los textos por debajo de 10 palabras.
+Evitar notificaciones repetitivas o automÃ¡ticas (spam).
+No incluir botones de acciÃ³n dentro de la notificaciÃ³n flotante.
+Los colores y posiciones definidos son obligatorios.
+Contenido Textual y Tono
+El contenido textual de las notificaciones debe priorizar claridad, brevedad y tono institucional.
+Reglas especÃ­ficas
+Evitar tecnicismos, signos de exclamaciÃ³n y redundancias.
+Comenzar siempre con un verbo o resultado.
+Ejemplos normativos
+Correcto
+Incorrecto
+"Datos guardados correctamente."
+"Los datos se han guardado! Exito!"
+"Error al procesar la solicitud."
+"Error: el servidor respondiÃ³ con cÃ³digo 500"
+"Campos pendientes de completar."
+"Hay campos que necesitan ser completados antes de continuar"
+"SesiÃ³n iniciada correctamente."
+"El usuario ha iniciado sesiÃ³n en el sistema."
+Tabla  SEQ Tabla \* ARABIC 64 - EstÃ¡ndares de redacciÃ³n
+Reglas de Consistencia
+No utilizar colores distintos a los definidos en la paleta institucional OMEGA.
+No combinar notificaciones de tipo modal y flotante para el mismo evento.
+No modificar los estilos base (bordes, sombras o animaciones).
+Las notificaciones deben ser accesibles; incluir semanticLabel en el widget AppIcon.
+Cierre: automÃ¡tico en SnackBar/MaterialBanner, manual en diÃ¡logos modales.
+Â¿CuÃ¡ndo Usar Cada Tipo de NotificaciÃ³n?
+DiÃ¡logos Modales â€” usar cuando:
+Confirmaciones de eliminaciÃ³n, rechazo o acciones irreversibles.
+Advertencias previas a operaciones riesgosas.
+Errores crÃ­ticos que requieren confirmaciÃ³n del usuario.
+Mensajes de Ã©xito importantes que deben ser leÃ­dos antes de continuar.
+Notificaciones Flotantes â€” usar cuando:
+Confirmaciones rÃ¡pidas de guardado o actualizaciÃ³n.
+Errores menores o no bloqueantes.
+Advertencias leves o pendientes.
+InformaciÃ³n del sistema o procesos automÃ¡ticos.
+Ãrbol de decisiÃ³n: Â¿Modal o Flotante?
+CondiciÃ³n
+Usar
+La acciÃ³n es irreversible (eliminar, rechazar)
+Modal â€” Question Alert
+El error bloquea el flujo del usuario
+Modal â€” Danger Alert
+Se requiere confirmaciÃ³n antes de continuar
+Modal
+Aviso rÃ¡pido tras una acciÃ³n exitosa
+SnackBar inferior
+Error no bloqueante de comunicaciÃ³n
+MaterialBanner superior
+informaciÃ³n del sistema sin interacciÃ³n
+SnackBar inferior
+Tabla  SEQ Tabla \* ARABIC 65 - Criterios de uso para alertas modales y flotantes.
+EstÃ¡ndar de TamaÃ±os para Componentes
+El presente apartado establece las dimensiones mÃ­nimas obligatorias para los componentes interactivos y contenedores estructurales de la aplicaciÃ³n.
+Botones y Acciones Principales
+Los botones constituyen el elemento de acciÃ³n primario de la interfaz. Cada tipo de botÃ³n tiene dimensiones, color, estilo y restricciones de texto definidos de forma obligatoria.
+JerarquÃ­a de botones
+Se definen tres jerarquÃ­as de botÃ³n. Solo puede existir un botÃ³n primario visible por secciÃ³n de la pantalla:
+Tipo
+Cuando usarlo
+Color fondo (hex)
+Color texto (hex)
+Token Referencia
+Primario
+AcciÃ³n principal: Guardar, Enviar, Confirmar.
+#F28B66
+#FFFDFC
+Primary Coral
+Secundario
+Cancelar, Volver, Navegar. Sin fondo (texto solo).
+Transparente
+#517399
+Heading Sky (Variante)
+CrÃ­tico
+Eliminar, Rechazar. AcciÃ³n destructiva e irreversible.
+#D77552
+#FFFDFC
+Action Red
+Tabla  SEQ Tabla \* ARABIC 66 - JerarquÃ­a de botones: tipos, uso y colores obligatorios
+Especificaciones de dimensiÃ³n y estilo
+Propiedad
+Valor obligatorio
+Constante / Referencia
+Altura mÃ­nima
+48 dp (equivalente ~48 px en densidad 1x)
+AppSpacing.xl
+Ãrea tÃ¡ctil mÃ­nima
+48 dp Ã— 48 dp
+Accesibilidad mÃ³vil
+Ancho (botÃ³n primario)
+double.infinity (ancho completo en mÃ³vil)
+â€”
+Ancho (botÃ³n secundario)
+Adaptable al contenido, mÃ­nimo 88 dp
+â€”
+Radio de borde (BorderRadius)
+8 dp (esquinas redondeadas suaves)
+BorderRadius.circular(8)
+Padding interno horizontal
+24 dp a cada lado
+AppSpacing.md
+Padding interno vertical
+12 dp arriba y abajo
+â€”
+TamaÃ±o de fuente del texto
+14 sp â€” Body estÃ¡ndar (Nivel TipogrÃ¡fico 3)
+Inter Regular 14 sp
+Peso tipogrÃ¡fico del texto
+Medium 500 (semi-negrita)
+â€”
+ElevaciÃ³n (botÃ³n primario)
+2 dp en estado normal, 4 dp en estado presionado
+â€”
+ElevaciÃ³n (botÃ³n secundario)
+0 dp (sin elevaciÃ³n)
+â€”
+Tabla  SEQ Tabla \* ARABIC 67 -DimensiÃ³n , estilo y constantes de referencia para botones
+Restricciones del texto del botÃ³n
+El texto de los botones debe ser breve, en verbo infinitivo y orientado a la acciÃ³n. Se aplican las siguientes restricciones obligatorias:
+Longitud mÃ¡xima: 20 caracteres (incluyendo espacios).
+El texto debe comenzar con mayÃºscula y no llevar punto final.
+Prohibido usar abreviaturas o tecnicismos. El texto debe ser comprensible para cualquier usuario final.
+No se permite texto en dos lÃ­neas dentro del botÃ³n. Si el texto no cabe, se debe acortar.
+Lista de palabras aprobadas por tipo de botÃ³n
+Solo se permiten las siguientes palabras y frases para el texto de los botones. Cualquier tÃ©rmino no listado requiere aprobaciÃ³n del LÃ­der de Ãrea antes de su uso:
+Tipo de botÃ³n
+Palabras aprobadas
+Primario (guardar / enviar)
+Guardar, Enviar, Confirmar, Aceptar, Crear, Registrar, Continuar, Siguiente, Aplicar, Finalizar
+Primario (acciÃ³n de apertura)
+Abrir, Ver detalle, Seleccionar, Cargar, Importar, Exportar, Descargar
+Secundario (cancelar / volver)
+Cancelar, Volver, Regresar, Cerrar, Salir, Omitir, No, Limpiar
+CrÃ­tico (eliminar / rechazar)
+Eliminar, Borrar, Rechazar, Desactivar, Archivar
+Tabla  SEQ Tabla \* ARABIC 68 - Palabras aprobadas para el texto de botones por tipo de jerarquÃ­a
+Estados y comportamiento visual
+Estado
+Comportamiento visual
+CÃ³digo Flutter
+Normal
+Color definido en la jerarquÃ­a (A). ElevaciÃ³n estÃ¡ndar.
+onPressed: () { ... }
+Hover (web/desktop)
+Color ligeramente mÃ¡s oscuro (+10% opacidad overlay).
+AutomÃ¡tico con InkWell
+Presionado
+Efecto ripple con color overlay. ElevaciÃ³n aumenta a 4 dp.
+AutomÃ¡tico con ElevatedButton
+Cargando
+BotÃ³n deshabilitado. Muestra CircularProgressIndicator centrado (tamaÃ±o 20 dp, color #FFFDFC).
+onPressed: null + indicador
+Deshabilitado
+Fondo en #EBE1DF, texto en #B2CFDB. Sin elevaciÃ³n. No responde a toques.
+onPressed: null
+Tabla  SEQ Tabla \* ARABIC 69 - Estados visuales y comportamiento de botones en Flutter
+Campos de Texto e Inputs
+Todo campo de entrada deberÃ¡:
+Tener altura mÃ­nima de 48dp.
+Mantener espaciado uniforme respecto a otros campos.
+Garantizar legibilidad sin desbordamientos.
+No se permitirÃ¡:
+Inputs con altura inferior al estÃ¡ndar.
+Formularios con dimensiones inconsistentes.
+ReducciÃ³n de tamaÃ±o para â€œoptimizar espacioâ€.
+La estructura del formulario deberÃ¡ priorizar claridad sobre densidad visual.
+Selectores, Toggles y Controles Binarios
+Los controles binarios deberÃ¡n:
+Mantener Ã¡rea tÃ¡ctil mÃ­nima de 48dp.
+Permitir interacciÃ³n precisa sin superposiciÃ³n.
+Respetar espaciado uniforme entre elementos.
+No se permitirÃ¡:
+Switches superpuestos.
+Checkboxes con Ã¡rea interactiva reducida.
+Elementos alineados sin margen mÃ­nimo.
+Tarjetas, Contenedores y Ãreas Informativas
+Los contenedores deberÃ¡n:
+Respetar espaciado estructural uniforme.
+Mantener separaciÃ³n mÃ­nima consistente entre bloques.
+Evitar densidad excesiva de informaciÃ³n.
+No se permitirÃ¡:
+Contenedores sin padding interno.
+Agrupaciones visuales sin separaciÃ³n clara.
+SuperposiciÃ³n de elementos interactivos.
+Avatares
+Los avatares deberÃ¡n:
+Mantener proporciÃ³n cuadrada o circular consistente.
+Utilizar tamaÃ±os predefinidos dentro del mÃ³dulo.
+Evitar escalamiento dinÃ¡mico sin control.
+No se permitirÃ¡:
+Dimensiones arbitrarias.
+DeformaciÃ³n de proporciÃ³n.
+Uso inconsistente dentro de la misma vista.
+Control y AuditorÃ­a
+Durante revisiÃ³n tÃ©cnica se verificarÃ¡:
+Cumplimiento de dimensiones mÃ­nimas.
+Ausencia de componentes tÃ¡ctiles reducidos.
+Consistencia estructural entre mÃ³dulos.
+Mapeo de acciones y colores.
+Este apartado define la relaciÃ³n obligatoria entre las acciones del sistema y los colores institucionales permitidos. Las reglas aquÃ­ descritas aplican a:
+Botones
+Iconos interactivos
+Estados de formularios
+Tablas
+NavegaciÃ³n
+Mensajes de retroalimentaciÃ³n
+Principio de semÃ¡ntica del color
+Tipo de AcciÃ³n
+Significado UX
+Regla
+Primaria
+AcciÃ³n principal de la pantalla
+Solo una por vista
+Secundaria
+NavegaciÃ³n o cancelaciÃ³n
+Baja jerarquÃ­a visual
+Ã‰xito
+OperaciÃ³n completada
+Feedback positivo
+Advertencia
+AtenciÃ³n requerida
+AcciÃ³n reversible
+Error
+Fallo o bloqueo
+AcciÃ³n crÃ­tica
+Informativa
+Estado neutro
+ComunicaciÃ³n contextual
+Tabla  SEQ Tabla \* ARABIC 70 - DefiniciÃ³n de la semÃ¡ntica del color por tipo de acciÃ³n.
+Tabla oficial de mapeo
+AcciÃ³n
+Color
+Nivel del sistema (Token)
+Uso permitido
+AcciÃ³n primaria
+#F28B66
+Primary Coral
+Guardar, Enviar, Confirmar
+AcciÃ³n secundaria
+#517399
+Heading Dark (Variante)
+Volver, Cancelar, NavegaciÃ³n
+Estado informativo
+#9ABBC9
+Heading Sky
+Cabeceras, informaciÃ³n contextual
+Ã‰xito
+#10B981
+Success Green
+Confirmaciones visuales
+Advertencia
+#FFAE91
+Subtle Coral
+SelecciÃ³n activa temporal
+Error / crÃ­tico
+#D77552
+Action Red
+Errores, eliminaciÃ³n, validaciones
+Superficie base
+#FFFDFC
+Base Surface (Nivel 0)
+Fondos principales
+Contenedores
+#EBE1DF
+Surface (Nivel 1)
+Cards, drawers, formularios
+Tabla  SEQ Tabla \* ARABIC 71 - Matriz de mapeo cromÃ¡tico y niveles del sistema.
+AplicaciÃ³n por componente- Botones
+Tipo
+Uso
+EstÃ¡ndar visual (Color)
+GeometrÃ­a (Border Radius)
+BotÃ³n Primario
+Guardar / Enviar / Confirmar
+Fondo #F28B66 + texto #FFFDFC
+12 px
+BotÃ³n Secundario
+Cancelar / Volver
+Texto #517399 sin fondo
+12 px (en el Ã¡rea de focus)
+BotÃ³n CrÃ­tico
+Eliminar / Rechazar
+Fondo #D77552 + texto #FFFDFC
+12 px
+Tabla  SEQ Tabla \* ARABIC 72 - ClasificaciÃ³n de botones por jerarquÃ­a y uso funcional.
+IconografÃ­a
+Estado
+Color
+Token Referencia
+Icono activo
+#F28B66
+Primary Coral
+Icono inactivo
+#517399
+Heading Dark (Variante)
+AcciÃ³n crÃ­tica
+#D77552
+Action Red
+Tabla  SEQ Tabla \* ARABIC 73 - Tabla de colores para estados de iconos.
+Formularios
+Estado del Campo
+Color del Borde/Texto
+Token de Referencia
+Estilo TipogrÃ¡fico
+Normal / Reposo
+#B2CFDB
+Border Sky
+Body Medium
+Enfocado (Focus)
+#517399
+Heading Dark
+Body Medium
+Error / ValidaciÃ³n
+#D77552
+Action Red
+Caption Error
+Deshabilitado
+#EBE1DF
+Surface
+Body Medium
+Tabla  SEQ Tabla \* ARABIC 74 - Especificaciones cromÃ¡ticas para estados de Input en formularios.
+Tablas
+Elemento
+Token de Color (Referencia)
+CÃ³digo Hexadecimal
+Uso sugerido
+Encabezado
+Heading Sky
+#9ABBC9
+Fondo de la primera fila (TÃ­tulos)
+Filas Base
+Nivel 0 â€” Base Surface
+#FFFDFC
+Fondo de filas impares
+Filas Alternas
+Subtle Warm
+#FAEFED
+Filas pares (Zebra styling)
+Divisores
+Nivel 1 â€” Surface
+#EBE1DF
+LÃ­neas y bordes entre celdas
+SelecciÃ³n/Foco
+Primary Coral (Opacidad 10%)
+#F28B66
+Fila seleccionada por el usuario
+Tabla  SEQ Tabla \* ARABIC 75 - Colores y capas de tablas
+Vistas especiales
+Elemento
+Estilo tipogrÃ¡fico
+Color
+Token Referencia
+TÃ­tulo
+Montserrat SemiBold (titleLarge)
+#233B54
+Heading Dark
+DescripciÃ³n
+Inter Regular (bodyLarge)
+#303030
+Nivel TipogrÃ¡fico 2
+AcciÃ³n
+BotÃ³n primario estÃ¡ndar
+#F28B66
+Primary Coral
+Tabla  SEQ Tabla \* ARABIC 76 - Especificaciones tipogrÃ¡ficas y cromÃ¡ticas para vistas especiales
+Principios generales
+Consistencia institucional
+Todos los colores deben provenir de la paleta oficial  REF _Ref224344780 \h Tabla 81
+No se permiten colores arbitrarios ni fuera de la paleta.
+JerarquÃ­a visual
+Los colores se organizan en niveles:
+Nivel 0 â†’ fondos principales
+Nivel 1 â†’ contenedores
+Nivel 2 â†’ acciones primarias
+Secundario / Auxiliar â†’ navegaciÃ³n, bordes, informaciÃ³n contextual
+CrÃ­tico / Ã‰xito / Advertencia â†’ estados especÃ­ficos
+Accesibilidad
+Texto sobre fondos primarios â†’ siempre en color #FFFDFC o #303030 segÃºn contraste.
+SemÃ¡ntica de acciones
+La aplicaciÃ³n de colores a acciones (guardar, cancelar, error, Ã©xito, advertencia).
+ImplementaciÃ³n tÃ©cnica
+Los colores deben centralizarse en una clase o archivo de constantes (AppColors) para evitar estilos manuales.
+Paleta de colores institucional   
+La paleta de colores institucional establece los tonos oficiales que deben aplicarse en todos los componentes de la interfaz
+Nombre del Color
+Hexadecimal
+CategorÃ­a
+AplicaciÃ³n Principal
+Base Surface
+#FFFDFC
+Superficie (Nivel 0)
+Fondo de Scaffold y celdas de tabla impares.
+Surface
+#EBE1DF
+Superficie (Nivel 1)
+Cards, Drawer, separadores e inputs deshabilitados.
+Subtle Warm
+#FAEFED
+InteracciÃ³n
+Fondos de selecciÃ³n y filas cebra en tablas.
+Primary Coral
+#F28B66
+Marca / Ã‰nfasis
+Botones primarios, iconos activos y resaltados.
+Heading Sky
+#9ABBC9
+Informativo
+Cabeceras de tablas y banners informativos.
+Cloud Blue
+#D2ECF7
+Soporte
+Fondos de Badges y resaltado de estados secundarios.
+Electric Blue
+#1E90FF
+Informativo Alt
+Info Alert y estados resaltados de informaciÃ³n.
+Success Green
+#10B981
+Estado / Ã‰xito
+Success Alert e indicadores de procesos completados.
+Action Red
+#D77552
+CrÃ­tico / Error
+Danger Alert, Question Alert y botones destructivos.
+Warning Orange
+#FFAE91
+Advertencia
+Warning Alert y mensajes de precauciÃ³n.
+Deep Navy
+#233B54
+TipografÃ­a
+TÃ­tulos Nivel 1 y encabezados de diÃ¡logos.
+Heading Dark
+#517399
+NavegaciÃ³n
+Basic Alert, iconos inactivos y bordes de input en foco.
+Steel Blue
+#405A75
+TipografÃ­a
+Labels de formularios (Nivel 4) y texto de apoyo.
+Onyx Grey
+#303030
+TipografÃ­a
+Texto de cuerpo principal (Nivel 3).
+Dark Slate
+#1F2937
+Neutro Oscuro
+Fondos de SnackBars de alto contraste.
+Pure Black
+#000000
+Neutro / Scrim
+Encabezados Nivel 2; y capa de oscurecimiento (Scrim al 40%).
+Neutral Grey
+#595959
+TipografÃ­a
+Ãtems inactivos en menÃºs (Nivel 2) y texto secundario.
+Tabla  SEQ Tabla \* ARABIC 77 - Paleta de colores
+Proyectos Externos a OMEGA
+Los proyectos desarrollados fuera del entorno institucional de OMEGA Solutions deberÃ¡n cumplir con lineamientos especÃ­ficos cuando se pretenda su integraciÃ³n, reutilizaciÃ³n o incorporaciÃ³n dentro de soluciones oficiales de la organizaciÃ³n.
+La adopciÃ³n de cÃ³digo o componentes externos deberÃ¡ realizarse bajo criterios de control tÃ©cnico, seguridad y compatibilidad.
+Uso de LibrerÃ­as y Dependencias Externas
+La integraciÃ³n de librerÃ­as externas deberÃ¡ realizarse Ãºnicamente mediante gestores de dependencias oficiales.
+Toda dependencia deberÃ¡:
+Estar registrada en el archivo pubspec.yaml.
+Contar con documentaciÃ³n pÃºblica verificable.
+Mantener compatibilidad con la versiÃ³n del framework utilizada.
+No se permitirÃ¡:
+Integrar librerÃ­as sin mantenimiento activo.
+Utilizar dependencias provenientes de fuentes no verificadas.
+Incorporar cÃ³digo externo sin revisiÃ³n tÃ©cnica previa.
+RevisiÃ³n TÃ©cnica de Componentes Externos
+Antes de incorporar una dependencia externa, el equipo de desarrollo deberÃ¡ evaluar:
+Compatibilidad con la arquitectura definida.
+Impacto en seguridad.
+Estabilidad del repositorio de origen.
+Frecuencia de mantenimiento del proyecto.
+Cuando una dependencia sea considerada crÃ­tica para el funcionamiento del sistema, su integraciÃ³n deberÃ¡ quedar registrada conforme al proceso de control de cambios institucional.
+Restricciones de Seguridad
+No se permitirÃ¡ la incorporaciÃ³n de componentes externos que:
+Comprometan la seguridad de la aplicaciÃ³n.
+Requieran permisos innecesarios del sistema.
+Accedan a informaciÃ³n sensible sin justificaciÃ³n funcional.
+Las dependencias que manejen autenticaciÃ³n, almacenamiento de datos o comunicaciÃ³n con servicios deberÃ¡n someterse a revisiÃ³n tÃ©cnica adicional.
+Control y AuditorÃ­a
+Durante procesos de revisiÃ³n tÃ©cnica o auditorÃ­a se verificarÃ¡:
+Registro de dependencias en el gestor oficial.
+Uso de librerÃ­as activamente mantenidas.
+Ausencia de cÃ³digo externo no documentado.
+Cumplimiento de los lineamientos definidos en el presente apartado.
+La incorporaciÃ³n de componentes externos sin revisiÃ³n tÃ©cnica podrÃ¡ clasificarse como desviaciÃ³n tÃ©cnica.
+Historial Interno de Versiones
+VersiÃ³n
+Fecha
+DescripciÃ³n del Cambio
+Responsable
+0.1
+01/03/2026
+CreaciÃ³n del documento
+Christopher Meneses ChÃ¡vez
+1.1
+07/03/2026
+CorrecciÃ³n de elementos
+Christopher Meneses ChÃ¡vez

@@ -1,13 +1,19 @@
 // =============================================================================
-// Catálogo fijo de edificios — lugar de encuentro en solicitudes
-// Valor guardado/enviado al backend: cadena completa.
-// UI: sin la palabra "Edificio" (ver etiquetaUi).
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : edificios_catalog.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Building catalog for meeting locations.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 class EdificiosCatalog {
   EdificiosCatalog._();
 
-  /// Valores exactos para `lugar_encuentro` en el API.
+  /// Exact values for API `lugar_encuentro`.
   static const List<String> valores = [
     'Edificio A — Edificio Administrativo',
     'Edificio B — Centro de Información',
@@ -44,7 +50,7 @@ class EdificiosCatalog {
     'Edificio Z — Ingeniería en GE',
   ];
 
-  /// Texto visible en listas y combo (sin "Edificio").
+  /// Visible label in lists and dropdown (without "Edificio").
   static String etiquetaUi(String valorBackend) {
     return valorBackend
         .replaceAll(RegExp(r'Edificio\s+', caseSensitive: false), '')
@@ -67,7 +73,7 @@ class EdificiosCatalog {
     return valores.contains(valor.trim());
   }
 
-  /// Lugares permitidos para visita espontánea de consulta (RF-014).
+  /// Allowed locations for walk-in consultation visits (RF-014).
   static const List<String> valoresConsulta = [
     'Edificio B — Centro de Información',
     'Edificio C-2 — Desarrollo Académico',

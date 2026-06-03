@@ -1,5 +1,13 @@
 // =============================================================================
-// Estados del flujo de acceso en campus (alineado con backend Laravel).
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : flujo_acceso_estados.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Visit access state flow constants.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../errors/app_exceptions.dart';
@@ -19,7 +27,7 @@ class FlujoAccesoEstados {
   static const String nombreFinalizada = 'Finalizada';
   static const String nombreAutorizada = 'Autorizada';
 
-  /// Etiqueta para la lista "Visitas de hoy" del vigilante.
+  /// Label for the guard "Today visits" list.
   static String etiquetaVisitaHoy({
     required int idEstadoSolicitud,
     String? estadoNombre,
@@ -68,7 +76,7 @@ class FlujoAccesoEstados {
     return null;
   }
 
-  /// Llegada al encuentro (solicitante): requiere entrada al campus registrada.
+  /// Meeting arrival (requester): requires recorded campus entry.
   static void validarLlegadaEncuentro({
     required int? idEstadoSolicitud,
     String? estadoNombre,
@@ -97,7 +105,7 @@ class FlujoAccesoEstados {
     }
   }
 
-  /// Salida del encuentro (solicitante): requiere En Encuentro.
+  /// Meeting exit (requester): requires En Encuentro state.
   static void validarSalidaEncuentro({
     required int? idEstadoSolicitud,
     String? estadoNombre,
@@ -116,7 +124,7 @@ class FlujoAccesoEstados {
     }
   }
 
-  /// Escaneo de salida (vigilante): normalmente En Tránsito a Salida.
+  /// Exit scan (guard): usually In Transit to Exit.
   static bool puedeEscanearSalidaDirecta({
     required int? idEstadoSolicitud,
     String? estadoNombre,
@@ -128,7 +136,7 @@ class FlujoAccesoEstados {
     return id == enTransitoSalida;
   }
 
-  /// Excepción: entrada institucional sin pasos intermedios.
+  /// Exception: institutional entry without intermediate steps.
   static bool aplicaAutocompletadoEnSalida({
     required int? idEstadoSolicitud,
     String? estadoNombre,

@@ -1,24 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : notifications_screen.dart
-// Módulo    : features/notifications/presentation/screens
-// Autor     : Omega Company
-// Fecha     : 2026-05-29
-// Versión   : 1.1.0
-// Descripción: Listado de notificaciones — RF-023
-//
-// Cambios v1.1:
-//  - Usa el NotificationBloc GLOBAL (context.read) en lugar de crear uno local.
-//    Así el badge del AppBar y esta pantalla comparten el mismo estado.
-//  - Al abrir la pantalla dispara CargarNotificaciones para refrescar.
-//  - Botón "Marcar todas leídas" en AppBar.
-//  - onTap en notificaciones accionables navega a la pantalla correcta:
-//      · visitante_ingreso      → VisitConfirmationScreen
-//      · solicitud_extension    → VisitConfirmationScreen (el diálogo se abre solo)
-//      · qr_expirado_tolerancia → VisitConfirmationScreen
-//      · solicitud_autorizada   → VisitDetailScreen
-//  - El BlocListener reacciona a NuevaNotificacionRecibida para actualizar
-//    la lista en tiempo real mientras el usuario está en esta pantalla.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : notifications_screen.dart
+// Created on  : 29/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Notifications list screen (RF-023).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -55,10 +44,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return const _NotificationsView();
   }
 }
-
-// =============================================================================
-// Vista
-// =============================================================================
 
 class _NotificationsView extends StatelessWidget {
   const _NotificationsView();
@@ -336,10 +321,6 @@ class _NotificationsView extends StatelessWidget {
   }
 }
 
-// =============================================================================
-// Card de notificación — igual que v1 + indicador de accionable
-// =============================================================================
-
 class _NotificationCard extends StatelessWidget {
   final NotificationModel notificacion;
   final VoidCallback? onTap;
@@ -537,10 +518,6 @@ class _NotificationCard extends StatelessWidget {
     return '$dia/$mes/$anio $hora:$minuto';
   }
 }
-
-// =============================================================================
-// Estado vacío — sin cambios vs v1
-// =============================================================================
 
 class _EmptyNotifications extends StatelessWidget {
   const _EmptyNotifications();

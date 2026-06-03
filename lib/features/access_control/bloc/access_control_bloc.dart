@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : access_control_bloc.dart
-// Módulo    : features/access_control/bloc
-// Autor     : Omega Company
-// Fecha     : 2026-05-27
-// Versión   : 1.1.0
-// Descripción: Gestor de estado de control de acceso con flujos de confirmación — RF-022, RF-025
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : access_control_bloc.dart
+// Created on  : 27/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Access control BLoC (RF-022, RF-025).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,8 +18,9 @@ import '../data/access_model.dart';
 import '../data/access_repository.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
+import '../../../core/errors/bloc_error_helper.dart';
 
-// ── Eventos ──────────────────────────────────────────────────────────────────
+// ── Events ───────────────────────────────────────────────────────────────────
 abstract class AccessControlEvent extends Equatable {
   const AccessControlEvent();
 
@@ -66,7 +69,7 @@ class CargarVisitasHoy extends AccessControlEvent {
 
 class ResetAcceso extends AccessControlEvent {}
 
-/// Evento para registrar explícitamente la entrada de la visita
+/// Event to explicitly register visit entry
 class RegistrarEntrada extends AccessControlEvent {
   final int idQr;
   final String telefono;
@@ -78,7 +81,7 @@ class RegistrarEntrada extends AccessControlEvent {
   List<Object?> get props => [idQr, telefono, area];
 }
 
-/// Evento para registrar explícitamente la salida de la visita
+/// Event to explicitly register visit exit
 class RegistrarSalida extends AccessControlEvent {
   final int idQr;
   final String telefono;
@@ -90,7 +93,7 @@ class RegistrarSalida extends AccessControlEvent {
   List<Object?> get props => [idQr, telefono, area];
 }
 
-// ── Estados ──────────────────────────────────────────────────────────────────
+// ── States ───────────────────────────────────────────────────────────────────
 abstract class AccessControlState extends Equatable {
   const AccessControlState();
 
@@ -129,7 +132,7 @@ class AccessControlError extends AccessControlState {
   List<Object?> get props => [mensaje];
 }
 
-/// Estado emitido cuando el backend procesa exitosamente la entrada o la salida
+/// State emitted when backend successfully processes entry or exit
 class AccesoRegistrado extends AccessControlState {
   final String mensaje;
   final String tipo; // 'entrada' o 'salida'
@@ -177,17 +180,14 @@ class AccessControlBloc extends Bloc<AccessControlEvent, AccessControlState> {
         'QR escaneado — acceso: ${resultado.accesoConcedido}',
       );
       emit(QrEscaneadoSuccess(resultado: resultado));
-    } on ValidationException catch (e) {
-      emit(AccessControlError(mensaje: e.mensaje));
-    } on ExclusionListException catch (e) {
-      AppLogger.warning(_modulo, 'Visitante en lista de exclusión');
-      emit(AccessControlError(mensaje: e.mensaje));
-    } on AppException catch (e) {
-      emit(AccessControlError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error inesperado al escanear: $e');
-      emit(const AccessControlError(
-        mensaje: 'No fue posible validar el QR. Intente nuevamente',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'escanear QR');
+      emit(AccessControlError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto:
+              'No fue posible validar el QR. Intente nuevamente',
+        ),
       ));
     }
   }
@@ -213,14 +213,14 @@ class AccessControlBloc extends Bloc<AccessControlEvent, AccessControlState> {
         'Registro manual — acceso: ${resultado.accesoConcedido}',
       );
       emit(QrEscaneadoSuccess(resultado: resultado));
-    } on ValidationException catch (e) {
-      emit(AccessControlError(mensaje: e.mensaje));
-    } on AppException catch (e) {
-      emit(AccessControlError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error inesperado en registro manual: $e');
-      emit(const AccessControlError(
-        mensaje: 'No fue posible registrar el acceso. Intente nuevamente',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'registro manual');
+      emit(AccessControlError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto:
+              'No fue posible registrar el acceso. Intente nuevamente',
+        ),
       ));
     }
   }
@@ -239,12 +239,14 @@ class AccessControlBloc extends Bloc<AccessControlEvent, AccessControlState> {
       final visibles = VisitasHoyRules.filtrarYOrdenar(visitas);
       AppLogger.info(_modulo, 'Visitas del día visibles: ${visibles.length}');
       emit(VisitasHoyLoaded(visitas: visibles));
-    } on AppException catch (e) {
-      emit(AccessControlError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error al cargar visitas: $e');
-      emit(const AccessControlError(
-        mensaje: 'No fue posible obtener las visitas. Intente nuevamente',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'cargar visitas hoy');
+      emit(AccessControlError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto:
+              'No fue posible obtener las visitas. Intente nuevamente',
+        ),
       ));
     }
   }
@@ -269,10 +271,14 @@ class AccessControlBloc extends Bloc<AccessControlEvent, AccessControlState> {
       );
       AppLogger.info(_modulo, 'Entrada registrada — id_qr: ${event.idQr}');
       emit(const AccesoRegistrado(mensaje: 'Entrada registrada correctamente', tipo: 'entrada'));
-    } on AppException catch (e) {
-      emit(AccessControlError(mensaje: e.mensaje));
     } catch (e) {
-      emit(const AccessControlError(mensaje: 'No fue posible registrar la entrada'));
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'registrar entrada');
+      emit(AccessControlError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto: 'No fue posible registrar la entrada',
+        ),
+      ));
     }
   }
 
@@ -289,10 +295,14 @@ class AccessControlBloc extends Bloc<AccessControlEvent, AccessControlState> {
       );
       AppLogger.info(_modulo, 'Salida registrada — id_qr: ${event.idQr}');
       emit(const AccesoRegistrado(mensaje: 'Salida registrada correctamente', tipo: 'salida'));
-    } on AppException catch (e) {
-      emit(AccessControlError(mensaje: e.mensaje));
     } catch (e) {
-      emit(const AccessControlError(mensaje: 'No fue posible registrar la salida'));
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'registrar salida');
+      emit(AccessControlError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto: 'No fue posible registrar la salida',
+        ),
+      ));
     }
   }
 }

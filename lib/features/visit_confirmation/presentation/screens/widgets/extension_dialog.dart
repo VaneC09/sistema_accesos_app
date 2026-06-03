@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : extension_dialog.dart
-// Módulo    : features/visit_confirmation/presentation/widgets
-// Autor     : Omega Company
-// Fecha     : 2026-05-29
-// Versión   : 1.0.0
-// Descripción: Diálogo de decisión cuando el visitante llega fuera de horario
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : extension_dialog.dart
+// Created on  : 29/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Late arrival extension decision dialog.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -14,8 +16,8 @@ import '../../../../../core/constants/app_colors.dart';
 import '../../../../../core/constants/app_spacing.dart';
 import '../../../../notifications/bloc/notification_bloc.dart';
 import '../../../../notifications/data/notification_model.dart';
-/// Muestra el diálogo y devuelve [true] si el anfitrión autorizó, [false] si
-/// denegó, o [null] si cerró sin decidir.
+/// Shows dialog and returns [true] if host authorized, [false] if
+/// denied, or [null] if dismissed without decision.
 Future<bool?> mostrarDialogoExtension({
   required BuildContext context,
   required NotificationModel notificacion,
@@ -134,7 +136,7 @@ class _ExtensionDialog extends StatelessWidget {
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.successGreen,
-                          foregroundColor: Colors.white,
+                          foregroundColor: AppColors.onPrimary,
                           padding: const EdgeInsets.symmetric(
                             vertical: AppSpacing.sm,
                           ),
@@ -149,7 +151,7 @@ class _ExtensionDialog extends StatelessWidget {
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: AppColors.onPrimary,
                           ),
                         )
                             : const Icon(Icons.check_circle_rounded),

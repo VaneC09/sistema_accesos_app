@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : authorization_repository.dart
-// Módulo    : features/visit_authorization/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Repositorio de autorización — RF-019, RF-020
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : authorization_repository.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Authorization repository.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/errors/app_exceptions.dart';

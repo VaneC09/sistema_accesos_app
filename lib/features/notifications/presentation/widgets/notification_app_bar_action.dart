@@ -1,5 +1,13 @@
 // =============================================================================
-// Icono de notificaciones para AppBar con badge de no leídas.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : notification_app_bar_action.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : App bar notification action widget.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -64,7 +72,7 @@ class NotificationAppBarAction extends StatelessWidget {
                       _badgeLabel(count),
                       style: const TextStyle(
                         fontSize: 9,
-                        color: Colors.white,
+                        color: AppColors.onPrimary,
                         fontWeight: FontWeight.w700,
                         height: 1,
                       ),

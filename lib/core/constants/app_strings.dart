@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : app_strings.dart
-// Módulo    : core/constants
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Cadenas de texto centralizadas — MPF-OMEGA-04 §6.4
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : app_strings.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Centralized UI strings (MPF §6.4).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 class AppStrings {
@@ -157,6 +159,22 @@ class AppStrings {
       'Acceso denegado: visitante en lista de exclusión. No permitir ingreso';
   static const String errorValidacionExclusion =
       'No fue posible validar exclusión. Acceso denegado por precaución';
+  static const String avisoVisitanteEnExclusion =
+      'Este visitante está en la lista de exclusión. No puede registrarse ni crear solicitudes de visita.';
+  static const String tituloAvisoExclusion = 'Visitante no permitido';
+  static String mensajeSolicitudExclusion(List<String> nombres) =>
+      'No se puede crear la solicitud. Los siguientes visitantes están en lista de exclusión: ${nombres.join(', ')}.';
+  static String mensajeNoPermitidoExclusion(List<String> nombres) {
+    if (nombres.isEmpty) {
+      return avisoVisitanteEnExclusion;
+    }
+    if (nombres.length == 1) {
+      return 'No se puede realizar la solicitud. A ${nombres.first} no se le '
+          'permite el acceso por estar en la lista de exclusión.';
+    }
+    return 'No se puede realizar la solicitud. Los siguientes visitantes no '
+        'tienen permitido el acceso: ${nombres.join(', ')}.';
+  }
   static const String exitoEntrada = 'Entrada registrada correctamente';
   static const String exitoSalida = 'Salida registrada correctamente';
   static const String flujoEstadosAutocompletados =

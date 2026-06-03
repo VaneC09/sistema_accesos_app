@@ -1,21 +1,23 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : visit_authorization_bloc.dart
-// Módulo    : features/visit_authorization/bloc
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Gestor de estado de autorización — RF-019, RF-020
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visit_authorization_bloc.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Authorization BLoC (RF-019, RF-020).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../data/authorization_model.dart';
 import '../data/authorization_repository.dart';
-import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
+import '../../../core/errors/bloc_error_helper.dart';
 
-// ── Eventos ──────────────────────────────────────────────────────────────────
+// ── Events ───────────────────────────────────────────────────────────────────
 abstract class VisitAuthorizationEvent extends Equatable {
   const VisitAuthorizationEvent();
 
@@ -56,7 +58,7 @@ class RechazarSolicitud extends VisitAuthorizationEvent {
   List<Object?> get props => [idSolicitud, motivo];
 }
 
-// ── Estados ──────────────────────────────────────────────────────────────────
+// ── States ───────────────────────────────────────────────────────────────────
 abstract class VisitAuthorizationState extends Equatable {
   const VisitAuthorizationState();
 
@@ -128,12 +130,14 @@ class VisitAuthorizationBloc
       final pendientes = await _repository.obtenerPendientes();
       AppLogger.info(_modulo, 'Pendientes cargados: ${pendientes.length}');
       emit(PendientesLoaded(pendientes: pendientes));
-    } on AppException catch (e) {
-      emit(VisitAuthorizationError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error al cargar pendientes: $e');
-      emit(const VisitAuthorizationError(
-        mensaje: 'No fue posible obtener las solicitudes. Intente nuevamente',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'cargar pendientes');
+      emit(VisitAuthorizationError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto:
+              'No fue posible obtener las solicitudes. Intente nuevamente',
+        ),
       ));
     }
   }
@@ -146,12 +150,14 @@ class VisitAuthorizationBloc
     try {
       final solicitud = await _repository.obtenerDetalle(event.idSolicitud);
       emit(DetalleLoaded(solicitud: solicitud));
-    } on AppException catch (e) {
-      emit(VisitAuthorizationError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error al cargar detalle: $e');
-      emit(const VisitAuthorizationError(
-        mensaje: 'No fue posible obtener el detalle. Intente nuevamente',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'cargar detalle');
+      emit(VisitAuthorizationError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto:
+              'No fue posible obtener el detalle. Intente nuevamente',
+        ),
       ));
     }
   }
@@ -167,12 +173,14 @@ class VisitAuthorizationBloc
       emit(const AutorizacionSuccess(
         mensaje: 'Su solicitud ha sido autorizada. Ya puedes enviar el código QR a tu visitante',
       ));
-    } on AppException catch (e) {
-      emit(VisitAuthorizationError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error al autorizar: $e');
-      emit(const VisitAuthorizationError(
-        mensaje: 'No fue posible autorizar la solicitud. Intente nuevamente',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'autorizar');
+      emit(VisitAuthorizationError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto:
+              'No fue posible autorizar la solicitud. Intente nuevamente',
+        ),
       ));
     }
   }
@@ -188,12 +196,14 @@ class VisitAuthorizationBloc
       emit(const AutorizacionSuccess(
         mensaje: 'Su solicitud fue rechazada',
       ));
-    } on AppException catch (e) {
-      emit(VisitAuthorizationError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error al rechazar: $e');
-      emit(const VisitAuthorizationError(
-        mensaje: 'No fue posible rechazar la solicitud. Intente nuevamente',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'rechazar');
+      emit(VisitAuthorizationError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto:
+              'No fue posible rechazar la solicitud. Intente nuevamente',
+        ),
       ));
     }
   }

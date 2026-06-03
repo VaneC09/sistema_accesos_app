@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : mis_solicitudes_screen.dart
-// Módulo    : features/visit_request/presentation/screens
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Pantalla de listado de solicitudes — RF-017
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : mis_solicitudes_screen.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : My visit requests list screen (RF-017).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -192,12 +194,16 @@ class _MisSolicitudesViewState extends State<_MisSolicitudesView> {
                   }
 
                   return ListView.builder(
-                    padding: const EdgeInsets.all(AppSpacing.md),
+                    padding: const EdgeInsets.all(AppSpacing.paddingPantalla),
                     itemCount: solicitudesFiltradas.length,
                     itemBuilder: (context, index) {
                       final solicitud = solicitudesFiltradas[index];
 
-                      return SolicitudCardWidget(
+                      return Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: AppSpacing.spaceSm,
+                        ),
+                        child: SolicitudCardWidget(
                         solicitud: solicitud,
                         onTap: () async {
                           if (solicitud.idSolicitud == null) {
@@ -224,6 +230,7 @@ class _MisSolicitudesViewState extends State<_MisSolicitudesView> {
                             );
                           }
                         },
+                      ),
                       );
                     },
                   );

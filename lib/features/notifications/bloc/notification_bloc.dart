@@ -1,23 +1,13 @@
-/// =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : notification_bloc.dart
-// Módulo    : features/notifications/bloc
-// Autor     : Omega Company
-// Fecha     : 2026-05-29
-// Versión   : 2.0.0
-// Descripción: Extiende v1.0.0 — agrega polling, NuevaNotificacionRecibida
-//              y AutorizarExtensionQr — RF-023, RF-025
-//
-// Cambios respecto a v1:
-//  + IniciarPollingNotificaciones / DetenerPollingNotificaciones
-//  + _TickPolling (evento interno)
-//  + MarcarNotificacionLeida  (persiste en backend; MarcarComoLeida se conserva)
-//  + MarcarTodasLeidas
-//  + AutorizarExtensionQr
-//  + Estado NuevaNotificacionRecibida
-//  + Estado ExtensionQrResultado
-//  Conserva: CargarNotificaciones, NotificacionRecibida, MarcarComoLeida,
-//            LimpiarNotificaciones, NotificacionesLoaded, NotificationError
+// =============================================================================
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : notification_bloc.dart
+// Created on  : 29/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Notifications BLoC with polling (RF-023).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'dart:async';
@@ -28,7 +18,7 @@ import '../data/notification_repository.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
 
-// ── Eventos ──────────────────────────────────────────────────────────────────
+// ── Events ───────────────────────────────────────────────────────────────────
 
 abstract class NotificationEvent extends Equatable {
   const NotificationEvent();
@@ -36,7 +26,7 @@ abstract class NotificationEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-// ── Eventos que ya existían (sin cambios) ────────────────────────────────────
+// ── Existing events (unchanged) ─────────────────────────────────────────────
 
 class CargarNotificaciones extends NotificationEvent {}
 
@@ -47,7 +37,7 @@ class NotificacionRecibida extends NotificationEvent {
   List<Object?> get props => [notificacion];
 }
 
-/// Alias original — conservado para no romper pantallas existentes.
+/// Original alias kept for backward compatibility with existing screens.
 class MarcarComoLeida extends NotificationEvent {
   final String idNotificacion;
   const MarcarComoLeida({required this.idNotificacion});
@@ -57,9 +47,9 @@ class MarcarComoLeida extends NotificationEvent {
 
 class LimpiarNotificaciones extends NotificationEvent {}
 
-// ── Eventos nuevos ────────────────────────────────────────────────────────────
+// ── New events ───────────────────────────────────────────────────────────────
 
-/// Inicia el polling periódico (llama a la API cada [intervalo]).
+/// Starts periodic polling (calls the API every [intervalo]).
 class IniciarPollingNotificaciones extends NotificationEvent {
   final Duration intervalo;
   const IniciarPollingNotificaciones({
@@ -69,10 +59,10 @@ class IniciarPollingNotificaciones extends NotificationEvent {
   List<Object?> get props => [intervalo];
 }
 
-/// Detiene el polling (ej. al cerrar sesión).
+/// Stops polling (e.g. on logout).
 class DetenerPollingNotificaciones extends NotificationEvent {}
 
-/// Igual que [MarcarComoLeida] pero también persiste en el backend.
+/// Same as [MarcarComoLeida] but also persists on the backend.
 class MarcarNotificacionLeida extends NotificationEvent {
   final String idNotificacion;
   const MarcarNotificacionLeida({required this.idNotificacion});
@@ -80,7 +70,7 @@ class MarcarNotificacionLeida extends NotificationEvent {
   List<Object?> get props => [idNotificacion];
 }
 
-/// Marca todas las notificaciones como leídas en backend y estado local.
+/// Marks all notifications as read on backend and local state.
 class MarcarTodasLeidas extends NotificationEvent {}
 
 class EliminarNotificacion extends NotificationEvent {
@@ -92,7 +82,7 @@ class EliminarNotificacion extends NotificationEvent {
 
 class EliminarTodasNotificaciones extends NotificationEvent {}
 
-/// El anfitrión autoriza la extensión del QR de la solicitud [idSolicitud].
+/// Host authorizes QR extension for request [idSolicitud].
 class AutorizarExtensionQr extends NotificationEvent {
   final int idSolicitud;
   const AutorizarExtensionQr({required this.idSolicitud});
@@ -100,10 +90,10 @@ class AutorizarExtensionQr extends NotificationEvent {
   List<Object?> get props => [idSolicitud];
 }
 
-/// Evento interno del timer — no usar desde la UI.
+/// Internal timer event — do not use from the UI.
 class _TickPolling extends NotificationEvent {}
 
-// ── Estados ──────────────────────────────────────────────────────────────────
+// ── States ───────────────────────────────────────────────────────────────────
 
 abstract class NotificationState extends Equatable {
   const NotificationState();
@@ -111,7 +101,7 @@ abstract class NotificationState extends Equatable {
   List<Object?> get props => [];
 }
 
-// ── Estados que ya existían (sin cambios) ────────────────────────────────────
+// ── Existing states (unchanged) ─────────────────────────────────────────────
 
 class NotificationInitial extends NotificationState {}
 
@@ -137,9 +127,9 @@ class NotificationError extends NotificationState {
   List<Object?> get props => [mensaje];
 }
 
-// ── Estados nuevos ────────────────────────────────────────────────────────────
+// ── New states ───────────────────────────────────────────────────────────────
 
-/// Se emite cuando el polling detecta una notificación nueva de tipo
+/// Emitted when polling detects a new notification of type
 /// [visitante_ingreso], [solicitud_extension] o [qr_expirado_tolerancia].
 class NuevaNotificacionRecibida extends NotificationState {
   final NotificationModel notificacion;
@@ -163,7 +153,7 @@ class NuevaNotificacionRecibida extends NotificationState {
   List<Object?> get props => [notificacion, todasLasNotificaciones, noLeidas];
 }
 
-/// Resultado de [AutorizarExtensionQr].
+/// Result of [AutorizarExtensionQr].
 class ExtensionQrResultado extends NotificationState {
   final bool exito;
   final String mensaje;
@@ -179,10 +169,10 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
 
   final NotificationRepository _repository;
 
-  /// Estado local en memoria (igual que v1).
+  /// In-memory local state (same as v1).
   final List<NotificationModel> _notificaciones = [];
 
-  /// IDs ya procesados — evita tratar notificaciones existentes como nuevas.
+  /// Already processed IDs — avoids treating existing notifications as new.
   final Set<String> _idsVistos = {};
 
   Timer? _pollingTimer;
@@ -431,9 +421,9 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
   // Helpers privados
   // =========================================================================
 
-  /// Descarga notificaciones y emite [NuevaNotificacionRecibida] si hay
-  /// alguna accionable nueva, o [NotificacionesLoaded] en caso contrario.
-  /// Nunca emite [NotificationLoading] para no interrumpir la UI.
+  /// Fetches notifications and emits [NuevaNotificacionRecibida] if there is
+  /// any new actionable item, otherwise [NotificacionesLoaded].
+  /// Never emits [NotificationLoading] to avoid disrupting the UI.
   Future<void> _fetchYClasificar(Emitter<NotificationState> emit) async {
     try {
       final lista = await _repository.obtenerTodas();

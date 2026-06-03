@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : qr_validator.dart
-// Módulo    : features/access_control/business
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Validaciones de QR para control de acceso — RF-022, RF-042, RF-043
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : qr_validator.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : QR validation for access control.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/errors/app_exceptions.dart';

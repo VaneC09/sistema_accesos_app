@@ -1,18 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : visit_confirmation_screen.dart
-// Módulo    : features/visit_confirmation/presentation/screens
-// Autor     : Omega Company
-// Fecha     : 2026-05-29
-// Versión   : 2.0.0
-// Descripción: Pantalla de confirmación de visita con notificaciones en tiempo
-//              real — RF-026, RF-051, RF-052, RF-023
-//
-// Cambios v2:
-//  - Escucha NotificationBloc para refrescarse automáticamente.
-//  - Resalta con borde coral la visita que generó la última notificación.
-//  - Muestra diálogo de decisión cuando llega solicitud de extensión.
-//  - Notificaciones locales al recibir visitante_ingreso y solicitud_extension.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visit_confirmation_screen.dart
+// Created on  : 29/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Visit confirmation screen with live updates.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -31,9 +26,6 @@ import '../../../notifications/data/notification_model.dart';
 import '../../../notifications/data/notification_service.dart';
 import 'package:sistema_accesos_app/features/visit_confirmation/presentation/screens/widgets/extension_dialog.dart';
 
-// =============================================================================
-// Pantalla raíz — provee ambos Blocs
-// =============================================================================
 
 class VisitConfirmationScreen extends StatelessWidget {
   const VisitConfirmationScreen({super.key});
@@ -63,9 +55,6 @@ class VisitConfirmationScreen extends StatelessWidget {
   }
 }
 
-// =============================================================================
-// Vista principal
-// =============================================================================
 
 class _VisitConfirmationView extends StatefulWidget {
   const _VisitConfirmationView();
@@ -75,7 +64,7 @@ class _VisitConfirmationView extends StatefulWidget {
 }
 
 class _VisitConfirmationViewState extends State<_VisitConfirmationView> {
-  /// Folio de la visita que generó la última notificación (para resaltado)
+  /// Folio of visit that triggered last notification (for highlight)
   String? _folioResaltado;
 
   @override
@@ -123,7 +112,7 @@ class _VisitConfirmationViewState extends State<_VisitConfirmationView> {
                           '$noLeidas',
                           style: const TextStyle(
                               fontSize: 9,
-                              color: Colors.white,
+                              color: AppColors.onPrimary,
                               fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -291,9 +280,6 @@ class _VisitConfirmationViewState extends State<_VisitConfirmationView> {
   }
 }
 
-// =============================================================================
-// Estado vacío
-// =============================================================================
 
 class _EmptyVisitas extends StatelessWidget {
   const _EmptyVisitas();
@@ -331,9 +317,6 @@ class _EmptyVisitas extends StatelessWidget {
   }
 }
 
-// =============================================================================
-// Card de visita activa con resaltado condicional
-// =============================================================================
 
 class _VisitaActivaCard extends StatelessWidget {
   final ConfirmationModel visita;
@@ -405,7 +388,7 @@ class _VisitaActivaCard extends StatelessWidget {
                     '● Recién llegó',
                     style: TextStyle(
                       fontSize: 11,
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -488,9 +471,6 @@ class _VisitaActivaCard extends StatelessWidget {
   }
 }
 
-// =============================================================================
-// Timeline item (sin cambios vs v1)
-// =============================================================================
 
 class _TimelineItem extends StatelessWidget {
   final IconData icono;

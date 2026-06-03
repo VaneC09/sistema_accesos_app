@@ -1,5 +1,13 @@
 // =============================================================================
-// Configuración de barras del sistema (estado y navegación).
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : system_ui_config.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : System UI and app bar configuration.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';

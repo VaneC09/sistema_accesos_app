@@ -1,5 +1,13 @@
 // =============================================================================
-// Resuelve las visitas del día del solicitante (API activas + solicitudes).
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visita_actual_resolver.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Resolves current visit for home UI.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/business/flujo_acceso_estados.dart';
@@ -25,13 +33,13 @@ class VisitaActualResolver {
         _solicitudRepository =
             solicitudRepository ?? VisitRequestRepository();
 
-  /// Primera visita de la lista ordenada (la más próxima por ocurrir).
+  /// First visit in sorted list (soonest to occur).
   Future<ConfirmationModel?> resolver() async {
     final lista = await resolverLista();
     return lista.isEmpty ? null : lista.first;
   }
 
-  /// Visitas de hoy relevantes; prioriza las que están por suceder.
+  /// Relevant today visits; prioritizes upcoming ones.
   Future<List<ConfirmationModel>> resolverLista() async {
     final porId = <int, ConfirmationModel>{};
 
@@ -69,7 +77,7 @@ class VisitaActualResolver {
     return lista;
   }
 
-  /// No mostrar si ya salió de la institución o la visita finalizó.
+  /// Hide if already left campus or visit finished.
   static bool _vigenteParaLista(ConfirmationModel v) {
     if (v.horaSalidaCampus != null) return false;
 
@@ -87,7 +95,7 @@ class VisitaActualResolver {
     return enVentanaAcceso(v);
   }
 
-  /// Solo visitas dentro de la ventana de acceso (o ya en flujo en campus).
+  /// Only visits within access window (or already in campus flow).
   static bool enVentanaAcceso(ConfirmationModel v) {
     if (VisitConfirmationRules.puedeConfirmarLlegada(v) ||
         VisitConfirmationRules.puedeConfirmarSalida(v)) {
@@ -113,7 +121,7 @@ class VisitaActualResolver {
     );
   }
 
-  /// Futuras primero (más cercanas), luego en curso, al final las que ya pasaron hoy.
+  /// Upcoming first (nearest), then in progress, then past today.
   static void _ordenarPriorizandoProximas(List<ConfirmationModel> visitas) {
     final ahora = DateTime.now();
     visitas.sort((a, b) {

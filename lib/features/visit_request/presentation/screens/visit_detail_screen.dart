@@ -1,13 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : visit_detail_screen.dart
-// Módulo    : features/visit_request/presentation/screens
-// Autor     : Omega Company
-// Fecha     : 2026-05-27
-// Versión   : 1.0.1
-// Descripción: Pantalla de detalle de solicitud de visita — RF-017
-// Cambio    : Agrega botón para enviar QR al visitante cuando la solicitud
-//             está autorizada.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visit_detail_screen.dart
+// Created on  : 27/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Visit request detail screen (RF-017).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -17,8 +17,12 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/errors/app_exceptions.dart';
+import '../../../../core/widgets/app_detail_row_widget.dart';
+import '../../../../core/widgets/app_feedback.dart';
+import '../../../../core/widgets/app_section_title_widget.dart';
 import '../../../../core/widgets/error_widget.dart';
 import '../../../../core/widgets/loading_widget.dart';
+import '../../../../core/widgets/primary_button_widget.dart';
 import '../../../qr_generation/business/qr_generation_validator.dart';
 import '../../../qr_generation/data/qr_generation_model.dart';
 import '../../../qr_generation/data/qr_generation_repository.dart';
@@ -52,7 +56,7 @@ class _DetalleSolicitudData {
     required this.contadorEnvios,
   });
 
-  /// Total de envíos permitidos (1 inicial + reenvíos).
+  /// Total allowed sends (1 initial + resends).
   int get maxEnviosQr =>
       (qr?.maxReenvios ?? AppConfig.maxReenviosQr) + 1;
 
@@ -152,17 +156,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
       if (esEliminar) {
         final mensaje = await _repository.eliminarSolicitud(idSolicitud);
         if (!mounted) return;
-        final correoOk = mensaje.contains('correo de cancelación') ||
-            mensaje.contains('notificó por correo');
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(mensaje),
-            backgroundColor: correoOk
-                ? AppColors.successGreen
-                : AppColors.successGreen,
-            duration: const Duration(seconds: 5),
-          ),
-        );
+        AppFeedback.exito(context, mensaje);
       } else {
         final resultado = await _repository.cancelarSolicitud(idSolicitud);
         if (!mounted) return;
@@ -174,34 +168,23 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                         !resultado.correoCancelacionEnviado))
                 ? AppColors.warningOrange
                 : AppColors.successGreen;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(mensaje),
-            backgroundColor: color,
-            duration: const Duration(seconds: 6),
-          ),
-        );
+        if (color == AppColors.actionRed) {
+          AppFeedback.error(context, mensaje);
+        } else {
+          AppFeedback.exito(context, mensaje);
+        }
       }
       Navigator.pop(context, true);
     } on AppException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.mensaje),
-          backgroundColor: AppColors.actionRed,
-        ),
-      );
+      AppFeedback.error(context, e.mensaje);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            esEliminar
-                ? 'No fue posible eliminar la solicitud'
-                : 'No fue posible cancelar la solicitud',
-          ),
-          backgroundColor: AppColors.actionRed,
-        ),
+      AppFeedback.error(
+        context,
+        esEliminar
+            ? 'No fue posible eliminar la solicitud'
+            : 'No fue posible cancelar la solicitud',
       );
     } finally {
       if (mounted) setState(() => _gestionandoSolicitud = false);
@@ -239,22 +222,12 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
     final idSolicitud = detalle.solicitud.idSolicitud;
 
     if (idSolicitud == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No se pudo identificar la solicitud.'),
-          backgroundColor: AppColors.actionRed,
-        ),
-      );
+      AppFeedback.error(context, 'No se pudo identificar la solicitud.');
       return;
     }
 
     if (!detalle.puedeEnviarEmail) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(AppStrings.limiteReenvios),
-          backgroundColor: AppColors.actionRed,
-        ),
-      );
+      AppFeedback.error(context, AppStrings.limiteReenvios);
       return;
     }
 
@@ -270,12 +243,7 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
         QrGenerationValidator.validarReenvio(detalle.qr!);
       }
     } on ValidationException catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.mensaje),
-          backgroundColor: AppColors.actionRed,
-        ),
-      );
+      AppFeedback.error(context, e.mensaje);
       return;
     }
 
@@ -294,37 +262,17 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(mensaje),
-          backgroundColor: AppColors.successGreen,
-        ),
-      );
+      AppFeedback.exito(context, mensaje);
       await _recargar();
     } on ValidationException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.mensaje),
-          backgroundColor: AppColors.actionRed,
-        ),
-      );
+      AppFeedback.error(context, e.mensaje);
     } on AppException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.mensaje),
-          backgroundColor: AppColors.actionRed,
-        ),
-      );
+      AppFeedback.error(context, e.mensaje);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(AppStrings.errorEnvioQr),
-          backgroundColor: AppColors.actionRed,
-        ),
-      );
+      AppFeedback.error(context, AppStrings.errorEnvioQr);
     } finally {
       if (mounted) setState(() => _enviandoQr = false);
     }
@@ -390,35 +338,38 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
 
                   _SeccionDetalle(
                     titulo: 'Información de la visita',
-                    icono: Icons.assignment_outlined,
                     children: [
-                      _FilaDetalle(
+                      AppDetailRowWidget(
                         icono: Icons.confirmation_number_outlined,
                         titulo: 'Folio',
                         valor: solicitud.folio ?? 'Sin folio',
+                        maxLinesValor: 2,
                       ),
-                      _FilaDetalle(
+                      AppDetailRowWidget(
                         icono: Icons.category_outlined,
                         titulo: 'Tipo de visita',
                         valor: solicitud.tipoVisita,
+                        maxLinesValor: 2,
                       ),
-                      _FilaDetalle(
+                      AppDetailRowWidget(
                         icono: Icons.location_on_outlined,
                         titulo: 'Lugar de encuentro',
                         valor: EdificiosCatalog.etiquetaUi(solicitud.lugarDestino),
+                        maxLinesValor: 3,
                       ),
-                      _FilaDetalle(
+                      AppDetailRowWidget(
                         icono: Icons.calendar_today_outlined,
                         titulo: 'Fecha y hora',
                         valor: _formatearFecha(solicitud.fechaVisita),
                       ),
-                      _FilaDetalle(
+                      AppDetailRowWidget(
                         icono: Icons.access_time_outlined,
                         titulo: 'Tolerancia',
                         valor:
-                        '${solicitud.toleranciaAntesMinutos} min antes / ${solicitud.toleranciaDespuesMinutos} min después',
+                            '${solicitud.toleranciaAntesMinutos} min antes / '
+                            '${solicitud.toleranciaDespuesMinutos} min después',
                       ),
-                      _FilaDetalle(
+                      AppDetailRowWidget(
                         icono: Icons.notes_outlined,
                         titulo: 'Motivo',
                         valor: solicitud.motivoVisita,
@@ -432,10 +383,9 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
                     titulo: solicitud.esGrupal
                         ? 'Visitantes del grupo'
                         : 'Visitante',
-                    icono: Icons.people_alt_outlined,
                     children: solicitud.visitantes.isEmpty
                         ? [
-                      const _FilaDetalle(
+                      const AppDetailRowWidget(
                         icono: Icons.person_off_outlined,
                         titulo: 'Visitantes',
                         valor: 'No hay visitantes registrados',
@@ -529,6 +479,8 @@ class _VisitDetailScreenState extends State<VisitDetailScreen> {
 
                   if (solicitud.estado.toLowerCase() == 'cancelada')
                     _AvisoCancelada(),
+
+                  const SizedBox(height: AppSpacing.paddingFinalFormulario),
                 ],
               ),
             ),
@@ -590,6 +542,8 @@ class _EncabezadoSolicitud extends StatelessWidget {
                   children: [
                     Text(
                       solicitud.folio ?? 'Solicitud de visita',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppColors.deepNavy,
                         fontSize: 18,
@@ -621,6 +575,8 @@ class _EncabezadoSolicitud extends StatelessWidget {
             ),
             child: Text(
               solicitud.estado,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: colorEstado,
                 fontSize: 13,
@@ -665,12 +621,10 @@ class _EncabezadoSolicitud extends StatelessWidget {
 
 class _SeccionDetalle extends StatelessWidget {
   final String titulo;
-  final IconData icono;
   final List<Widget> children;
 
   const _SeccionDetalle({
     required this.titulo,
-    required this.icono,
     required this.children,
   });
 
@@ -693,78 +647,9 @@ class _SeccionDetalle extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                icono,
-                color: AppColors.primaryCoral,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                titulo,
-                style: const TextStyle(
-                  color: AppColors.deepNavy,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
+          AppSectionTitleWidget(titulo: titulo),
+          const SizedBox(height: AppSpacing.spaceSm),
           ...children,
-        ],
-      ),
-    );
-  }
-}
-
-class _FilaDetalle extends StatelessWidget {
-  final IconData icono;
-  final String titulo;
-  final String valor;
-
-  const _FilaDetalle({
-    required this.icono,
-    required this.titulo,
-    required this.valor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            icono,
-            size: 20,
-            color: AppColors.steelBlue,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  titulo,
-                  style: const TextStyle(
-                    color: AppColors.neutralGrey,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  valor.trim().isEmpty ? 'Sin información' : valor,
-                  style: const TextStyle(
-                    color: AppColors.headingDark,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -813,6 +698,8 @@ class _VisitanteItem extends StatelessWidget {
               children: [
                 Text(
                   nombreCompleto.isEmpty ? 'Visitante $indice' : nombreCompleto,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.deepNavy,
                     fontSize: 14,
@@ -822,6 +709,8 @@ class _VisitanteItem extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   visitante.correo,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.neutralGrey,
                     fontSize: 12,
@@ -951,37 +840,11 @@ class _BotonEnviarQr extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: enviando || !habilitado ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryCoral,
-          foregroundColor: AppColors.baseSurface,
-          padding: const EdgeInsets.symmetric(
-            vertical: AppSpacing.md,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
-          ),
-        ),
-        icon: enviando
-            ? const SizedBox(
-          width: 18,
-          height: 18,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: AppColors.baseSurface,
-          ),
-        )
-            : const Icon(Icons.send_rounded),
-        label: Text(
-          enviando ? 'Enviando QR...' : textoBoton,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
+    return PrimaryButtonWidget(
+      texto: enviando ? 'Enviando QR...' : textoBoton,
+      icono: Icons.send_rounded,
+      cargando: enviando,
+      onPressed: enviando || !habilitado ? null : onPressed,
     );
   }
 }

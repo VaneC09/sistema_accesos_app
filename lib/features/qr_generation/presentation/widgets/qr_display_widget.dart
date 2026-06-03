@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : qr_display_widget.dart
-// Módulo    : features/qr_generation/presentation/extension_dialog.dart
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Widget de visualización del QR — RF-033, RNF-01
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : qr_display_widget.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : QR code display widget.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';

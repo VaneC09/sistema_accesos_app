@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : confirmation_datasource.dart
-// Módulo    : features/visit_confirmation/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Fuente de datos de confirmación — RF-026, RF-051, RF-052
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : confirmation_datasource.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Confirmation API data source.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/connection/api_client.dart';

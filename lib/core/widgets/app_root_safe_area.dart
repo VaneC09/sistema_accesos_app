@@ -1,10 +1,18 @@
 // =============================================================================
-// Evita que el contenido quede bajo notch, barra de estado o navegación.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : app_root_safe_area.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Root safe-area wrapper for routes.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
 
-/// Envuelve cada ruta de la app respetando [MediaQuery.viewPadding].
+/// Wraps each app route respecting [MediaQuery.viewPadding].
 class AppRootSafeArea extends StatelessWidget {
   final Widget? child;
 
@@ -21,7 +29,7 @@ class AppRootSafeArea extends StatelessWidget {
   }
 }
 
-/// Cuerpo de [Scaffold] con área segura; usar cuando no aplica el builder global.
+/// [Scaffold] body with safe area; use when global builder does not apply.
 class AppSafeBody extends StatelessWidget {
   final Widget child;
   final bool top;
@@ -44,7 +52,7 @@ class AppSafeBody extends StatelessWidget {
   }
 }
 
-/// [Scaffold] estándar: respeta navegación del teléfono y teclado.
+/// Standard [Scaffold]: respects phone navigation and keyboard.
 class AppScaffold extends StatelessWidget {
   final PreferredSizeWidget? appBar;
   final Widget body;

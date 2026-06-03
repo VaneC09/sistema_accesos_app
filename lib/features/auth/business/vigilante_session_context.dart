@@ -1,5 +1,13 @@
 // =============================================================================
-// Sesión del vigilante: teléfono y área obligatorios en todas las peticiones API.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : vigilante_session_context.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Security guard phone/area session context.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -22,7 +30,7 @@ class VigilanteSessionContext {
 
   static const _storage = FlutterSecureStorage();
 
-  /// Lee teléfono/área de claves dedicadas; si faltan, restaura desde [AuthModel] guardado.
+  /// Reads phone/area from dedicated keys; restores from saved [AuthModel] if missing.
   static Future<VigilanteDatosSesion> requerirDatos() async {
     var telefono =
         (await _storage.read(key: AppConfig.claveTelefonoVigilante) ?? '').trim();

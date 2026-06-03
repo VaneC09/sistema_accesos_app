@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : qr_generation_bloc.dart
-// Módulo    : features/qr_generation/bloc
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Gestor de estado de generación QR — RF-021, RF-032
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : qr_generation_bloc.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : QR generation BLoC (RF-021, RF-032).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,8 +18,9 @@ import '../../visit_request/business/qr_envio_tracker.dart';
 import '../data/qr_generation_repository.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
+import '../../../core/errors/bloc_error_helper.dart';
 
-// ── Eventos ──────────────────────────────────────────────────────────────────
+// ── Events ───────────────────────────────────────────────────────────────────
 abstract class QrGenerationEvent extends Equatable {
   const QrGenerationEvent();
 
@@ -56,7 +59,7 @@ class ReenviarQrVisitante extends QrGenerationEvent {
   List<Object?> get props => [idSolicitud, qr];
 }
 
-// ── Estados ──────────────────────────────────────────────────────────────────
+// ── States ───────────────────────────────────────────────────────────────────
 abstract class QrGenerationState extends Equatable {
   const QrGenerationState();
 
@@ -122,12 +125,14 @@ class QrGenerationBloc extends Bloc<QrGenerationEvent, QrGenerationState> {
         );
       }
       emit(QrLoaded(qrList: qrList));
-    } on AppException catch (e) {
-      emit(QrGenerationError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error al cargar QR: $e');
-      emit(const QrGenerationError(
-        mensaje: 'No fue posible obtener el QR. Intente nuevamente',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'cargar QR');
+      emit(QrGenerationError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto:
+              'No fue posible obtener el QR. Intente nuevamente',
+        ),
       ));
     }
   }
@@ -144,12 +149,13 @@ class QrGenerationBloc extends Bloc<QrGenerationEvent, QrGenerationState> {
       emit(const QrActionSuccess(
         mensaje: 'Se envió el pase QR con instrucciones de acceso.',
       ));
-    } on AppException catch (e) {
-      emit(QrGenerationError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error al enviar QR: $e');
-      emit(const QrGenerationError(
-        mensaje: 'No fue posible enviar el pase. Intente más tarde.',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'enviar QR');
+      emit(QrGenerationError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto: 'No fue posible enviar el pase. Intente más tarde.',
+        ),
       ));
     }
   }
@@ -167,14 +173,14 @@ class QrGenerationBloc extends Bloc<QrGenerationEvent, QrGenerationState> {
       emit(const QrActionSuccess(
         mensaje: 'Se envió el pase QR con instrucciones de acceso.',
       ));
-    } on ValidationException catch (e) {
-      emit(QrGenerationError(mensaje: e.mensaje));
-    } on AppException catch (e) {
-      emit(QrGenerationError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error al reenviar QR: $e');
-      emit(const QrGenerationError(
-        mensaje: 'No fue posible reenviar el pase. Intente más tarde.',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'reenviar QR');
+      emit(QrGenerationError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto:
+              'No fue posible reenviar el pase. Intente más tarde.',
+        ),
       ));
     }
   }

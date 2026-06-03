@@ -1,15 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : auth_session_service.dart
-// Módulo    : features/auth/business
-// Autor     : Omega Company
-// Fecha     : 2026-05-27
-// Versión   : 1.2.0
-// Descripción: Servicio de sesión del vigilante.
-//              Usa SesionEstado del proyecto (sesion_estado.dart).
-//              Dos límites independientes:
-//                1. Inactividad  → AppConfig.minutosInactividad (30 min)
-//                2. Jornada      → AppConfig.horasJornadaLaboral (7 h)
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : auth_session_service.dart
+// Created on  : 27/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Security guard session lifecycle.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -25,7 +23,7 @@ class AuthSessionService {
       : _storage = storage ?? const FlutterSecureStorage();
 
   // ── Inicio de jornada ─────────────────────────────────────────────────────
-  /// Llama UNA SOLA VEZ al hacer login. Fija inicio de jornada.
+  /// Called ONCE on login. Sets shift start time.
   Future<void> iniciarJornada() async {
     final ahora = DateTime.now().millisecondsSinceEpoch.toString();
     await _storage.write(key: AppConfig.claveInicioJornada, value: ahora);
@@ -34,14 +32,14 @@ class AuthSessionService {
   }
 
   // ── Registrar actividad ───────────────────────────────────────────────────
-  /// Reinicia el contador de INACTIVIDAD (no afecta el límite de jornada).
+  /// Resets INACTIVITY counter (does not affect shift limit).
   Future<void> registrarActividad() async {
     final ahora = DateTime.now().millisecondsSinceEpoch.toString();
     await _storage.write(key: AppConfig.claveUltimaActividadVigilante, value: ahora);
   }
 
   // ── Verificar sesión ──────────────────────────────────────────────────────
-  /// Evalúa inactividad primero, luego jornada.
+  /// Evaluates inactivity first, then shift duration.
   Future<SesionEstado> esSesionValida() async {
     try {
       // 1. Sin datos → inválida

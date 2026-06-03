@@ -1,18 +1,19 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : main.dart
-// Módulo    : root
-// Autor     : Omega Company
-// Fecha     : 2026-05-29
-// Versión   : 1.2.0
-// Descripción: El polling de notificaciones solo se activa para roles con
-//              token Sanctum real (solicitante / autorizador).
-//              El vigilante usa 'vigilante-local' y NO tiene acceso a
-//              /notificaciones (requiere auth:sanctum).
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : main.dart
+// Created on  : 29/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Application entry point; notification polling by role.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n/app_localizations.dart';
 import 'core/layout/system_ui_config.dart';
 import 'core/widgets/app_root_safe_area.dart';
 import 'core/connection/api_client.dart';
@@ -56,10 +57,6 @@ class SistemaAccesosApp extends StatelessWidget {
   }
 }
 
-// =============================================================================
-// _AppListener — controla el polling según el rol del usuario autenticado
-// =============================================================================
-
 class _AppListener extends StatefulWidget {
   const _AppListener();
 
@@ -90,9 +87,9 @@ class _AppListenerState extends State<_AppListener> {
     super.dispose();
   }
 
-  /// Solo solicitante y autorizador tienen token Sanctum válido.
-  /// El vigilante guarda 'vigilante-local' — el endpoint /notificaciones
-  /// requiere auth:sanctum y devuelve 401 con ese token.
+  /// Only requester and authorizer have a valid Sanctum token.
+  /// Guard stores 'vigilante-local' — /notificaciones requires auth:sanctum
+  /// and returns 401 with that token.
   bool _rolUsaNotificaciones(String rol) => rol != 'vigilante';
 
   void _navegarAHome() {
@@ -176,16 +173,20 @@ class _AppListenerState extends State<_AppListener> {
         theme: AppTheme.lightTheme,
         debugShowCheckedModeBanner: false,
         navigatorKey: _navigatorKey,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
         builder: (context, child) => AppRootSafeArea(child: child),
         home: const _SplashScreen(),
       ),
     );
   }
 }
-
-// =============================================================================
-// SplashScreen — sin cambios respecto a v1.0
-// =============================================================================
 
 class _SplashScreen extends StatefulWidget {
   const _SplashScreen();

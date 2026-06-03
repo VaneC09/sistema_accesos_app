@@ -1,9 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : access_registration_handler.dart
-// Módulo    : features/access_control/business
-// Descripción: Recuperación del registro de acceso cuando /escanear valida
-//              pero falla al persistir (motivo_rechazo de error interno).
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : access_registration_handler.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Recovery when scan validates but save fails.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/errors/app_logger.dart';
@@ -14,7 +18,7 @@ class AccessRegistrationHandler {
 
   static const String _modulo = 'ACCESS_REGISTRATION';
 
-  /// Extrae los 8 caracteres alfanuméricos del código VIS-XXXX-XXXX.
+  /// Extracts 8 alphanumeric chars from VIS-XXXX-XXXX code.
   static String extraerCodigoNumerico(String codigo) {
     final limpio = codigo.trim().toUpperCase();
     final match = RegExp(r'^VIS-([A-Z0-9]{4})-([A-Z0-9]{4})$').firstMatch(limpio);
@@ -24,7 +28,7 @@ class AccessRegistrationHandler {
     return limpio.replaceAll(RegExp(r'[^A-Z0-9]'), '');
   }
 
-  /// El backend ya resolvió id_qr y datos del visitante; solo falló el guardado.
+  /// Backend already resolved id_qr and visitor data; only persist failed.
   static bool esFalloRegistroInterno(QrScanResultModel resultado) {
     if (resultado.accesoConcedido || resultado.idQr <= 0) {
       return false;

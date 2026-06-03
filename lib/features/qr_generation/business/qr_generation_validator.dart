@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : qr_generation_validator.dart
-// Módulo    : features/qr_generation/business
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Validaciones de generación QR — RF-021, RF-037
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : qr_generation_validator.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : QR send/renew validation rules.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/business/flujo_acceso_estados.dart';
@@ -26,7 +28,7 @@ class QrGenerationValidator {
     }
   }
 
-  /// Valida que la solicitud permita envío de QR (no el estado del registro QR).
+  /// Validates that the request allows QR send (not QR record state).
   static void validarEnvioQrSolicitud({
     required int idEstadoSolicitud,
     required String estadoNombre,

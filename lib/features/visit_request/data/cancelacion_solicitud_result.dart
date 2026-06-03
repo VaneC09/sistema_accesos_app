@@ -1,3 +1,15 @@
+// =============================================================================
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : cancelacion_solicitud_result.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Cancel request API result DTO.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+// =============================================================================
+
 // Resultado de POST /solicitudes/{id}/cancelar (alineado con web).
 
 class CancelacionSolicitudResult {
@@ -5,7 +17,7 @@ class CancelacionSolicitudResult {
   final int correosEnviados;
   final int visitantesTotal;
 
-  /// API antigua: canceló sin `correos_enviados` en la respuesta.
+  /// Legacy API: cancelled without `correos_enviados` in response.
   final bool servidorSinConfirmacionCorreo;
 
   const CancelacionSolicitudResult({
@@ -17,7 +29,7 @@ class CancelacionSolicitudResult {
 
   bool get correoCancelacionEnviado => correosEnviados > 0;
 
-  /// Mensaje para SnackBar / diálogo al solicitante.
+  /// Message for SnackBar / dialog shown to the requester.
   String get mensajeParaUsuario {
     if (servidorSinConfirmacionCorreo) {
       return 'Solicitud cancelada. El servidor no confirmó el correo de cancelación; '

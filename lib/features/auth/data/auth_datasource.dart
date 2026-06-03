@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : auth_datasource.dart
-// Módulo    : features/auth/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Fuente de datos de autenticación mock — RF-009, RF-010
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : auth_datasource.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Auth remote data source (RF-009, RF-010).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/connection/api_client.dart';

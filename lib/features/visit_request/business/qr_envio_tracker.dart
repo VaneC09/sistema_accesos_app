@@ -1,5 +1,13 @@
 // =============================================================================
-// Contador local de envíos QR (respaldo si el API no devuelve reenvios)
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : qr_envio_tracker.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Local QR send counter tracking.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -39,7 +47,7 @@ class QrEnvioTracker {
     return reenviosApi > local ? reenviosApi : local;
   }
 
-  /// Primer envío + hasta [AppConfig.maxReenviosQr] reenvíos (alineado con backend).
+  /// First send plus up to [AppConfig.maxReenviosQr] resends (aligned with backend).
   static bool puedeEnviar(int contador) =>
       contador < AppConfig.maxReenviosQr + 1;
 }

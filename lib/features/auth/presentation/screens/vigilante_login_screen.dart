@@ -1,17 +1,15 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : vigilante_login_screen.dart
-// Módulo    : features/auth/presentation/screens
-// Autor     : Omega Company
-// Fecha     : 2026-05-27
-// Versión   : 1.3.0
-// Correcciones:
-//   - phone_number_hint devuelve "+52" sin número real cuando la SIM no
-//     tiene número registrado → se descarta y el campo queda vacío para
-//     ingreso manual (ya no muestra "52" en el campo).
-//   - Validación local corregida: no deja pasar si longitud < 10 dígitos.
-//   - BlocListener maneja AuthUnauthenticated con motivo (sesión expirada).
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : vigilante_login_screen.dart
+// Created on  : 27/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Security guard login screen (MPF §7.1.5).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -23,8 +21,10 @@ import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/widgets/app_feedback.dart';
+import '../../../../core/widgets/app_form_layout_widget.dart';
 import '../../../../core/widgets/primary_button_widget.dart';
-import 'phone_resolver.dart';   // ← import del helper
+import 'phone_resolver.dart';
 
 class VigilanteLoginScreen extends StatefulWidget {
   const VigilanteLoginScreen({super.key});
@@ -34,13 +34,11 @@ class VigilanteLoginScreen extends StatefulWidget {
 }
 
 class _VigilanteLoginScreenState extends State<VigilanteLoginScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _telefonoController = TextEditingController();
 
-  // PhoneNumberHint ya no se instancia aquí, lo maneja PhoneResolver
   String _areaSeleccionada = '';
-  bool   _telefonoTocado   = false;
-  bool   _areaTocada       = false;
-  bool   _buscandoNumero   = false;
+  bool _buscandoNumero = false;
 
   @override
   void initState() {
@@ -54,79 +52,64 @@ class _VigilanteLoginScreenState extends State<VigilanteLoginScreen> {
     super.dispose();
   }
 
-// ── Obtener número del dispositivo ────────────────────────────────────────
   Future<void> _pedirNumeroSIM() async {
     setState(() => _buscandoNumero = true);
     try {
       final result = await PhoneResolver.resolver();
-
       if (!mounted) return;
 
-      // if/else en lugar de switch para compatibilidad con SDK >=3.0
       if (result.status == PhoneResolveStatus.success) {
         setState(() {
           _telefonoController.text = result.numero;
-          _telefonoTocado = true;
         });
       } else if (result.status == PhoneResolveStatus.permissionDenied) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'No se pudo leer el número de su SIM. '
-                  'Ingrésalo manualmente — quedará registrado '
-                  'en cada acceso que registre.',
-            ),
-            duration: Duration(seconds: 5),
-          ),
+        AppFeedback.error(
+          context,
+          'No se pudo leer el número de su SIM. Ingrésalo manualmente.',
         );
       }
-      // empty / cancelled / unsupported / error → campo manual, sin ruido
     } finally {
       if (mounted) setState(() => _buscandoNumero = false);
     }
   }
 
-  // ── Validaciones ──────────────────────────────────────────────────────────
-  String? get _errorTelefono {
-    if (!_telefonoTocado) return null;
-    final tel = _telefonoController.text.trim();
-    if (tel.isEmpty)      return 'Ingresa tu número de teléfono';
+  String? _validarTelefono(String? value) {
+    final tel = value?.trim() ?? '';
+    if (tel.isEmpty) return 'Ingresa tu número de teléfono';
     if (tel.length != 10) return 'El teléfono debe tener 10 dígitos';
     if (!RegExp(r'^\d{10}$').hasMatch(tel)) return 'Solo números';
     return null;
   }
 
-  String? get _errorArea {
-    if (!_areaTocada) return null;
-    if (_areaSeleccionada.isEmpty) return 'Selecciona tu área';
+  String? _validarArea(String? value) {
+    if (value == null || value.isEmpty) return 'Selecciona tu área';
     return null;
   }
 
-  bool get _formularioValido =>
-      _telefonoController.text.trim().length == 10 &&
-          _areaSeleccionada.isNotEmpty;
-
-  // ── Enviar ────────────────────────────────────────────────────────────────
   void _onAccesoPressed() {
-    setState(() { _telefonoTocado = true; _areaTocada = true; });
-    if (!_formularioValido) return;
+    if (!_formKey.currentState!.validate()) return;
 
-    context.read<AuthBloc>().add(LoginVigilante(
-      telefono: _telefonoController.text.trim(),
-      area: _areaSeleccionada,
-    ));
+    context.read<AuthBloc>().add(
+          LoginVigilante(
+            telefono: _telefonoController.text.trim(),
+            area: _areaSeleccionada,
+          ),
+        );
   }
 
-  // ── UI ────────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       backgroundColor: AppColors.baseSurface,
       appBar: AppBar(
         backgroundColor: AppColors.baseSurface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.headingDark),
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: AppColors.headingDark,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -135,113 +118,79 @@ class _VigilanteLoginScreenState extends State<VigilanteLoginScreen> {
           if (state is AuthAuthenticated) {
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (_) => HomeScreen()),
+              MaterialPageRoute(builder: (_) => const HomeScreen()),
             );
           } else if (state is AuthError) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(state.mensaje),
-              backgroundColor: AppColors.actionRed,
-            ));
+            AppFeedback.error(context, state.mensaje);
           } else if (state is AuthUnauthenticated && state.motivo != null) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(state.motivo!.mensajeUsuario),
-              backgroundColor: AppColors.actionRed,
-              duration: const Duration(seconds: 5),
-            ));
+            AppFeedback.error(context, state.motivo!.mensajeUsuario);
           }
         },
-        child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.paddingPantalla),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AuthHeaderWidget(
-                  icono: Icons.security_rounded,
-                  titulo: AppStrings.tituloVigilante,
-                  subtitulo: AppStrings.subtituloVigilante,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-
-                _InfoSesionBanner(
-                  minutosInactividad: AppConfig.minutosInactividad,
-                  horasJornada: AppConfig.horasJornadaLaboral,
-                ),
-                const SizedBox(height: AppSpacing.xl),
-
-                // Campo teléfono
-                TextField(
-                  controller: _telefonoController,
-                  keyboardType: TextInputType.phone,
-                  maxLength: 10,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  onChanged: (_) => setState(() => _telefonoTocado = true),
-                  decoration: InputDecoration(
-                    labelText: AppStrings.campoTelefono,
-                    hintText: AppStrings.hintTelefono,
-                    counterText: '',
-                    prefixIcon: const Icon(Icons.phone_outlined),
-                    suffixIcon: _buscandoNumero
-                        ? const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: SizedBox(
-                        width: 20, height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    )
-                        : IconButton(
-                      tooltip: 'Usar número de mi SIM',
-                      icon: const Icon(Icons.sim_card_outlined),
-                      onPressed: _pedirNumeroSIM,
-                    ),
-                    errorText: _errorTelefono,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-
-                // Selector de área
-                DropdownButtonFormField<String>(
-                  value: _areaSeleccionada.isEmpty ? null : _areaSeleccionada,
-                  decoration: InputDecoration(
-                    labelText: AppStrings.campoArea,
-                    prefixIcon: const Icon(Icons.location_on_outlined),
-                    errorText: _errorArea,
-                  ),
-                  hint: const Text('Selecciona tu área'),
-                  items: AppConfig.areasVigilante
-                      .map((a) => DropdownMenuItem(value: a, child: Text(a)))
-                      .toList(),
-                  onChanged: (v) => setState(() {
-                    _areaTocada = true;
-                    _areaSeleccionada = v ?? '';
-                  }),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-
-                BlocBuilder<AuthBloc, AuthState>(
-                  builder: (context, state) => PrimaryButtonWidget(
-                    texto: AppStrings.botonRegistrarAcceso,
-                    cargando: state is AuthLoading,
-                    onPressed: _onAccesoPressed,
-                  ),
-                ),
-              ],
+        child: AppFormLayoutWidget(
+          formKey: _formKey,
+          mostrarTarjeta: true,
+          children: [
+            const AuthHeaderWidget(
+              icono: Icons.security_rounded,
+              titulo: AppStrings.tituloVigilante,
+              subtitulo: AppStrings.subtituloVigilante,
             ),
-          ),
+            const SizedBox(height: AppSpacing.separacionSecciones),
+            TextFormField(
+              controller: _telefonoController,
+              keyboardType: TextInputType.phone,
+              maxLength: 10,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: AppStrings.campoTelefono,
+                hintText: AppStrings.hintTelefono,
+                counterText: '',
+                prefixIcon: const Icon(Icons.phone_outlined),
+                suffixIcon: _buscandoNumero
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : IconButton(
+                        tooltip: 'Usar número de mi SIM',
+                        icon: const Icon(Icons.sim_card_outlined),
+                        onPressed: _pedirNumeroSIM,
+                      ),
+              ),
+              validator: _validarTelefono,
+            ),
+            const SizedBox(height: AppSpacing.separacionCampos),
+            DropdownButtonFormField<String>(
+              value: _areaSeleccionada.isEmpty ? null : _areaSeleccionada,
+              decoration: const InputDecoration(
+                labelText: AppStrings.campoArea,
+                prefixIcon: Icon(Icons.location_on_outlined),
+              ),
+              hint: const Text('Selecciona tu área'),
+              isExpanded: true,
+              items: AppConfig.areasVigilante
+                  .map((a) => DropdownMenuItem(value: a, child: Text(a)))
+                  .toList(),
+              onChanged: (v) => setState(() => _areaSeleccionada = v ?? ''),
+              validator: _validarArea,
+            ),
+            const SizedBox(height: AppSpacing.separacionAntesAcciones),
+            BlocBuilder<AuthBloc, AuthState>(
+              builder: (context, state) => PrimaryButtonWidget(
+                texto: AppStrings.botonRegistrarAcceso,
+                cargando: state is AuthLoading,
+                onPressed: _onAccesoPressed,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.paddingFinalFormulario),
+          ],
         ),
+      ),
     );
-  }
-}
-
-// ── Banner informativo (sin cambios) ─────────────────────────────────────────
-class _InfoSesionBanner extends StatelessWidget {
-  final int minutosInactividad;
-  final int horasJornada;
-  const _InfoSesionBanner({
-    required this.minutosInactividad,
-    required this.horasJornada,
-  });
-  @override
-  Widget build(BuildContext context) {
-    return const SizedBox.shrink(); // ◄ No ocupa espacio ni se muestra nada en pantalla
   }
 }

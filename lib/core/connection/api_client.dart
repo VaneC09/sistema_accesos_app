@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : api_client.dart
-// Módulo    : core/connection
-// Autor     : Omega Company
-// Fecha     : 2026-05-29
-// Versión   : 1.0.2
-// Descripción: Cliente HTTP centralizado con Dio — Incluye soporte PATCH
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : api_client.dart
+// Created on  : 29/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Central HTTP client with Dio; PATCH support.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:dio/dio.dart';
@@ -13,6 +15,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../config/app_config.dart';
 import '../errors/app_exceptions.dart';
 import '../errors/app_logger.dart';
+import '../utils/api_response_helper.dart';
 
 class ApiClient {
   ApiClient._();
@@ -25,7 +28,7 @@ class ApiClient {
 
   static const String _modulo = 'API_CLIENT';
 
-  /// Se invoca cuando un 401 (fuera de /login) invalida la sesión local.
+  /// Called when 401 (outside /login) invalidates local session.
   void Function()? onSesionExpirada;
 
   bool _notificandoSesionExpirada = false;
@@ -56,11 +59,14 @@ class ApiClient {
           if (token != null) {
             options.headers['Authorization'] = 'Bearer $token';
           }
-          AppLogger.info(_modulo, 'Petición: ${options.method} ${options.path}');
+          AppLogger.infoDetalle(
+            _modulo,
+            'Petición: ${options.method} ${options.path}',
+          );
           return handler.next(options);
         },
         onResponse: (response, handler) {
-          AppLogger.info(
+          AppLogger.infoDetalle(
             _modulo,
             'Respuesta: ${response.statusCode} ${response.requestOptions.path}',
           );
@@ -173,14 +179,7 @@ class ApiClient {
   }
 
   AppException _manejarCodigoHttp(int? codigo, [Response? response]) {
-    String? mensajeBackend;
-    try {
-      final body = response?.data;
-      if (body is Map) {
-        mensajeBackend = body['message'] as String?
-            ?? (body['errors'] as Map?)?.values.first?.toString();
-      }
-    } catch (_) {}
+    final mensajeBackend = ApiResponseHelper.extraerMensajeError(response?.data);
 
     switch (codigo) {
       case 400:

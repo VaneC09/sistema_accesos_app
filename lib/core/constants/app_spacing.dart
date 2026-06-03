@@ -1,52 +1,68 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : app_spacing.dart
-// Módulo    : core/constants
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Espaciado institucional — MPF-OMEGA-04 §7.1 Atomic Spacing
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : app_spacing.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Atomic 8pt spacing scale (MPF-OMEGA-05 §7.1).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
+/// Atomic spacing scale (8dp base) per MPF-OMEGA-05 §7.1.
 class AppSpacing {
   AppSpacing._();
 
-  // ── Unidad base: 8dp ──────────────────────────────────────────────────────
-  static const double xs  = 4.0;   // 0.5x — separación mínima
-  static const double sm  = 8.0;   // 1x   — espaciado interno compacto
-  static const double md  = 16.0;  // 2x   — espaciado estándar
-  static const double lg  = 24.0;  // 3x   — padding de pantalla
-  static const double xl  = 32.0;  // 4x   — separación entre secciones
-  static const double xxl = 48.0;  // 6x   — separación mayor
+  static const double spaceXs = 8.0;
+  static const double spaceSm = 16.0;
+  static const double spaceMd = 24.0;
+  static const double spaceLg = 32.0;
+  static const double spaceXl = 40.0;
+  static const double spaceXxl = 48.0;
 
-  // ── Padding de pantalla ───────────────────────────────────────────────────
-  static const double paddingPantalla = lg;  // 24dp
+  /// Legacy aliases mapped to the institutional scale.
+  static const double xs = spaceXs;
+  static const double sm = spaceSm;
+  static const double md = spaceMd;
+  static const double lg = spaceLg;
+  static const double xl = spaceXl;
+  static const double xxl = spaceXxl;
 
-  // ── Bordes redondeados ────────────────────────────────────────────────────
-  static const double radiusSmall  = 8.0;
+  /// Minimum horizontal screen padding — §7.1.9.
+  static const double paddingPantalla = spaceSm;
+
+  /// Vertical gap between form fields — §7.1.5.
+  static const double separacionCampos = spaceMd;
+
+  /// Gap between form sections.
+  static const double separacionSecciones = spaceLg;
+
+  /// Gap between form body and action buttons.
+  static const double separacionAntesAcciones = spaceLg;
+
+  /// Extra padding at scroll end (virtual keyboard).
+  static const double paddingFinalFormulario = spaceSm;
+
+  static const double radiusSmall = 8.0;
   static const double radiusMedium = 12.0;
-  static const double radiusLarge  = 16.0;
-  static const double radiusPill   = 20.0;
+  static const double radiusLarge = 16.0;
+  static const double radiusPill = 20.0;
 
-  // ── Alturas de componentes ────────────────────────────────────────────────
-  static const double alturaBoton        = 52.0;
-  static const double alturaInput        = 56.0;
-  static const double alturaAppBar       = 56.0;
-  static const double alturaTarjeta      = 80.0;
-  static const double alturaFilaTabla    = 56.0;
+  static const double alturaBoton = 52.0;
+  static const double alturaInput = 48.0;
+  static const double alturaAppBar = 56.0;
+  static const double alturaTarjeta = 80.0;
+  static const double alturaFilaTabla = 56.0;
   static const double alturaEncabezadoTabla = 48.0;
 
-  // ── Tamaños de iconos ─────────────────────────────────────────────────────
-  static const double iconoSmall  = 20.0;
+  static const double iconoSmall = 20.0;
   static const double iconoMedium = 24.0;
-  static const double iconoLarge  = 48.0;
+  static const double iconoLarge = 48.0;
 
-  // ── Tamaño mínimo táctil ──────────────────────────────────────────────────
   static const double minTactil = 48.0;
 
-  // ── Separación entre campos de formulario ─────────────────────────────────
-  static const double separacionCampos = md;  // 16dp
+  static const double separacionTarjetas = spaceXs;
 
-  // ── Separación entre tarjetas ─────────────────────────────────────────────
-  static const double separacionTarjetas = sm;  // 8dp
+  static const double anchoNavigationRail = 72.0;
 }

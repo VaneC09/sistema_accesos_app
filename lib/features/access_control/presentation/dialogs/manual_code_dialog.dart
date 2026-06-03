@@ -1,13 +1,15 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : manual_code_dialog.dart
-// Módulo    : features/access_control/presentation/dialogs
-// Autor     : Omega Company
-// Fecha     : 2026-05-28
-// Versión   : 1.1.0
-// Descripción: Diálogo para ingreso manual de código — RF-039, RF-033
-//              Fix: teclado numérico, solo dígitos permitidos
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : manual_code_dialog.dart
+// Created on  : 28/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Manual access code entry dialog (RF-039).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -66,7 +68,7 @@ class _ManualCodeDialogState extends State<ManualCodeDialog> {
         children: [
           const Text(
             'Escribe los 8 dígitos del código',
-            style: TextStyle(fontSize: 13, color: Colors.grey),
+            style: const TextStyle(fontSize: 13, color: AppColors.neutralGrey),
           ),
           const SizedBox(height: AppSpacing.md),
           Row(
@@ -149,7 +151,7 @@ class _ManualCodeDialogState extends State<ManualCodeDialog> {
             'Ejemplo: VIS-0491-6013  →  04916013',
             style: TextStyle(
               fontSize: 11,
-              color: Colors.grey.shade500,
+              color: AppColors.neutralGrey,
               fontStyle: FontStyle.italic,
             ),
           ),
@@ -167,7 +169,7 @@ class _ManualCodeDialogState extends State<ManualCodeDialog> {
           ),
           child: const Text(
             'Verificar',
-            style: TextStyle(color: Colors.white),
+            style: const TextStyle(color: AppColors.onPrimary),
           ),
         ),
       ],

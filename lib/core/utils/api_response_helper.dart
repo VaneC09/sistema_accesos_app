@@ -1,10 +1,14 @@
 // =============================================================================
-
-// Utilidad para desenvolver respuestas Laravel { message, data: ... }
-
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : api_response_helper.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Laravel API response parsing helpers.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
-
-
 
 class PaginacionLaravel {
 
@@ -100,7 +104,7 @@ class ApiResponseHelper {
 
 
 
-  /// Solicitudes/autorizaciones: `{ message, data: { data: [...], current_page } }`.
+  /// Requests/authorizations: `{ message, data: { data: [...], current_page } }`.
 
   static List<Map<String, dynamic>> parsePaginatedItems(dynamic body) {
 
@@ -289,23 +293,37 @@ class ApiResponseHelper {
 
 
   static String extraerMensaje(
-
     dynamic body, {
-
     String fallback = '',
-
   }) {
+    return extraerMensajeError(body) ?? fallback;
+  }
 
-    if (body is Map) {
+  /// Readable message from Laravel responses (`message` + `errors`).
+  static String? extraerMensajeError(dynamic body) {
+    if (body is! Map) return null;
 
-      final mensaje = body['message']?.toString();
+    final map = Map<String, dynamic>.from(body);
+    final errores = map['errors'];
 
-      if (mensaje != null && mensaje.isNotEmpty) return mensaje;
-
+    if (errores is Map) {
+      for (final valor in errores.values) {
+        if (valor is List && valor.isNotEmpty) {
+          final texto = valor.first?.toString().trim() ?? '';
+          if (texto.isNotEmpty) return texto;
+        }
+        if (valor is String && valor.trim().isNotEmpty) {
+          return valor.trim();
+        }
+      }
     }
 
-    return fallback;
+    final mensaje = map['message']?.toString().trim();
+    if (mensaje != null && mensaje.isNotEmpty) {
+      return mensaje;
+    }
 
+    return null;
   }
 
 

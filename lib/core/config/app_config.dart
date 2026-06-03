@@ -1,29 +1,21 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : app_config.dart
-// Módulo    : core/config
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Configuración global de la aplicación — MPF-OMEGA-04 §6.5
-// =============================================================================
-// =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : app_config.dart
-// Módulo    : core/config
-// Autor     : Omega Company
-// Fecha     : 2026-05-27
-// Versión   : 1.2.0
-// Cambio    : Se añaden claveTelefonoVigilante, claveAreaVigilante y
-//             horasJornadaLaboral. El resto sin cambios.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : app_config.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Global application configuration (MPF §6.5).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 class AppConfig {
   AppConfig._();
 
-  /// false → `baseUrlDev` (emulador: mismo Laravel que la web en :8000).
-  /// true  → `baseUrlProd` (ngrok). Debe apuntar a TU `php artisan serve`
-  ///         en gestion-accesos; si la web local funciona y la app no, el túnel es otro servidor.
+  /// false → `baseUrlDev` (emulator: same Laravel as web on :8000).
+  /// true  → `baseUrlProd` (ngrok). Must point to YOUR `php artisan serve`
+  ///         in gestion-accesos; if local web works but the app does not, the tunnel targets another server.
   static const bool esProduccion = true;
 
   static const String baseUrlDev  = 'http://10.0.2.2:8000/api';

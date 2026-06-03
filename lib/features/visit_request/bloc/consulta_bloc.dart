@@ -1,22 +1,26 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : consulta_bloc.dart
-// Módulo    : features/visit_request/bloc
-// Autor     : Omega Company
-// Fecha     : 2026-05-28
-// Versión   : 1.0.0
-// Descripción: Gestor de estado para visita espontánea de consulta — RF-014
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : consulta_bloc.dart
+// Created on  : 28/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Walk-in consultation visit BLoC (RF-014).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
+import '../../../core/errors/bloc_error_helper.dart';
+import '../business/solicitud_pre_registro_service.dart';
 import '../data/consulta_model.dart';
 import '../data/consulta_repository.dart';
+import '../data/visit_request_model.dart';
 
-// ── Eventos ──────────────────────────────────────────────────────────────────
+// ── Events ───────────────────────────────────────────────────────────────────
 
 abstract class ConsultaEvent extends Equatable {
   const ConsultaEvent();
@@ -36,7 +40,7 @@ class ConsultaSubmitted extends ConsultaEvent {
 
 class ConsultaReset extends ConsultaEvent {}
 
-// ── Estados ──────────────────────────────────────────────────────────────────
+// ── States ───────────────────────────────────────────────────────────────────
 
 abstract class ConsultaState extends Equatable {
   const ConsultaState();
@@ -87,6 +91,19 @@ class ConsultaBloc extends Bloc<ConsultaEvent, ConsultaState> {
     try {
       emit(ConsultaLoading());
 
+      final preRegistro = await SolicitudPreRegistroService.revisarAntesDeEnviar(
+        visitantes: [
+          VisitanteModel(
+            nombre: event.consulta.nombreVisitante,
+            apellidos: event.consulta.apellidosVisitante,
+            correo: event.consulta.correoVisitante,
+          ),
+        ],
+        esGrupal: false,
+        usarRutaVigilante: true,
+      );
+      SolicitudPreRegistroService.lanzarSiBloqueado(preRegistro);
+
       final resultado = await _repository.registrarConsulta(event.consulta);
 
       AppLogger.info(
@@ -95,16 +112,15 @@ class ConsultaBloc extends Bloc<ConsultaEvent, ConsultaState> {
       );
 
       emit(ConsultaSuccess(resultado: resultado));
-    } on AppException catch (e) {
-      emit(ConsultaError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error inesperado al registrar consulta: $e');
-      emit(
-        const ConsultaError(
-          mensaje:
-          'No fue posible registrar la visita de consulta. Intente nuevamente',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'registrar consulta');
+      emit(ConsultaError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto:
+              'No fue posible registrar la visita de consulta. Intente nuevamente',
         ),
-      );
+      ));
     }
   }
 

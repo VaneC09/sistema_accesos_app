@@ -1,7 +1,15 @@
-// =============================================================================
-// Reglas de negocio — autorización de solicitudes (no propias, matriz SAM)
-// =============================================================================
-
+// =============================================================================
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : authorization_rules.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Visit authorization business rules.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+// =============================================================================
+
 class AuthorizationRules {
   AuthorizationRules._();
 

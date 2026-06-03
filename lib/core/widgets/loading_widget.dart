@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : loading_widget.dart
-// Módulo    : core/extension_dialog.dart
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Widget de carga institucional reutilizable — MPF-OMEGA-04 §7.1.6
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : loading_widget.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Reusable loading widget (MPF §7.1.6).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';

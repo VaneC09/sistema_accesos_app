@@ -1,12 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : consulta_model.dart
-// Módulo    : features/visit_request/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-28
-// Versión   : 1.1.0
-// Descripción: Modelo para visita espontánea de consulta — RF-014, RF-049
-//              Ahora separa nombre(s) y apellidos del visitante.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : consulta_model.dart
+// Created on  : 28/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Walk-in consultation request model (RF-014).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 class ConsultaRequestModel {

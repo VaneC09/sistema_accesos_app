@@ -1,17 +1,21 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : visitante_form_widget.dart
-// Módulo    : features/visit_request/presentation/extension_dialog.dart
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Formulario de visitante individual — RF-013, RF-019
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visitante_form_widget.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Single visitor form widget (RF-013).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/validators/correo_visitante_validator.dart';
+import '../../../../core/widgets/app_section_title_widget.dart';
 
 class VisitanteFormWidget extends StatelessWidget {
   final int indice;
@@ -45,14 +49,11 @@ class VisitanteFormWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Visitante ${indice + 1}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.deepNavy,
-                  fontSize: 14,
+              Expanded(
+                child: AppSectionTitleWidget(
+                  titulo: 'Visitante ${indice + 1}',
                 ),
               ),
               if (mostrarEliminar)
@@ -62,12 +63,15 @@ class VisitanteFormWidget extends StatelessWidget {
                     color: AppColors.actionRed,
                   ),
                   onPressed: onEliminar,
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
+                  tooltip: 'Quitar visitante',
+                  constraints: const BoxConstraints(
+                    minWidth: AppSpacing.minTactil,
+                    minHeight: AppSpacing.minTactil,
+                  ),
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.spaceXs),
           TextFormField(
             controller: nombreController,
             textCapitalization: TextCapitalization.words,
@@ -82,7 +86,7 @@ class VisitanteFormWidget extends StatelessWidget {
               return null;
             },
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.separacionCampos),
           TextFormField(
             controller: apellidosController,
             textCapitalization: TextCapitalization.words,
@@ -97,7 +101,7 @@ class VisitanteFormWidget extends StatelessWidget {
               return null;
             },
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.separacionCampos),
           TextFormField(
             controller: correoController,
             keyboardType: TextInputType.emailAddress,
@@ -109,11 +113,7 @@ class VisitanteFormWidget extends StatelessWidget {
               if (value == null || value.trim().isEmpty) {
                 return AppStrings.errorCorreoInvalido;
               }
-              final regex = RegExp(r'^[\w.-]+@[\w.-]+\.\w+$');
-              if (!regex.hasMatch(value.trim())) {
-                return AppStrings.errorCorreoInvalido;
-              }
-              return null;
+              return CorreoVisitanteValidator.validarFormulario(value);
             },
           ),
         ],

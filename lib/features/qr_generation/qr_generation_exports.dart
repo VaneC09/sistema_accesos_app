@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : qr_generation_exports.dart
-// Módulo    : features/qr_generation
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Barrel file del módulo qr_generation — MPF-OMEGA-04 §3.4
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : qr_generation_exports.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : QR generation module barrel.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 export 'bloc/qr_generation_bloc.dart';

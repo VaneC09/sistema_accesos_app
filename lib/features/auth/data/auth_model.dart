@@ -1,13 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : auth_model.dart
-// Módulo    : features/auth/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-29
-// Versión   : 1.3.0
-// Correcciones:
-//   - Conserva telefono y area para vigilante.
-//   - Agrega roles para usuarios con más de un rol.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : auth_model.dart
+// Created on  : 29/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Auth data models.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'dart:convert';

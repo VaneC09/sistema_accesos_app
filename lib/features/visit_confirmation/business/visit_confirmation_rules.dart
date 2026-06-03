@@ -1,5 +1,13 @@
 // =============================================================================
-// Reglas de confirmación del solicitante (llegada / salida de encuentro).
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visit_confirmation_rules.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Visit confirmation business rules.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/business/flujo_acceso_estados.dart';
@@ -8,7 +16,7 @@ import '../data/confirmation_model.dart';
 class VisitConfirmationRules {
   VisitConfirmationRules._();
 
-  /// Entrada al campus registrada y aún no confirma llegada al encuentro.
+  /// Campus entry recorded and meeting arrival not yet confirmed.
   static bool puedeConfirmarLlegada(ConfirmationModel visita) {
     if (visita.horaLlegadaArea != null) return false;
 
@@ -23,7 +31,7 @@ class VisitConfirmationRules {
     return id == FlujoAccesoEstados.enInstitucion;
   }
 
-  /// Llegada al encuentro registrada y aún no confirma salida hacia campus.
+  /// Meeting arrival recorded and campus exit not yet confirmed.
   static bool puedeConfirmarSalida(ConfirmationModel visita) {
     if (visita.horaSalidaArea != null) return false;
 

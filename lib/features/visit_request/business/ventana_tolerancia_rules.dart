@@ -1,5 +1,13 @@
 // =============================================================================
-// Ventana de acceso: fecha_inicio ± tolerancia (misma regla que vigencia del QR).
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : ventana_tolerancia_rules.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Visit tolerance window rules.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 class VentanaToleranciaRules {
@@ -19,7 +27,7 @@ class VentanaToleranciaRules {
     return fechaEncuentro.add(Duration(minutes: toleranciaDespuesMinutos));
   }
 
-  /// Visita actual en Home: solo cuando ya inició la ventana (tolerancia antes).
+  /// Current visit on Home: only after tolerance-before window started.
   static bool visitaActualVisible({
     required DateTime fechaEncuentro,
     int toleranciaAntesMinutos = 15,
@@ -43,7 +51,7 @@ class VentanaToleranciaRules {
     return !ref.isBefore(inicio) && !ref.isAfter(fin);
   }
 
-  /// Ya puede mostrarse en Home: dentro de ventana o flujo activo (campus/encuentro).
+  /// May show on Home: within window or active flow (campus/meeting).
   static bool enVentanaAcceso({
     required DateTime? fechaEncuentro,
     int toleranciaAntesMinutos = 15,

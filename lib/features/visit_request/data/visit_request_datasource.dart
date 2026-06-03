@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : visit_request_datasource.dart
-// Módulo    : features/visit_request/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.1
-// Cambio    : Agrega consumo de endpoint para enviar QR al visitante.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visit_request_datasource.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Visit request API data source.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/connection/api_client.dart';

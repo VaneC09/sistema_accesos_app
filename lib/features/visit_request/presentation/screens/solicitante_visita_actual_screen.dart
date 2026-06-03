@@ -1,5 +1,13 @@
 // =============================================================================
-// Pantalla dedicada — visita actual del solicitante
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : solicitante_visita_actual_screen.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Host current visit screen.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';

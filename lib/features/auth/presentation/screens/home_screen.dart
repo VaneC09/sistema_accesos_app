@@ -1,13 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : home_screen.dart
-// Módulo    : features/auth/presentation/screens
-// Autor     : Omega Company
-// Fecha     : 2026-05-29
-// Versión   : 1.0.2
-// Descripción: Pantalla principal con menú según rol del usuario.
-//              Fix: evita loading infinito después del login.
-//              Fix: usa roles múltiples para mostrar menú combinado.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : home_screen.dart
+// Created on  : 29/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Main menu screen by user role.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -203,12 +203,12 @@ class _HomeScreenState extends State<HomeScreen> with VigilanteSessionMixin {
     );
   }
 
-  /// Visitas de hoy solo para solicitante (no en home de vigilante).
+  /// Today visits widget only for requester (not guard home).
   bool _muestraVisitasHoySolicitante(List<String> roles) {
     return roles.contains('solicitante') && !roles.contains('vigilante');
   }
 
-  /// Mismo criterio que el polling en main: vigilante puro no usa notificaciones.
+  /// Same rule as main polling: pure guard role skips notifications.
   bool _muestraNotificacionesEnAppBar(List<String> roles) {
     if (roles.isEmpty) return false;
     return roles.any((r) => r != 'vigilante');
@@ -570,33 +570,40 @@ class _MenuCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
-          border: Border.all(color: AppColors.surface),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icono,
-              size: AppSpacing.iconoLarge,
-              color: color,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              titulo,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppColors.deepNavy,
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
+        splashColor: AppColors.subtleWarm,
+        highlightColor: AppColors.subtleWarm,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: AppSpacing.minTactil),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.spaceSm,
+            vertical: AppSpacing.spaceMd,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icono,
+                size: AppSpacing.iconoLarge,
+                color: color,
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.spaceXs),
+              Text(
+                titulo,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.neutralGrey,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

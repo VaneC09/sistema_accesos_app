@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : auth_exports.dart
-// Módulo    : features/auth
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Barrel file del módulo auth — MPF-OMEGA-04 §3.4
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : auth_exports.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Auth module barrel exports (MPF §3.4).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 export 'bloc/auth_bloc.dart';

@@ -1,35 +1,35 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : sesion_estado.dart
-// Módulo    : features/auth/business
-// Autor     : Omega Company
-// Fecha     : 2026-05-27
-// Versión   : 1.1.0
-// Descripción: Enum unificado de estado de sesión del vigilante.
-//              REEMPLAZA el archivo sesion_estado.dart existente.
-//              Corrige esValida (estaba invertido) y añade mensajes.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : sesion_estado.dart
+// Created on  : 27/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Unified security guard session state enum.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/config/app_config.dart';
 
 enum SesionEstado {
-  /// Sesión activa y dentro de los límites.
+  /// Active session within limits.
   valida,
 
-  /// Pasaron más de [AppConfig.minutosInactividad] min sin actividad.
+  /// More than [AppConfig.minutosInactividad] minutes without activity.
   inactividad,
 
-  /// Pasaron más de [AppConfig.horasJornadaLaboral] horas desde el inicio.
+  /// More than [AppConfig.horasJornadaLaboral] hours since start.
   jornadaFinalizada,
 
-  /// No hay datos de sesión guardados.
+  /// No saved session data.
   invalida;
 
   // ── Helpers ────────────────────────────────────────────────────────────────
-  /// true solo cuando la sesión está activa.
+  /// true only when session is active.
   bool get esValida => this == SesionEstado.valida;
 
-  /// Mensaje legible para mostrar al vigilante en el SnackBar.
+  /// Readable message for security guard SnackBar.
   String get mensajeUsuario {
     switch (this) {
       case SesionEstado.valida:

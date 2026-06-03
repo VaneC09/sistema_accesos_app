@@ -1,16 +1,19 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : authorization_card_widget.dart
-// Módulo    : features/visit_authorization/presentation/extension_dialog.dart
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Tarjeta de solicitud pendiente de autorización — RF-019
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : authorization_card_widget.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Pending authorization card widget.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/widgets/status_badge_widget.dart';
 import '../../data/authorization_model.dart';
 
 class AuthorizationCardWidget extends StatelessWidget {
@@ -25,16 +28,23 @@ class AuthorizationCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.spaceSm),
+      child: Material(
+      color: AppColors.baseSurface,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
+        splashColor: AppColors.subtleWarm,
+        highlightColor: AppColors.subtleWarm,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
+            border: Border.all(color: AppColors.headingSky),
+          ),
+          child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: AppColors.baseSurface,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
-          border: Border.all(color: AppColors.warningOrange),
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -45,32 +55,18 @@ class AuthorizationCardWidget extends StatelessWidget {
                 Expanded(
                   child: Text(
                     solicitud.tipoVisita,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: AppColors.deepNavy,
                     ),
-                    softWrap: true,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.warningOrange.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                  ),
-                  child: const Text(
-                    'Pendiente',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryCoral,
-                    ),
-                  ),
+                const SizedBox(width: AppSpacing.spaceXs),
+                Flexible(
+                  child: StatusBadgeWidget.visitStatus('Pendiente'),
                 ),
               ],
             ),
@@ -167,6 +163,9 @@ class AuthorizationCardWidget extends StatelessWidget {
             ),
           ],
         ),
+          ),
+        ),
+      ),
       ),
     );
   }

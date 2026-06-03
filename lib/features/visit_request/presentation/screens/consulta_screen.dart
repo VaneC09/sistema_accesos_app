@@ -1,12 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : consulta_screen.dart
-// Módulo    : features/visit_request/presentation/screens
-// Autor     : Omega Company
-// Fecha     : 2026-05-28
-// Versión   : 2.1.0
-// Descripción: Registro de visita espontánea de consulta para vigilante — RF-014
-//              Ahora captura nombre(s), apellidos y envía ambos al backend.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : consulta_screen.dart
+// Created on  : 28/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Walk-in consultation registration screen (RF-014).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -15,8 +16,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/catalog/edificios_catalog.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_spacing.dart';
+import '../../../../core/validators/correo_visitante_validator.dart';
 import '../../../../core/widgets/edificio_autocomplete_field.dart';
 import '../../../../core/widgets/loading_widget.dart';
+import '../dialogs/error_usuario_dialog.dart';
+import '../dialogs/exclusion_visitante_dialog.dart';
+import '../../../../core/widgets/app_feedback.dart';
+import '../../../../core/widgets/app_form_layout_widget.dart';
+import '../../../../core/widgets/app_section_title_widget.dart';
 import '../../../../core/widgets/primary_button_widget.dart';
 import '../../../auth/bloc/auth_bloc.dart';
 import '../../../auth/presentation/mixins/vigilante_session_mixin.dart';
@@ -74,13 +81,9 @@ class _ConsultaViewState extends State<_ConsultaView> with VigilanteSessionMixin
     if (!_formKey.currentState!.validate()) return;
 
     if (!EdificiosCatalog.esLugarConsultaValido(_lugarSeleccionado)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Para consulta solo: Centro de Información o Desarrollo Académico',
-          ),
-          backgroundColor: AppColors.actionRed,
-        ),
+      AppFeedback.error(
+        context,
+        'Para consulta solo: Edificio B o C-2 (Centro de Información / D.A.)',
       );
       return;
     }
@@ -207,15 +210,20 @@ class _ConsultaViewState extends State<_ConsultaView> with VigilanteSessionMixin
         }
 
         if (state is ConsultaError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.mensaje),
-              backgroundColor: AppColors.actionRed,
-            ),
-          );
+          if (mensajeIndicaExclusion(state.mensaje)) {
+            mostrarDialogoExclusionVisitante(
+              context,
+              nombresVisitantes: const [],
+              mensaje: state.mensaje,
+            );
+          } else {
+            mostrarDialogoErrorUsuario(context, mensaje: state.mensaje);
+          }
+          context.read<ConsultaBloc>().add(ConsultaReset());
         }
       },
       child: Scaffold(
+        resizeToAvoidBottomInset: true,
         backgroundColor: AppColors.baseSurface,
         appBar: AppBar(
           backgroundColor: AppColors.primaryCoral,
@@ -239,115 +247,98 @@ class _ConsultaViewState extends State<_ConsultaView> with VigilanteSessionMixin
               );
             }
 
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.paddingPantalla),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      decoration: BoxDecoration(
-                        color: AppColors.headingSky.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(
-                          AppSpacing.radiusMedium,
-                        ),
-                        border: Border.all(color: AppColors.headingSky),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-
-                    TextFormField(
-                      controller: _nombreController,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(
-                        labelText: 'Nombre del visitante',
-                        prefixIcon: Icon(Icons.person_outline_rounded),
-                      ),
-                      validator: (value) {
-                        final nombre = value?.trim() ?? '';
-
-                        if (nombre.isEmpty) {
-                          return 'El nombre es obligatorio';
-                        }
-
-                        if (nombre.length < 2) {
-                          return 'El nombre debe tener al menos 2 caracteres';
-                        }
-
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-
-                    TextFormField(
-                      controller: _apellidosController,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(
-                        labelText: 'Apellidos del visitante',
-                        prefixIcon: Icon(Icons.badge_outlined),
-                      ),
-                      validator: (value) {
-                        final apellidos = value?.trim() ?? '';
-
-                        if (apellidos.isEmpty) {
-                          return 'Los apellidos son obligatorios';
-                        }
-
-                        if (apellidos.length < 2) {
-                          return 'Los apellidos deben tener al menos 2 caracteres';
-                        }
-
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-
-                    TextFormField(
-                      controller: _correoController,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        labelText: 'Correo electrónico del visitante',
-                        prefixIcon: Icon(Icons.email_outlined),
-                      ),
-                      validator: (value) {
-                        final correo = value?.trim() ?? '';
-
-                        if (correo.isEmpty) {
-                          return 'El correo es obligatorio';
-                        }
-
-                        final regex = RegExp(
-                          r'^[\w\.-]+@[\w\.-]+\.\w+$',
-                        );
-
-                        if (!regex.hasMatch(correo)) {
-                          return 'Formato de correo inválido';
-                        }
-
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-
-                    EdificioAutocompleteField(
-                      soloConsulta: true,
-                      valorSeleccionado: _lugarSeleccionado,
-                      onSeleccionado: (valor) {
-                        setState(() => _lugarSeleccionado = valor);
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-
-                    PrimaryButtonWidget(
-                      texto: 'Registrar visita y generar QR',
-                      icono: Icons.qr_code_rounded,
-                      onPressed: _onEnviar,
-                    ),
-                  ],
+            return AppFormLayoutWidget(
+              formKey: _formKey,
+              mostrarTarjeta: false,
+              children: [
+                const AppSectionTitleWidget(
+                  titulo: 'Datos del visitante',
+                  subtitulo:
+                      'Registro espontáneo de consulta. Solo edificios B o C-2.',
                 ),
-              ),
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.spaceSm),
+                  decoration: BoxDecoration(
+                    color: AppColors.cloudBlue.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(
+                      AppSpacing.radiusMedium,
+                    ),
+                    border: Border.all(color: AppColors.headingSky),
+                  ),
+                  child: const Text(
+                    'Se generará un QR para entrada y salida del campus.',
+                    style: TextStyle(color: AppColors.steelBlue),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.separacionSecciones),
+                TextFormField(
+                  controller: _nombreController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'Nombre del visitante',
+                    prefixIcon: Icon(Icons.person_outline_rounded),
+                  ),
+                  validator: (value) {
+                    final nombre = value?.trim() ?? '';
+                    if (nombre.isEmpty) {
+                      return 'El nombre es obligatorio';
+                    }
+                    if (nombre.length < 2) {
+                      return 'El nombre debe tener al menos 2 caracteres';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.separacionCampos),
+                TextFormField(
+                  controller: _apellidosController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'Apellidos del visitante',
+                    prefixIcon: Icon(Icons.badge_outlined),
+                  ),
+                  validator: (value) {
+                    final apellidos = value?.trim() ?? '';
+                    if (apellidos.isEmpty) {
+                      return 'Los apellidos son obligatorios';
+                    }
+                    if (apellidos.length < 2) {
+                      return 'Los apellidos deben tener al menos 2 caracteres';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.separacionCampos),
+                TextFormField(
+                  controller: _correoController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Correo electrónico del visitante',
+                    prefixIcon: Icon(Icons.email_outlined),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return CorreoVisitanteValidator.mensajeFormato;
+                    }
+                    return CorreoVisitanteValidator.validarFormulario(value);
+                  },
+                ),
+                const SizedBox(height: AppSpacing.separacionCampos),
+                EdificioAutocompleteField(
+                  soloConsulta: true,
+                  valorSeleccionado: _lugarSeleccionado,
+                  onSeleccionado: (valor) {
+                    setState(() => _lugarSeleccionado = valor);
+                  },
+                ),
+                const SizedBox(height: AppSpacing.separacionAntesAcciones),
+                PrimaryButtonWidget(
+                  texto: 'Registrar visita y generar QR',
+                  icono: Icons.qr_code_rounded,
+                  onPressed: _onEnviar,
+                ),
+                const SizedBox(height: AppSpacing.paddingFinalFormulario),
+              ],
             );
           },
         ),

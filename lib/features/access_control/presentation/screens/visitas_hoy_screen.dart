@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : visitas_hoy_screen.dart
-// Módulo    : features/access_control/presentation/screens
-// Autor     : Omega Company
-// Fecha     : 2026-05-27
-// Versión   : 1.0.1
-// Descripción: Pantalla de visitas del día para vigilante — RF-025 (Fix Storage)
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visitas_hoy_screen.dart
+// Created on  : 27/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Today visits screen for security guard (RF-025).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -55,7 +57,7 @@ class _VisitasHoyViewState extends State<_VisitasHoyView>
     _cargarTelefonoYVisitas();
   }
 
-  /// Recupera el teléfono almacenado localmente e inicia la carga de datos en el BLOC
+  /// Loads locally stored phone and starts BLoC data load
   Future<void> _cargarTelefonoYVisitas() async {
     final tel = await _storage.read(key: AppConfig.claveTelefonoVigilante) ?? '';
     if (mounted) {
@@ -69,7 +71,7 @@ class _VisitasHoyViewState extends State<_VisitasHoyView>
     }
   }
 
-  /// Invoca la recarga de información utilizando el teléfono en memoria
+  /// Reloads data using phone kept in memory
   void _recargar() {
     registrarActividad(context);
     context.read<AccessControlBloc>().add(CargarVisitasHoy(telefono: _telefono));

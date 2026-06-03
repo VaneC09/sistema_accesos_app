@@ -1,14 +1,16 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : app_exceptions.dart
-// Módulo    : core/errors
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Excepciones personalizadas centralizadas — MPF-OMEGA-04 §6.3
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : app_exceptions.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Core shared module — App Exceptions.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
-// Excepción base del sistema
+/// Base system exception with optional module and code.
 class AppException implements Exception {
   final String mensaje;
   final String? codigo;
@@ -24,82 +26,81 @@ class AppException implements Exception {
   String toString() => '[$modulo] ${codigo ?? ''}: $mensaje';
 }
 
-// Error de red o conexión
+/// Network or connectivity failure (timeout, offline, DNS).
 class NetworkException extends AppException {
   const NetworkException({required super.mensaje})
       : super(modulo: 'RED', codigo: 'NET_001');
 }
 
-// Error de autenticación — 401
+/// Invalid credentials or rejected token (HTTP 401).
 class UnauthorizedException extends AppException {
   const UnauthorizedException({required super.mensaje})
       : super(modulo: 'AUTH', codigo: 'AUTH_401');
 }
 
-// Acceso prohibido — 403
+/// Forbidden access (HTTP 403).
 class ForbiddenException extends AppException {
   const ForbiddenException({required super.mensaje})
       : super(modulo: 'AUTH', codigo: 'AUTH_403');
 }
 
-// Recurso no encontrado — 404
+/// Resource not found (HTTP 404).
 class NotFoundException extends AppException {
   const NotFoundException({required super.mensaje})
       : super(modulo: 'API', codigo: 'API_404');
 }
 
-// Error del servidor — 500+
+/// Server error (HTTP 5xx).
 class ServerException extends AppException {
   const ServerException({required super.mensaje})
       : super(modulo: 'SERVIDOR', codigo: 'SRV_500');
 }
 
-// Error de validación de datos
+/// Business rule or data validation error (client or 400/422).
 class ValidationException extends AppException {
   const ValidationException({required super.mensaje})
       : super(modulo: 'VALIDACION', codigo: 'VAL_001');
 }
 
-// Error de timeout
+/// HTTP request timeout.
 class TimeoutException extends AppException {
   const TimeoutException({required super.mensaje})
       : super(modulo: 'RED', codigo: 'NET_408');
 }
 
-// Error de sesión expirada
+/// Session closed due to inactivity (security guard).
 class SessionExpiredException extends AppException {
   const SessionExpiredException()
       : super(
-    mensaje: 'Sesión cerrada por inactividad',
-    modulo: 'AUTH',
-    codigo: 'AUTH_SESSION',
-  );
+          mensaje: 'Sesión cerrada por inactividad',
+          modulo: 'AUTH',
+          codigo: 'AUTH_SESSION',
+        );
 }
 
-// Error de credenciales bloqueadas
+/// Account blocked after failed attempts.
 class AccountBlockedException extends AppException {
   const AccountBlockedException()
       : super(
-    mensaje:
-    'Acceso bloqueado por múltiples intentos fallidos',
-    modulo: 'AUTH',
-    codigo: 'AUTH_BLOCKED',
-  );
+          mensaje: 'Acceso bloqueado por múltiples intentos fallidos',
+          modulo: 'AUTH',
+          codigo: 'AUTH_BLOCKED',
+        );
 }
 
-// Error de QR inválido
+/// QR code format invalid for the system.
 class QrInvalidException extends AppException {
   const QrInvalidException({required super.mensaje})
       : super(modulo: 'QR', codigo: 'QR_001');
 }
 
-// Error de lista de exclusión
+/// Visitor on exclusion list (access denied).
 class ExclusionListException extends AppException {
-  const ExclusionListException()
+  const ExclusionListException({String? mensaje})
       : super(
-    mensaje:
-    'Acceso denegado: visitante en lista de exclusión. No permitir ingreso',
-    modulo: 'ACCESO',
-    codigo: 'ACC_001',
-  );
+          mensaje: mensaje ??
+              'El visitante está en la lista de exclusión y no puede ingresar',
+          modulo: 'ACCESO',
+          codigo: 'ACC_001',
+        );
 }

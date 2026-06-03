@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : consulta_datasource.dart
-// Módulo    : features/visit_request/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-28
-// Versión   : 1.0.0
-// Descripción: Fuente de datos para visita espontánea de consulta — RF-014
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : consulta_datasource.dart
+// Created on  : 28/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Walk-in consultation API data source.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/connection/api_client.dart';

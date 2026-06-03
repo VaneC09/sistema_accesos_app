@@ -1,12 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : qr_scanner_screen.dart
-// Módulo    : features/access_control/presentation/screens
-// Autor     : Omega Company
-// Fecha     : 2026-05-28
-// Versión   : 1.1.0
-// Descripción: Pantalla de escaneo QR para vigilante — RF-022
-//              Fix: teléfono y área leídos de SecureStorage, no de AuthState
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : qr_scanner_screen.dart
+// Created on  : 28/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : QR scanner screen for security guard (RF-022).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';

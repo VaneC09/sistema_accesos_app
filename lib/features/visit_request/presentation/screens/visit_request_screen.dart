@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : visit_request_screen.dart
-// Módulo    : features/visit_request/presentation/screens
-// Autor     : Omega Company
-// Fecha     : 2026-05-25
-// Versión   : 1.0.0
-// Descripción: Pantalla de nueva solicitud de visita — RF-013, RF-014
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visit_request_screen.dart
+// Created on  : 25/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : New visit request screen (RF-013, RF-014).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -16,9 +18,12 @@ import '../../../../core/constants/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/widgets/edificio_autocomplete_field.dart';
 import '../../../../core/widgets/loading_widget.dart';
+import '../../../../core/widgets/app_section_title_widget.dart';
 import '../../../../core/widgets/primary_button_widget.dart';
 import '../../bloc/visit_request_bloc.dart';
 import '../../data/visit_request_model.dart';
+import '../dialogs/error_usuario_dialog.dart';
+import '../dialogs/exclusion_visitante_dialog.dart';
 import '../widgets/visitante_form_widget.dart';
 
 class VisitRequestScreen extends StatefulWidget {
@@ -246,15 +251,20 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
             ),
           );
         } else if (state is VisitRequestError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.mensaje),
-              backgroundColor: AppColors.actionRed,
-            ),
-          );
+          if (mensajeIndicaExclusion(state.mensaje)) {
+            mostrarDialogoExclusionVisitante(
+              context,
+              nombresVisitantes: const [],
+              mensaje: state.mensaje,
+            );
+          } else {
+            mostrarDialogoErrorUsuario(context, mensaje: state.mensaje);
+          }
+          context.read<VisitRequestBloc>().add(VisitRequestReset());
         }
       },
       child: Scaffold(
+        resizeToAvoidBottomInset: true,
         backgroundColor: AppColors.baseSurface,
         appBar: AppBar(
           backgroundColor: AppColors.primaryCoral,
@@ -278,6 +288,7 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
 
             return Form(
               key: _formKey,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(AppSpacing.paddingPantalla),
                 child: Column(
@@ -346,11 +357,10 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
                     ],
 
                     if (_esGrupal) ...[
-                      Text(
-                        'Visitantes del grupo',
-                        style: Theme.of(context).textTheme.bodyMedium,
+                      const AppSectionTitleWidget(
+                        titulo: 'Visitantes del grupo',
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.spaceXs),
                       ..._visitantesGrupales.asMap().entries.map((entry) {
                         return VisitanteFormWidget(
                           indice: entry.key,
@@ -517,7 +527,7 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
                       ],
                     ),
 
-                    const SizedBox(height: AppSpacing.xl),
+                    const SizedBox(height: AppSpacing.separacionAntesAcciones),
 
                     BlocBuilder<VisitRequestBloc, VisitRequestState>(
                       builder: (context, state) {
@@ -528,6 +538,7 @@ class _VisitRequestScreenState extends State<VisitRequestScreen> {
                         );
                       },
                     ),
+                    const SizedBox(height: AppSpacing.paddingFinalFormulario),
                   ],
                 ),
               ),

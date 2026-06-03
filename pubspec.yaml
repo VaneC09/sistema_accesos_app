@@ -1,7 +1,7 @@
 name: sistema_accesos_app
 description: Sistema de Gestión de Accesos y Visitas - ITT
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.2.0+3
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -9,6 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
 
   # Arquitectura y estado
   flutter_bloc: ^8.1.3

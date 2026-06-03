@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : nueva_solicitud_wrapper.dart
-// Módulo    : core/extension_dialog.dart
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Wrapper para inyectar el bloc de solicitud de visita
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : nueva_solicitud_wrapper.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Wrapper injecting visit request BLoC.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';

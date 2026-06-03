@@ -1,10 +1,15 @@
-// =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : notification_repository.dart
-// Módulo    : features/notifications/data
-// Descripción: Repositorio alineado con NotificacionApiController (Laravel)
-// =============================================================================
-
+// =============================================================================
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : notification_repository.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Notifications repository (Laravel API).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+// =============================================================================
+
 import '../../../core/connection/api_client.dart';
 import '../../../core/errors/app_logger.dart';
 import '../../../core/utils/api_response_helper.dart';
@@ -48,7 +53,7 @@ class NotificationRepository {
     }
   }
 
-  /// Carga todas las páginas (útil para polling y badge).
+  /// Loads all pages (used for polling and badge).
   Future<List<NotificationModel>> obtenerTodas({
     int porPagina = 20,
   }) async {

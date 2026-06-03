@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : auth_header_widget.dart
-// Módulo    : features/auth/presentation/extension_dialog.dart
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Encabezado reutilizable de pantallas de auth — MPF-OMEGA-04 §7.2
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : auth_header_widget.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Reusable auth screen header (MPF §7.2).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';
@@ -37,12 +39,15 @@ class AuthHeaderWidget extends StatelessWidget {
         Text(
           titulo,
           textAlign: TextAlign.center,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.headlineMedium,
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
           subtitulo,
           textAlign: TextAlign.center,
+          softWrap: true,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
       ],

@@ -1,16 +1,15 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : auth_validator.dart
-// Módulo    : features/auth/business
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Validaciones de negocio para autenticación — RF-009, RF-010
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : auth_validator.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Auth business validation (RF-009, RF-010).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
-import '../../../core/config/app_config.dart';
-import '../../../core/constants/app_strings.dart';
-import '../../../core/errors/app_exceptions.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/errors/app_exceptions.dart';
@@ -33,7 +32,7 @@ class AuthValidator {
     }
   }
 
-  // Valida campos de login de vigilante — ¡VERSIÓN MEJORADA Y OPTIMIZADA! 👍
+  /// Validates phone (10 digits) and guard area.
   static void validarLoginVigilante(String telefono, String area) {
     if (telefono.trim().isEmpty) {
       throw const ValidationException(

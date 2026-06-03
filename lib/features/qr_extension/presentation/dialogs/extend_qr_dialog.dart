@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : extend_qr_dialog.dart
-// Módulo    : features/qr_extension/presentation/dialogs
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Diálogo de extensión de QR — RF-018, RF-038
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : extend_qr_dialog.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Extend QR validity dialog (RF-018).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';

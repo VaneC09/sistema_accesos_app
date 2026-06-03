@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : logout_dialog.dart
-// Módulo    : features/auth/presentation/dialogs
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Diálogo de confirmación de cierre de sesión — RF-012
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : logout_dialog.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Logout confirmation dialog (RF-012).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';

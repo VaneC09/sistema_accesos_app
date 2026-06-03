@@ -1,5 +1,13 @@
 // =============================================================================
-// Resultado paginado de GET /notificaciones (Laravel paginate)
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : notificaciones_pagina.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Paginated notifications DTO.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/utils/api_response_helper.dart';

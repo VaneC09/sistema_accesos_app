@@ -1,21 +1,23 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : qr_extension_bloc.dart
-// Módulo    : features/qr_extension/bloc
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Gestor de estado de extensión QR — RF-018, RF-038
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : qr_extension_bloc.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : QR extension BLoC (RF-018, RF-038).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../data/qr_extension_model.dart';
 import '../data/qr_extension_repository.dart';
-import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
+import '../../../core/errors/bloc_error_helper.dart';
 
-// ── Eventos ──────────────────────────────────────────────────────────────────
+// ── Events ───────────────────────────────────────────────────────────────────
 abstract class QrExtensionEvent extends Equatable {
   const QrExtensionEvent();
 
@@ -38,7 +40,7 @@ class ExtenderVigenciaQr extends QrExtensionEvent {
 
 class ResetExtension extends QrExtensionEvent {}
 
-// ── Estados ──────────────────────────────────────────────────────────────────
+// ── States ───────────────────────────────────────────────────────────────────
 abstract class QrExtensionState extends Equatable {
   const QrExtensionState();
 
@@ -92,12 +94,13 @@ class QrExtensionBloc extends Bloc<QrExtensionEvent, QrExtensionState> {
       );
       AppLogger.info(_modulo, 'QR extendido: ${event.idSolicitud}');
       emit(QrExtensionSuccess(resultado: resultado));
-    } on AppException catch (e) {
-      emit(QrExtensionError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error inesperado: $e');
-      emit(const QrExtensionError(
-        mensaje: 'No fue posible extender la vigencia del QR.',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'extender QR');
+      emit(QrExtensionError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto: 'No fue posible extender la vigencia del QR.',
+        ),
       ));
     }
   }

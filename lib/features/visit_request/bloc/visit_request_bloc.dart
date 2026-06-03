@@ -1,22 +1,26 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : visit_request_bloc.dart
-// Módulo    : features/visit_request/bloc
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Gestor de estado de solicitudes — RF-013, RF-014, RF-015
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visit_request_bloc.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Visit request BLoC (RF-013–RF-015).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
+import '../business/solicitud_pre_registro_service.dart';
 import '../business/visit_request_validator.dart';
 import '../data/visit_request_model.dart';
 import '../data/visit_request_repository.dart';
 import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
+import '../../../core/errors/bloc_error_helper.dart';
 
-// ── Eventos ──────────────────────────────────────────────────────────────────
+// ── Events ───────────────────────────────────────────────────────────────────
 abstract class VisitRequestEvent extends Equatable {
   const VisitRequestEvent();
 
@@ -77,7 +81,7 @@ class ExtenderQr extends VisitRequestEvent {
 
 class VisitRequestReset extends VisitRequestEvent {}
 
-// ── Estados ──────────────────────────────────────────────────────────────────
+// ── States ───────────────────────────────────────────────────────────────────
 abstract class VisitRequestState extends Equatable {
   const VisitRequestState();
 
@@ -155,31 +159,24 @@ class VisitRequestBloc extends Bloc<VisitRequestEvent, VisitRequestState> {
         tipoVisita: event.solicitud.tipoVisita,
       );
 
-      for (final visitante in event.solicitud.visitantes) {
-        VisitRequestValidator.validarNombre(visitante.nombre);
-        VisitRequestValidator.validarCorreo(visitante.correo);
-      }
-
-      if (event.solicitud.esGrupal) {
-        final correos = event.solicitud.visitantes
-            .map((v) => v.correo)
-            .toList();
-        VisitRequestValidator.validarCorreosDuplicados(correos);
-      }
+      final preRegistro = await SolicitudPreRegistroService.revisarAntesDeEnviar(
+        visitantes: event.solicitud.visitantes,
+        esGrupal: event.solicitud.esGrupal,
+      );
+      SolicitudPreRegistroService.lanzarSiBloqueado(preRegistro);
 
       final resultado = await _repository.crearSolicitud(event.solicitud);
       final folio = resultado.folio ?? 'VIS-${DateTime.now().millisecondsSinceEpoch.toString().substring(5, 13)}';
       AppLogger.info(_modulo, 'Solicitud creada: $folio');
       emit(VisitRequestSuccess(folio: folio));
-    } on ValidationException catch (e) {
-      emit(VisitRequestError(mensaje: e.mensaje));
-    } on AppException catch (e) {
-      AppLogger.error(_modulo, 'Error creando solicitud: ${e.mensaje}');
-      emit(VisitRequestError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error inesperado: $e');
-      emit(const VisitRequestError(
-        mensaje: 'No fue posible crear la solicitud. Intente nuevamente',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'crear solicitud');
+      emit(VisitRequestError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto:
+              'No fue posible crear la solicitud. Intente nuevamente',
+        ),
       ));
     }
   }
@@ -196,12 +193,14 @@ class VisitRequestBloc extends Bloc<VisitRequestEvent, VisitRequestState> {
         fechaFin: event.fechaFin,
       );
       emit(MisSolicitudesLoaded(solicitudes: solicitudes));
-    } on AppException catch (e) {
-      emit(VisitRequestError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error cargando solicitudes: $e');
-      emit(const VisitRequestError(
-        mensaje: 'No fue posible obtener las solicitudes. Intente nuevamente',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'cargar solicitudes');
+      emit(VisitRequestError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto:
+              'No fue posible obtener las solicitudes. Intente nuevamente',
+        ),
       ));
     }
   }
@@ -215,12 +214,14 @@ class VisitRequestBloc extends Bloc<VisitRequestEvent, VisitRequestState> {
       final resultado = await _repository.cancelarSolicitud(event.idSolicitud);
       AppLogger.info(_modulo, 'Solicitud cancelada: ${event.idSolicitud}');
       emit(VisitRequestActionSuccess(mensaje: resultado.mensajeParaUsuario));
-    } on AppException catch (e) {
-      emit(VisitRequestError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error cancelando solicitud: $e');
-      emit(const VisitRequestError(
-        mensaje: 'No fue posible cancelar la solicitud. Intente nuevamente',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'cancelar solicitud');
+      emit(VisitRequestError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto:
+              'No fue posible cancelar la solicitud. Intente nuevamente',
+        ),
       ));
     }
   }
@@ -236,12 +237,13 @@ class VisitRequestBloc extends Bloc<VisitRequestEvent, VisitRequestState> {
       emit(const VisitRequestActionSuccess(
         mensaje: 'Se envió el pase QR con instrucciones de acceso.',
       ));
-    } on AppException catch (e) {
-      emit(VisitRequestError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error enviando QR: $e');
-      emit(const VisitRequestError(
-        mensaje: 'No fue posible enviar el pase. Intente más tarde.',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'enviar QR');
+      emit(VisitRequestError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto: 'No fue posible enviar el pase. Intente más tarde.',
+        ),
       ));
     }
   }
@@ -257,12 +259,13 @@ class VisitRequestBloc extends Bloc<VisitRequestEvent, VisitRequestState> {
       emit(const VisitRequestActionSuccess(
         mensaje: 'La vigencia del pase QR ha sido extendida.',
       ));
-    } on AppException catch (e) {
-      emit(VisitRequestError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error extendiendo QR: $e');
-      emit(const VisitRequestError(
-        mensaje: 'No fue posible extender la vigencia del QR.',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'extender QR');
+      emit(VisitRequestError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto: 'No fue posible extender la vigencia del QR.',
+        ),
       ));
     }
   }

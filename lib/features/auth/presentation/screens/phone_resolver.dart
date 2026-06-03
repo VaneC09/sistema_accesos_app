@@ -1,15 +1,18 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : phone_resolver.dart
-// Módulo    : features/auth/presentation/screens
-// Autor     : Omega Company
-// Fecha     : 2026-05-28
-// Versión   : 1.1.0
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : phone_resolver.dart
+// Created on  : 28/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : SIM phone number resolver helper.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
+import '../../../../core/errors/app_logger.dart';
 import 'package:sim_card_info/sim_card_info.dart';
 import 'package:phone_number_hint/phone_number_hint.dart';
 
@@ -71,10 +74,13 @@ class PhoneResolver {
 
       return const PhoneResolveResult(status: PhoneResolveStatus.empty);
     } on PlatformException catch (e) {
-      debugPrint('[PhoneResolver] sim_card_info PlatformException: ${e.message}');
+      AppLogger.warning(
+        'PHONE_RESOLVER',
+        'sim_card_info PlatformException: ${e.message}',
+      );
       return const PhoneResolveResult(status: PhoneResolveStatus.error);
     } catch (e) {
-      debugPrint('[PhoneResolver] sim_card_info error inesperado: $e');
+      AppLogger.warning('PHONE_RESOLVER', 'sim_card_info error: $e');
       return const PhoneResolveResult(status: PhoneResolveStatus.error);
     }
   }
@@ -91,7 +97,10 @@ class PhoneResolver {
       final numero = _normalizarTelefono(raw);
 
       if (numero.length != 10) {
-        debugPrint('[PhoneResolver] Hint descartado (no es 10 dígitos): "$raw" → "$numero"');
+        AppLogger.infoDetalle(
+          'PHONE_RESOLVER',
+          'Hint descartado: longitud distinta de 10 dígitos',
+        );
         return const PhoneResolveResult(status: PhoneResolveStatus.empty);
       }
 
@@ -100,10 +109,10 @@ class PhoneResolver {
         numero: numero,
       );
     } on PlatformException catch (e) {
-      debugPrint('[PhoneResolver] Hint cancelado por usuario: ${e.message}');
+      AppLogger.infoDetalle('PHONE_RESOLVER', 'Hint cancelado por usuario');
       return const PhoneResolveResult(status: PhoneResolveStatus.cancelled);
     } catch (e) {
-      debugPrint('[PhoneResolver] Hint no disponible: $e');
+      AppLogger.warning('PHONE_RESOLVER', 'Hint no disponible: $e');
       return const PhoneResolveResult(status: PhoneResolveStatus.unsupported);
     }
   }

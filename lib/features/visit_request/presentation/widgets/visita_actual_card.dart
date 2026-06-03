@@ -1,10 +1,14 @@
 // =============================================================================
-
-// Tarjeta de visita actual del solicitante — confirmación rápida
-
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visita_actual_card.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Current visit card for home screen.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
-
-
 
 import 'dart:async';
 
@@ -38,10 +42,10 @@ import '../../business/visita_actual_resolver.dart';
 
 
 class VisitaActualCard extends StatefulWidget {
-  /// Inicio: visita de hoy en curso (autorizada / en camino / en institución…).
+  /// Start: today visit in progress (authorized / en route / on campus…).
   final bool modoHome;
 
-  /// Si es true, muestra un aviso cuando no hay visita activa hoy.
+  /// When true, shows notice when there is no active visit today.
   final bool mostrarMensajeSiVacia;
 
   const VisitaActualCard({

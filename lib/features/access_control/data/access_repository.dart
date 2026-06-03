@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : access_repository.dart
-// Módulo    : features/access_control/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-27
-// Versión   : 1.3.0
-// Descripción: Repositorio de control de acceso — RF-022, RF-025
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : access_repository.dart
+// Created on  : 27/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Access control repository.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/constants/app_strings.dart';
@@ -76,8 +78,8 @@ class AccessRepository {
     }
   }
 
-  /// Si /escanear validó QR y visitante pero falló al persistir, registra
-  /// por la ruta dedicada (/entrada o /salida) sin repetir validaciones.
+  /// When /escanear validated QR and visitor but persist failed, records
+  /// via dedicated route (/entrada or /salida) without re-validating.
   Future<QrScanResultModel> _completarRegistroSiAplica(
     QrScanResultModel resultado, {
     required String telefono,

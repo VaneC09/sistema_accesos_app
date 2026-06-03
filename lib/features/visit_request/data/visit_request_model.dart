@@ -1,15 +1,17 @@
-import '../../../core/utils/api_response_helper.dart';
-
-/// =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : visit_request_model.dart
-// Módulo    : features/visit_request/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-25
-// Versión   : 1.0.1
-// Cambio    : Corrige mapeo de tipo de visita.
-//              Consulta NO pertenece a solicitud normal.
 // =============================================================================
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visit_request_model.dart
+// Created on  : 25/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Visit request and visitor data models.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
+// =============================================================================
+
+import '../../../core/utils/api_response_helper.dart';
+import '../../../core/utils/json_compat.dart';
 
 class VisitanteModel {
   final String nombre;
@@ -24,12 +26,12 @@ class VisitanteModel {
 
   factory VisitanteModel.fromJson(Map<String, dynamic> json) {
     return VisitanteModel(
-      nombre: json['nombre']?.toString() ?? '',
-      apellidos: json['apellidos']?.toString() ?? '',
-      correo: json['correo']?.toString() ??
-          json['correo_personal']?.toString() ??
-          json['email']?.toString() ??
-          '',
+      nombre: JsonCompat.leerString(json, ['nombre']),
+      apellidos: JsonCompat.leerString(json, ['apellidos']),
+      correo: JsonCompat.leerString(
+        json,
+        ['correo', 'correo_personal', 'email'],
+      ),
     );
   }
 
@@ -135,7 +137,10 @@ class VisitRequestModel {
       visitantes: ApiResponseHelper.parseMapList(json['visitantes'])
           .map(VisitanteModel.fromJson)
           .toList(),
-      lugarDestino: json['lugar_encuentro']?.toString() ?? '',
+      lugarDestino: JsonCompat.leerString(
+        json,
+        ['lugar_encuentro', 'lugar_destino', 'lugarDestino'],
+      ),
       fechaVisita: DateTime.tryParse(
         json['fecha_inicio']?.toString() ?? '',
       ) ??
@@ -187,13 +192,7 @@ class VisitRequestModel {
     );
   }
 
-  static bool? _parseBool(dynamic value) {
-    if (value == null) return null;
-    if (value is bool) return value;
-    if (value == 1 || value == '1' || value == 'true') return true;
-    if (value == 0 || value == '0' || value == 'false') return false;
-    return null;
-  }
+  static bool? _parseBool(dynamic value) => JsonCompat.leerBoolNullable(value);
 
   static dynamic _visitaCampo(Map<String, dynamic> json, String campo) {
     final visita = json['visita'];
@@ -201,10 +200,7 @@ class VisitRequestModel {
     return null;
   }
 
-  static DateTime? _parseFecha(dynamic value) {
-    if (value == null) return null;
-    return DateTime.tryParse(value.toString());
-  }
+  static DateTime? _parseFecha(dynamic value) => JsonCompat.leerFecha(value);
 
   static String _obtenerEstado(Map<String, dynamic> json, int estadoId) {
     String? nombre = json['estado_nombre']?.toString().trim();
@@ -299,17 +295,10 @@ class VisitRequestModel {
     return 3;
   }
 
-  static int _toInt(dynamic value, {int defaultValue = 0}) {
-    if (value == null) return defaultValue;
-    if (value is int) return value;
-    return int.tryParse(value.toString()) ?? defaultValue;
-  }
+  static int _toInt(dynamic value, {int defaultValue = 0}) =>
+      JsonCompat.leerInt(value, porDefecto: defaultValue);
 
-  static int? _toNullableInt(dynamic value) {
-    if (value == null) return null;
-    if (value is int) return value;
-    return int.tryParse(value.toString());
-  }
+  static int? _toNullableInt(dynamic value) => JsonCompat.leerIntNullable(value);
 
   Map<String, dynamic> toJson() {
     return {

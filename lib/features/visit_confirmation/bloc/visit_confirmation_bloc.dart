@@ -1,21 +1,23 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : visit_confirmation_bloc.dart
-// Módulo    : features/visit_confirmation/bloc
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Gestor de estado de confirmación — RF-026, RF-051, RF-052
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visit_confirmation_bloc.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Visit confirmation BLoC (RF-026).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../data/confirmation_model.dart';
 import '../data/confirmation_repository.dart';
-import '../../../core/errors/app_exceptions.dart';
 import '../../../core/errors/app_logger.dart';
+import '../../../core/errors/bloc_error_helper.dart';
 
-// ── Eventos ──────────────────────────────────────────────────────────────────
+// ── Events ───────────────────────────────────────────────────────────────────
 abstract class VisitConfirmationEvent extends Equatable {
   const VisitConfirmationEvent();
 
@@ -51,7 +53,7 @@ class ConfirmarSalidaArea extends VisitConfirmationEvent {
   List<Object?> get props => [idSolicitud, visita];
 }
 
-// ── Estados ──────────────────────────────────────────────────────────────────
+// ── States ───────────────────────────────────────────────────────────────────
 abstract class VisitConfirmationState extends Equatable {
   const VisitConfirmationState();
 
@@ -116,12 +118,13 @@ class VisitConfirmationBloc
     try {
       final visitas = await _repository.obtenerVisitasActivas();
       emit(VisitasActivasLoaded(visitas: visitas));
-    } on AppException catch (e) {
-      emit(VisitConfirmationError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error al cargar visitas activas: $e');
-      emit(const VisitConfirmationError(
-        mensaje: 'No fue posible obtener las visitas activas',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'cargar visitas activas');
+      emit(VisitConfirmationError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto: 'No fue posible obtener las visitas activas',
+        ),
       ));
     }
   }
@@ -142,12 +145,13 @@ class VisitConfirmationBloc
         mensaje: 'Visita confirmada en oficina',
         confirmacion: confirmacion,
       ));
-    } on AppException catch (e) {
-      emit(VisitConfirmationError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error al confirmar llegada: $e');
-      emit(const VisitConfirmationError(
-        mensaje: 'No fue posible registrar llegada',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'confirmar llegada');
+      emit(VisitConfirmationError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto: 'No fue posible registrar llegada',
+        ),
       ));
     }
   }
@@ -168,12 +172,13 @@ class VisitConfirmationBloc
         mensaje: 'Salida del visitante registrada correctamente',
         confirmacion: confirmacion,
       ));
-    } on AppException catch (e) {
-      emit(VisitConfirmationError(mensaje: e.mensaje));
     } catch (e) {
-      AppLogger.error(_modulo, 'Error al confirmar salida: $e');
-      emit(const VisitConfirmationError(
-        mensaje: 'No fue posible registrar salida',
+      BlocErrorHelper.registrar(_modulo, e, operacion: 'confirmar salida');
+      emit(VisitConfirmationError(
+        mensaje: BlocErrorHelper.mensajeParaUsuario(
+          e,
+          mensajePorDefecto: 'No fue posible registrar salida',
+        ),
       ));
     }
   }

@@ -1,10 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : access_model.dart
-// Módulo    : features/access_control/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-29
-// Versión   : 1.2.0
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : access_model.dart
+// Created on  : 29/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Access scan data models.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/business/flujo_acceso_estados.dart';
@@ -20,7 +23,7 @@ class QrScanResultModel {
   final String vigenciaInicio;
   final String vigenciaFin;
   final String accionDisponible;
-  /// Acción que acaba de registrarse (entrada / salida); viene del API.
+  /// Action just recorded (entry / exit); from API.
   final String accionRegistrada;
   final String? mensajeRegistro;
   final bool accesoConcedido;

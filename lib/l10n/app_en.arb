@@ -1,0 +1,41 @@
+{
+  "@@locale": "en",
+  "appTitle": "ITT Access System",
+  "@appTitle": { "description": "Application title" },
+  "action_accept": "OK",
+  "action_cancel": "Cancel",
+  "action_retry": "Retry",
+  "action_login": "Sign in",
+  "error_network_title": "No Internet connection",
+  "error_network_detail": "Check your network and try again",
+  "error_timeout_title": "Request took too long",
+  "error_timeout_detail": "Check your connection and try again",
+  "error_session_title": "Your session has expired",
+  "error_session_detail": "Sign in again to continue",
+  "error_forbidden_title": "You do not have access to this section",
+  "error_forbidden_detail": "Contact the administrator if you believe this is an error",
+  "error_validation_title": "Check the information entered",
+  "error_validation_detail": "Some fields are not valid",
+  "error_server_title": "Something went wrong",
+  "error_server_detail": "Try again later or contact support",
+  "error_generic_title": "Could not complete the action",
+  "error_generic_detail": "Try again",
+  "error_exclusion_title": "Visitor not allowed",
+  "error_exclusion_detail": "This visitor is on the exclusion list and cannot register or request visits",
+  "msg_solicitud_enviada": "Request submitted",
+  "msg_visita_registrada": "Visit registered successfully",
+  "form_email_label": "Email address",
+  "form_required_fields": "Complete all required fields",
+  "exclusion_blocked_single": "Cannot submit the request. {visitorName} is not allowed access because they are on the exclusion list.",
+  "@exclusion_blocked_single": {
+    "placeholders": {
+      "visitorName": { "type": "String" }
+    }
+  },
+  "exclusion_blocked_many": "Cannot submit the request. The following visitors are not allowed access: {visitorNames}",
+  "@exclusion_blocked_many": {
+    "placeholders": {
+      "visitorNames": { "type": "String" }
+    }
+  }
+}

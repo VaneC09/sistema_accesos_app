@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : cancel_visit_dialog.dart
-// Módulo    : features/visit_request/presentation/dialogs
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Diálogo de confirmación de cancelación de visita — RF-015
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : cancel_visit_dialog.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Cancel visit confirmation dialog (RF-015).
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import 'package:flutter/material.dart';

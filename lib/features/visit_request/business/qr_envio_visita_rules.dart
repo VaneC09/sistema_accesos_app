@@ -1,5 +1,13 @@
 // =============================================================================
-// Reglas de negocio — envío de QR al visitante (solicitante)
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : qr_envio_visita_rules.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : QR send section visibility rules.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../../../core/business/flujo_acceso_estados.dart';
@@ -19,7 +27,7 @@ class QrEnvioVisitaRules {
     return DateTime(local.year, local.month, local.day);
   }
 
-  /// true si el día del encuentro ya pasó (comparación por calendario local).
+  /// true if meeting day has passed (local calendar comparison).
   static bool diaEncuentroPasado(
     DateTime fechaVisita, [
     DateTime? referencia,
@@ -29,7 +37,7 @@ class QrEnvioVisitaRules {
     return diaVisita.isBefore(hoy);
   }
 
-  /// Muestra la sección de envío QR: visita vigente en el día y estado permitido.
+  /// Shows QR send section: visit valid today and allowed status.
   static bool puedeMostrarEnvioQr({
     required int idEstadoSolicitud,
     required String estado,

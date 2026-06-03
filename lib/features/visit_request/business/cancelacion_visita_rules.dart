@@ -1,5 +1,13 @@
 // =============================================================================
-// Cancelación / eliminación — alineado con Laravel (web + API móvil).
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : cancelacion_visita_rules.dart
+// Created on  : 30/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Cancel/delete visit business rules.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 import '../data/visit_request_model.dart';
@@ -13,7 +21,7 @@ class CancelacionVisitaRules {
   static const int _estadoCancelada = 4;
   static const int _estadoFinalizada = 8;
 
-  /// `cancelar` o `eliminar` según API / reglas locales.
+  /// `cancelar` or `eliminar` per API / local rules.
   static String? accionGestion({required VisitRequestModel solicitud}) {
     final api = solicitud.accionGestion?.toLowerCase().trim();
     if (api == 'eliminar' || api == 'cancelar') return api;

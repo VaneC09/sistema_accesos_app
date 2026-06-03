@@ -1,144 +1,111 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : visit_request_repository.dart
-// Módulo    : features/visit_request/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.1
-// Descripción: Repositorio de solicitudes de visita — RF-013, RF-014, RF-015
-// Cambio    : enviarQr ahora devuelve el mensaje del backend.
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : visit_request_repository.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : Visit request repository.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
-import '../../../core/errors/app_exceptions.dart';
-import '../../../core/errors/app_logger.dart';
+import '../../../core/data/base_repository.dart';
 import 'cancelacion_solicitud_result.dart';
 import 'visit_request_datasource.dart';
 import 'visit_request_model.dart';
 
-class VisitRequestRepository {
+/// Visit request repository — maps technical errors to domain.
+class VisitRequestRepository extends BaseRepository {
   final VisitRequestDatasource _datasource;
   static const String _modulo = 'VISIT_REQUEST_REPOSITORY';
 
   VisitRequestRepository({VisitRequestDatasource? datasource})
       : _datasource = datasource ?? VisitRequestDatasource();
 
-  // Crear solicitud
-  Future<VisitRequestModel> crearSolicitud(
-      VisitRequestModel solicitud,
-      ) async {
-    try {
-      return await _datasource.crearSolicitud(solicitud);
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      AppLogger.error(_modulo, 'Error al crear solicitud: $e');
-      throw const ServerException(
-        mensaje: 'No fue posible crear la solicitud. Intente nuevamente',
-      );
-    }
+  Future<VisitRequestModel> crearSolicitud(VisitRequestModel solicitud) {
+    return ejecutar(
+      modulo: _modulo,
+      nombreOperacion: 'crearSolicitud',
+      mensajeFalloUsuario:
+          'No fue posible crear la solicitud. Intente nuevamente',
+      operacion: () => _datasource.crearSolicitud(solicitud),
+    );
   }
 
-  // Obtener mis solicitudes
   Future<List<VisitRequestModel>> obtenerMisSolicitudes({
     String? estado,
     DateTime? fechaInicio,
     DateTime? fechaFin,
-  }) async {
-    try {
-      return await _datasource.obtenerMisSolicitudes(
+  }) {
+    return ejecutar(
+      modulo: _modulo,
+      nombreOperacion: 'obtenerMisSolicitudes',
+      mensajeFalloUsuario:
+          'No fue posible obtener las solicitudes. Intente nuevamente',
+      operacion: () => _datasource.obtenerMisSolicitudes(
         estado: estado,
         fechaInicio: fechaInicio,
         fechaFin: fechaFin,
-      );
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      AppLogger.error(_modulo, 'Error al obtener solicitudes: $e');
-      throw const ServerException(
-        mensaje: 'No fue posible obtener las solicitudes. Intente nuevamente',
-      );
-    }
+      ),
+    );
   }
 
-  // Obtener detalle
-  Future<VisitRequestModel> obtenerDetalle(int idSolicitud) async {
-    try {
-      return await _datasource.obtenerDetalle(idSolicitud);
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      AppLogger.error(_modulo, 'Error al obtener detalle: $e');
-      throw const ServerException(
-        mensaje: 'No fue posible obtener el detalle. Intente nuevamente',
-      );
-    }
+  Future<VisitRequestModel> obtenerDetalle(int idSolicitud) {
+    return ejecutar(
+      modulo: _modulo,
+      nombreOperacion: 'obtenerDetalle',
+      mensajeFalloUsuario:
+          'No fue posible obtener el detalle. Intente nuevamente',
+      operacion: () => _datasource.obtenerDetalle(idSolicitud),
+    );
   }
 
-  Future<CancelacionSolicitudResult> cancelarSolicitud(int idSolicitud) async {
-    try {
-      return await _datasource.cancelarSolicitud(idSolicitud);
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      AppLogger.error(_modulo, 'Error al cancelar solicitud: $e');
-      throw const ServerException(
-        mensaje: 'No fue posible cancelar la solicitud. Intente nuevamente',
-      );
-    }
+  Future<CancelacionSolicitudResult> cancelarSolicitud(int idSolicitud) {
+    return ejecutar(
+      modulo: _modulo,
+      nombreOperacion: 'cancelarSolicitud',
+      mensajeFalloUsuario:
+          'No fue posible cancelar la solicitud. Intente nuevamente',
+      operacion: () => _datasource.cancelarSolicitud(idSolicitud),
+    );
   }
 
-  Future<String> eliminarSolicitud(int idSolicitud) async {
-    try {
-      return await _datasource.eliminarSolicitud(idSolicitud);
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      AppLogger.error(_modulo, 'Error al eliminar solicitud: $e');
-      throw const ServerException(
-        mensaje: 'No fue posible eliminar la solicitud. Intente nuevamente',
-      );
-    }
+  Future<String> eliminarSolicitud(int idSolicitud) {
+    return ejecutar(
+      modulo: _modulo,
+      nombreOperacion: 'eliminarSolicitud',
+      mensajeFalloUsuario:
+          'No fue posible eliminar la solicitud. Intente nuevamente',
+      operacion: () => _datasource.eliminarSolicitud(idSolicitud),
+    );
   }
 
-  // Enviar QR
-  Future<String> enviarQr(int idSolicitud) async {
-    try {
-      return await _datasource.enviarQr(idSolicitud);
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      AppLogger.error(_modulo, 'Error al enviar QR: $e');
-      throw const ServerException(
-        mensaje: 'No fue posible enviar el pase. Intente más tarde.',
-      );
-    }
+  Future<String> enviarQr(int idSolicitud) {
+    return ejecutar(
+      modulo: _modulo,
+      nombreOperacion: 'enviarQr',
+      mensajeFalloUsuario: 'No fue posible enviar el pase. Intente más tarde.',
+      operacion: () => _datasource.enviarQr(idSolicitud),
+    );
   }
 
-  // Reenviar QR
-  Future<String> reenviarQr(int idSolicitud) async {
-    try {
-      return await _datasource.reenviarQr(idSolicitud);
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      AppLogger.error(_modulo, 'Error al reenviar QR: $e');
-      throw const ServerException(
-        mensaje: 'No fue posible reenviar el pase. Intente más tarde.',
-      );
-    }
+  Future<String> reenviarQr(int idSolicitud) {
+    return ejecutar(
+      modulo: _modulo,
+      nombreOperacion: 'reenviarQr',
+      mensajeFalloUsuario:
+          'No fue posible reenviar el pase. Intente más tarde.',
+      operacion: () => _datasource.reenviarQr(idSolicitud),
+    );
   }
 
-  // Extender QR
-  Future<void> extenderQr(int idSolicitud) async {
-    try {
-      await _datasource.extenderQr(idSolicitud);
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      AppLogger.error(_modulo, 'Error al extender QR: $e');
-      throw const ServerException(
-        mensaje: 'No fue posible extender la vigencia del QR.',
-      );
-    }
+  Future<void> extenderQr(int idSolicitud) {
+    return ejecutar(
+      modulo: _modulo,
+      nombreOperacion: 'extenderQr',
+      mensajeFalloUsuario: 'No fue posible extender la vigencia del QR.',
+      operacion: () => _datasource.extenderQr(idSolicitud),
+    );
   }
 }

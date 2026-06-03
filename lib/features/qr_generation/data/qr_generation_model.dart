@@ -1,11 +1,13 @@
 // =============================================================================
-// Proyecto  : Sistema de Gestión de Accesos y Visitas
-// Archivo   : qr_generation_model.dart
-// Módulo    : features/qr_generation/data
-// Autor     : Omega Company
-// Fecha     : 2026-05-23
-// Versión   : 1.0.0
-// Descripción: Modelo de generación de QR — RF-021, RF-032, RF-033
+// Company     : OMEGA
+// Project     : ACC — Access and Visit Management System
+// File        : qr_generation_model.dart
+// Created on  : 23/05/2026
+// Created by  : Omega Company Team
+// Reviewed by : Pending QA
+// Description : QR generation data models.
+// Changelog   :
+//   - ACC-032 | 30/05/2026 | Team | Standard English prologue (MPF §4.1)
 // =============================================================================
 
 class QrGenerationModel {
